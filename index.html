@@ -987,6 +987,22 @@
                         </span>
                     </div>
 
+                    <!-- Saved Client Plans Bar (Personal Trainer Portfolio) -->
+                    <div class="flex flex-wrap items-center gap-2 bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+                        <span class="text-[11px] font-bold text-cyan-300 flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-users"></i> Planos Salvos:
+                        </span>
+                        <select id="wb-saved-plans-select" onchange="loadSavedClientPlan(this.value)" class="flex-1 min-w-[180px] bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500">
+                            <option value="">— Nenhum plano salvo ainda —</option>
+                        </select>
+                        <button type="button" onclick="saveCurrentClientPlan()" class="px-3 py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold rounded-lg text-[11px] transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-floppy-disk"></i> Salvar Plano do Aluno
+                        </button>
+                        <button type="button" onclick="deleteSelectedClientPlan()" class="px-2.5 py-1.5 bg-slate-900 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 font-semibold rounded-lg text-[11px] transition" title="Excluir plano salvo selecionado">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+
                     <!-- Student / Client Prescription Profile -->
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-900/80 border border-slate-800 rounded-xl p-3">
                         <div class="sm:col-span-3">
@@ -1080,15 +1096,19 @@
                             <p class="text-xs text-slate-400">Exporte a prescrição pronta para seus alunos em <strong>PDF</strong>, <strong>Imagem PNG</strong> ou <strong>Ficha Interativa com GIFs animados</strong>.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="exportWorkoutPDF()" class="px-3 py-2 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 font-bold rounded-xl text-xs transition flex items-center gap-1.5" title="Exportar Ficha em PDF (impressão limpa)">
-                                <i class="fa-solid fa-file-pdf"></i> PDF
-                            </button>
-                            <button type="button" onclick="exportWorkoutPNG()" class="px-3 py-2 bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 font-bold rounded-xl text-xs transition flex items-center gap-1.5" title="Exportar Ficha como Imagem PNG">
-                                <i class="fa-solid fa-image"></i> PNG
-                            </button>
-                            <button type="button" onclick="exportWorkoutAnimatedHTML()" class="px-3 py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold rounded-xl text-xs transition flex items-center gap-1.5" title="Baixar Ficha Interativa com GIFs Animados para enviar ao aluno">
-                                <i class="fa-solid fa-film"></i> Ficha c/ GIFs
-                            </button>
+                            <div class="flex items-center gap-1.5 bg-slate-900/90 border border-slate-700 rounded-xl p-1">
+                                <select id="wb-export-format" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-cyan-300 focus:outline-none focus:border-cyan-500">
+                                    <option value="pdf">📄 PDF</option>
+                                    <option value="png">🖼️ Imagem PNG</option>
+                                    <option value="gifs">🎞️ Ficha c/ GIFs (.HTML)</option>
+                                </select>
+                                <button type="button" onclick="exportSelectedWorkoutFormat(false)" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-lg text-xs transition flex items-center gap-1" title="Exportar somente a ficha aberta agora">
+                                    <i class="fa-solid fa-file-export text-amber-400"></i> Atual
+                                </button>
+                                <button type="button" onclick="exportSelectedWorkoutFormat(true)" class="px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold rounded-lg text-xs transition flex items-center gap-1 shadow" title="Exportar TODAS as fichas do plano de uma só vez">
+                                    <i class="fa-solid fa-layer-group"></i> Exportar Todos
+                                </button>
+                            </div>
                             <button type="button" onclick="createNewWorkoutTemplate()" class="px-3 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition flex items-center gap-1.5">
                                 <i class="fa-solid fa-plus"></i> Novo
                             </button>
@@ -2259,6 +2279,7 @@ service cloud.firestore {
                     customFoods: appState.customFoods || [],
                     workoutTemplates: appState.workoutTemplates || [],
                     weeklySchedule: appState.weeklySchedule || {},
+                    savedClientPlans: appState.savedClientPlans || [],
                     bodyHistory: appState.bodyHistory || [],
                     measurements: appState.measurements || [],
                     updatedAt: Date.now()
@@ -2297,6 +2318,7 @@ service cloud.firestore {
                     if (Array.isArray(m.customFoods)) appState.customFoods = m.customFoods;
                     if (Array.isArray(m.workoutTemplates)) appState.workoutTemplates = m.workoutTemplates;
                     if (m.weeklySchedule && typeof m.weeklySchedule === 'object') appState.weeklySchedule = m.weeklySchedule;
+                    if (Array.isArray(m.savedClientPlans)) appState.savedClientPlans = m.savedClientPlans;
                     if (Array.isArray(m.bodyHistory)) appState.bodyHistory = m.bodyHistory;
                     if (Array.isArray(m.measurements)) appState.measurements = m.measurements;
                 }
@@ -2348,6 +2370,7 @@ service cloud.firestore {
                 customFoods: [],
                 workoutTemplates: [],
                 weeklySchedule: {},
+                savedClientPlans: [],
                 logs: {},
                 healthLogs: {},
                 bodyHistory: [],
@@ -2965,6 +2988,7 @@ service cloud.firestore {
                         customFoods: parsed.customFoods || [],
                         workoutTemplates: parsed.workoutTemplates || [],
                         weeklySchedule: parsed.weeklySchedule || {},
+                        savedClientPlans: parsed.savedClientPlans || [],
                         logs: parsed.logs || {},
                         healthLogs: parsed.healthLogs || {},
                         bodyHistory: parsed.bodyHistory || [],
@@ -7409,6 +7433,7 @@ service cloud.firestore {
             const tpl = getActiveWorkoutTemplate();
             const stats = calcWorkoutTemplateStats(tpl);
             updateAgePrescriptionGuidance();
+            renderSavedClientPlansSelect();
             renderWeeklyScheduleGrid();
 
             // Render routine selector pills
@@ -7524,6 +7549,100 @@ service cloud.firestore {
         }
 
         // =========================================================================
+        // 8B. CARTEIRA DE PLANOS SALVOS POR ALUNO (PERSISTÊNCIA LOCAL + FIREBASE)
+        // =========================================================================
+        let activeSavedPlanId = '';
+
+        function renderSavedClientPlansSelect() {
+            const sel = document.getElementById('wb-saved-plans-select');
+            if (!sel) return;
+            const plans = Array.isArray(appState.savedClientPlans) ? appState.savedClientPlans : [];
+            if (plans.length === 0) {
+                sel.innerHTML = '<option value="">— Nenhum plano de aluno salvo ainda —</option>';
+                return;
+            }
+            sel.innerHTML = `<option value="">— Selecione um aluno salvo (${plans.length}) —</option>` +
+                plans.map(p => `<option value="${p.id}">${escapeHtml(p.clientName)} • ${p.sex === 'F' ? 'Fem' : 'Masc'}, ${p.age}a (${(p.workoutTemplates || []).length} fichas • ${formatDateBR(p.savedDate || '')})</option>`).join('');
+            if (activeSavedPlanId && plans.some(p => p.id === activeSavedPlanId)) {
+                sel.value = activeSavedPlanId;
+            }
+        }
+
+        function saveCurrentClientPlan() {
+            if (!Array.isArray(appState.savedClientPlans)) appState.savedClientPlans = [];
+            const nameInput = document.getElementById('wb-client-name');
+            let clientName = (nameInput?.value || '').trim();
+            if (!clientName) {
+                clientName = prompt('Digite o nome do aluno (ou nome do plano) para salvar:', 'Meu Treino');
+                if (!clientName || !clientName.trim()) return;
+                clientName = clientName.trim();
+                if (nameInput) nameInput.value = clientName;
+            }
+
+            const planObj = {
+                id: activeSavedPlanId && appState.savedClientPlans.some(p => p.id === activeSavedPlanId && p.clientName.toLowerCase() === clientName.toLowerCase())
+                    ? activeSavedPlanId
+                    : ('plan_' + Date.now()),
+                clientName,
+                sex: document.getElementById('wb-client-sex')?.value || 'M',
+                age: parseInt(document.getElementById('wb-client-age')?.value) || 30,
+                exp: document.getElementById('wb-client-exp')?.value || 'intermediario',
+                split: document.getElementById('wb-prog-split')?.value || 'ABC',
+                goal: document.getElementById('wb-prog-goal')?.value || 'hipertrofia',
+                savedDate: getDateOffsetStr(0),
+                workoutTemplates: JSON.parse(JSON.stringify(appState.workoutTemplates || [])),
+                weeklySchedule: JSON.parse(JSON.stringify(appState.weeklySchedule || {}))
+            };
+
+            const existingIdx = appState.savedClientPlans.findIndex(p => p.id === planObj.id || p.clientName.toLowerCase() === clientName.toLowerCase());
+            if (existingIdx >= 0) {
+                planObj.id = appState.savedClientPlans[existingIdx].id;
+                appState.savedClientPlans[existingIdx] = planObj;
+            } else {
+                appState.savedClientPlans.unshift(planObj);
+            }
+            activeSavedPlanId = planObj.id;
+            saveState();
+            renderSavedClientPlansSelect();
+            showToast(`Plano de "${clientName}" (${planObj.workoutTemplates.length} fichas) salvo com sucesso!`, 'success');
+        }
+
+        function loadSavedClientPlan(planId) {
+            if (!planId) { activeSavedPlanId = ''; return; }
+            const plan = (appState.savedClientPlans || []).find(p => p.id === planId);
+            if (!plan) return;
+            activeSavedPlanId = plan.id;
+            if (document.getElementById('wb-client-name')) document.getElementById('wb-client-name').value = plan.clientName || '';
+            if (document.getElementById('wb-client-sex')) document.getElementById('wb-client-sex').value = plan.sex || 'M';
+            if (document.getElementById('wb-client-age')) document.getElementById('wb-client-age').value = plan.age || 30;
+            if (document.getElementById('wb-client-exp')) document.getElementById('wb-client-exp').value = plan.exp || 'intermediario';
+            if (document.getElementById('wb-prog-split')) document.getElementById('wb-prog-split').value = plan.split || 'ABC';
+            if (document.getElementById('wb-prog-goal')) document.getElementById('wb-prog-goal').value = plan.goal || 'hipertrofia';
+
+            appState.workoutTemplates = JSON.parse(JSON.stringify(plan.workoutTemplates || []));
+            appState.weeklySchedule = JSON.parse(JSON.stringify(plan.weeklySchedule || {}));
+            appState.lastPresetConfig = null;
+            activeWorkoutTemplateId = appState.workoutTemplates[0]?.id || null;
+            cancelBuilderExerciseEdit();
+            saveState();
+            renderWorkoutBuilder();
+            showToast(`Plano de "${plan.clientName}" carregado!`, 'success');
+        }
+
+        function deleteSelectedClientPlan() {
+            const sel = document.getElementById('wb-saved-plans-select');
+            const planId = sel?.value || activeSavedPlanId;
+            if (!planId) { showToast('Selecione um plano salvo para excluir.', 'info'); return; }
+            const plan = (appState.savedClientPlans || []).find(p => p.id === planId);
+            if (!plan || !confirm(`Excluir o plano salvo de "${plan.clientName}"?`)) return;
+            appState.savedClientPlans = appState.savedClientPlans.filter(p => p.id !== planId);
+            activeSavedPlanId = '';
+            saveState();
+            renderSavedClientPlansSelect();
+            showToast(`Plano de "${plan.clientName}" removido.`, 'info');
+        }
+
+        // =========================================================================
         // 9. EXPORTAÇÃO PROFISSIONAL (PDF, PNG & FICHA INTERATIVA COM GIFS + RECORDES)
         // =========================================================================
         const CREF_SIGNATURE = 'Wagner Oliveira • Bacharel em Educação Física • CREF 5728-G/AL';
@@ -7540,10 +7659,14 @@ service cloud.firestore {
             return { clientName, sexLabel: sex === 'F' ? 'Feminino' : 'Masculino', age, expLabel, goalLabel, todayBr };
         }
 
-        function buildPrintableWorkoutHTML(includeAnimatedGifs = false) {
-            const tpl = getActiveWorkoutTemplate();
-            const stats = calcWorkoutTemplateStats(tpl);
+        function buildPrintableWorkoutHTML(includeAnimatedGifs = false, exportAllTemplates = false) {
+            const templatesToExport = exportAllTemplates
+                ? (appState.workoutTemplates || []).filter(t => t.exercises && t.exercises.length > 0)
+                : [getActiveWorkoutTemplate()];
             const meta = getPrescriptionHeaderMeta();
+            const docTitle = exportAllTemplates
+                ? `Plano Completo (${templatesToExport.length} Fichas) — ${meta.clientName}`
+                : templatesToExport[0].name;
 
             const weekHtml = WEEKDAYS_META.map(d => {
                 const tid = (appState.weeklySchedule || {})[d.key] || '';
@@ -7554,7 +7677,7 @@ service cloud.firestore {
                 </div>`;
             }).join('');
 
-            const rowsHtml = tpl.exercises.map((ex, idx) => {
+            const buildTableRows = (tpl) => tpl.exercises.map((ex, idx) => {
                 const d = calcExerciseDurationSec(ex);
                 const isCardio = ex.blockType === 'cardio';
                 const joint = isCardio ? 'Cardio / Condic.' : ((ex.jointType || classifyJointType(ex.name, ex.muscle)) === 'multi' ? 'Multiarticular' : 'Monoarticular');
@@ -7589,11 +7712,34 @@ service cloud.firestore {
                     </tr>`;
             }).join('');
 
-            return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${escapeHtml(tpl.name)} — BioTrack Pro</title>
+            const sectionsHtml = templatesToExport.map((tpl, tIdx) => {
+                const st = calcWorkoutTemplateStats(tpl);
+                const pageBreak = (exportAllTemplates && tIdx > 0) ? 'page-break-before:always;margin-top:28px;padding-top:18px;border-top:2px dashed #334155;' : 'margin-top:18px;';
+                return `
+                    <div style="${pageBreak}">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                            <div style="font-size:15px;font-weight:800;color:#fbbf24;">${escapeHtml(tpl.name)}</div>
+                            <div style="font-size:11px;font-weight:700;color:#34d399;">Tempo: ${formatSecToClock(st.totalSec)} • ${st.totalSets} séries/blocos • ~${st.kcal} kcal</div>
+                        </div>
+                        <table>
+                            <thead><tr>
+                                ${includeAnimatedGifs ? '<th>Demonstração (GIF)</th>' : ''}
+                                <th>Exercício / Grupo</th>
+                                <th>Prescrição</th>
+                                <th>Descanso</th>
+                                <th>Técnica</th>
+                                <th>Tempo</th>
+                            </tr></thead>
+                            <tbody>${buildTableRows(tpl)}</tbody>
+                        </table>
+                    </div>`;
+            }).join('');
+
+            return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${escapeHtml(docTitle)} — BioTrack Pro</title>
                 <style>
                     body { font-family: 'Segoe UI', Inter, Arial, sans-serif; background:#090d16; color:#f1f5f9; margin:0; padding:24px; }
-                    .wrap { max-width:960px; margin:0 auto; background:#0f172a; border:1px solid #1e293b; border-radius:16px; padding:24px; }
-                    table { width:100%; border-collapse:collapse; margin-top:16px; }
+                    .wrap { max-width:980px; margin:0 auto; background:#0f172a; border:1px solid #1e293b; border-radius:16px; padding:24px; }
+                    table { width:100%; border-collapse:collapse; margin-top:8px; }
                     th { text-align:left; font-size:11px; text-transform:uppercase; color:#94a3b8; padding:10px; border-bottom:2px solid #334155; }
                     @page { size: A4; margin: 0; }
                     @media print { body { background:#fff; color:#0f172a; padding:14mm !important; } .wrap { background:#fff; border:none; padding:0; } th, td, div { color:#0f172a !important; } }
@@ -7602,34 +7748,37 @@ service cloud.firestore {
                     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #10b981;padding-bottom:14px;gap:12px;flex-wrap:wrap;">
                         <div>
                             <div style="font-size:20px;font-weight:800;color:#10b981;">BioTrack Pro — Prescrição de Treinamento</div>
-                            <div style="font-size:15px;font-weight:700;color:#f8fafc;margin-top:4px;">${escapeHtml(tpl.name)}</div>
+                            <div style="font-size:14px;font-weight:700;color:#f8fafc;margin-top:4px;">${escapeHtml(docTitle)}</div>
                         </div>
                         <div style="text-align:right;font-size:11px;color:#cbd5e1;">
                             <div><strong>Aluno:</strong> ${escapeHtml(meta.clientName)} (${meta.sexLabel}, ${meta.age} anos • ${escapeHtml(meta.expLabel)})</div>
                             <div><strong>Objetivo:</strong> ${escapeHtml(meta.goalLabel)} • <strong>Data:</strong> ${meta.todayBr}</div>
-                            <div style="color:#34d399;font-weight:700;margin-top:2px;">Tempo Estimado: ${formatSecToClock(stats.totalSec)} • ${stats.totalSets} séries • ~${stats.kcal} kcal</div>
                         </div>
                     </div>
                     <div style="margin-top:14px;">
                         <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:6px;text-transform:uppercase;">Programação Semanal</div>
                         <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;">${weekHtml}</div>
                     </div>
-                    <table>
-                        <thead><tr>
-                            ${includeAnimatedGifs ? '<th>Demonstração (GIF)</th>' : ''}
-                            <th>Exercício / Grupo</th>
-                            <th>Séries × Reps / Carga</th>
-                            <th>Descanso</th>
-                            <th>Técnica</th>
-                            <th>Tempo</th>
-                        </tr></thead>
-                        <tbody>${rowsHtml}</tbody>
-                    </table>
+                    ${sectionsHtml}
                     <div style="margin-top:24px;padding-top:14px;border-top:1px solid #334155;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;flex-wrap:wrap;gap:8px;">
                         <div><strong>Profissional Responsável / Desenvolvedor:</strong> ${CREF_SIGNATURE}</div>
-                        <div>Gerado via BioTrack Pro</div>
+                        <div>BioTrack Pro</div>
                     </div>
                 </div></body></html>`;
+        }
+
+        function exportSelectedWorkoutFormat(exportAll = false) {
+            const fmt = document.getElementById('wb-export-format')?.value || 'pdf';
+            const templates = exportAll
+                ? (appState.workoutTemplates || []).filter(t => t.exercises && t.exercises.length > 0)
+                : [getActiveWorkoutTemplate()].filter(t => t && t.exercises && t.exercises.length > 0);
+            if (templates.length === 0) {
+                showToast('Adicione pelo menos 1 exercício antes de exportar.', 'error');
+                return;
+            }
+            if (fmt === 'pdf') exportWorkoutPDF(exportAll);
+            else if (fmt === 'gifs') exportWorkoutAnimatedHTML(exportAll);
+            else if (fmt === 'png') exportWorkoutPNG(exportAll);
         }
 
         function printHtmlDocument(htmlDoc) {
@@ -7660,35 +7809,36 @@ service cloud.firestore {
             }, 350);
         }
 
-        function exportWorkoutPDF() {
+        function exportWorkoutPDF(exportAll = false) {
             const tpl = getActiveWorkoutTemplate();
-            if (!tpl.exercises || tpl.exercises.length === 0) {
+            if (!exportAll && (!tpl.exercises || tpl.exercises.length === 0)) {
                 showToast('Adicione exercícios antes de exportar a ficha.', 'error');
                 return;
             }
-            printHtmlDocument(buildPrintableWorkoutHTML(false));
-            showToast('Janela de impressão / Salvar como PDF aberta!', 'success');
+            printHtmlDocument(buildPrintableWorkoutHTML(false, exportAll));
+            showToast(exportAll ? 'PDF com TODAS as fichas do plano pronto para salvar!' : 'Janela de impressão / Salvar como PDF aberta!', 'success');
         }
 
-        function exportWorkoutAnimatedHTML() {
+        function exportWorkoutAnimatedHTML(exportAll = false) {
             const tpl = getActiveWorkoutTemplate();
-            if (!tpl.exercises || tpl.exercises.length === 0) {
+            if (!exportAll && (!tpl.exercises || tpl.exercises.length === 0)) {
                 showToast('Adicione exercícios antes de exportar a ficha com GIFs.', 'error');
                 return;
             }
             try {
-                const htmlDoc = buildPrintableWorkoutHTML(true);
+                const htmlDoc = buildPrintableWorkoutHTML(true, exportAll);
                 const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
-                const slug = normalizeSearchText(tpl.name).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'treino';
+                const meta = getPrescriptionHeaderMeta();
+                const baseSlug = normalizeSearchText(exportAll ? `plano_completo_${meta.clientName}` : tpl.name).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 42) || 'treino';
                 a.href = url;
-                a.download = `ficha_treino_com_gifs_${slug}.html`;
+                a.download = `ficha_com_gifs_${baseSlug}.html`;
                 document.body.appendChild(a);
                 a.click();
                 a.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 4000);
-                showToast('Ficha interativa com GIFs animados baixada! Envie o arquivo ao aluno.', 'success');
+                showToast(exportAll ? 'Plano completo com TODOS os treinos e GIFs baixado!' : 'Ficha interativa com GIFs animados baixada!', 'success');
             } catch (err) {
                 console.error('Erro ao exportar ficha com GIFs:', err);
                 showToast('Erro ao gerar ficha com GIFs.', 'error');
@@ -7722,15 +7872,34 @@ service cloud.firestore {
             }
         }
 
-        async function exportWorkoutPNG() {
-            const tpl = getActiveWorkoutTemplate();
-            if (!tpl.exercises || tpl.exercises.length === 0) {
-                showToast('Adicione exercícios antes de exportar a imagem.', 'error');
+        async function exportWorkoutPNG(exportAll = false) {
+            if (!exportAll) {
+                const tpl = getActiveWorkoutTemplate();
+                if (!tpl.exercises || tpl.exercises.length === 0) {
+                    showToast('Adicione exercícios antes de exportar a imagem.', 'error');
+                    return;
+                }
+                const card = document.getElementById('wb-export-sheet-card');
+                const slug = normalizeSearchText(tpl.name).replace(/[^a-z0-9]+/g, '_').slice(0, 35);
+                await exportElementAsPNG(card, `ficha_treino_${slug}.png`);
                 return;
             }
-            const card = document.getElementById('wb-export-sheet-card');
-            const slug = normalizeSearchText(tpl.name).replace(/[^a-z0-9]+/g, '_').slice(0, 35);
-            await exportElementAsPNG(card, `ficha_treino_${slug}.png`);
+            // Exporta TODAS as fichas em uma única imagem PNG completa em alta resolução
+            const meta = getPrescriptionHeaderMeta();
+            const fullHtml = buildPrintableWorkoutHTML(false, true);
+            const bodyMatch = fullHtml.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+            const off = document.createElement('div');
+            off.style.position = 'fixed';
+            off.style.left = '-99999px';
+            off.style.top = '0';
+            off.style.width = '980px';
+            off.style.background = '#090d16';
+            off.style.padding = '20px';
+            off.innerHTML = bodyMatch ? bodyMatch[1] : '';
+            document.body.appendChild(off);
+            const slug = normalizeSearchText(meta.clientName).replace(/[^a-z0-9]+/g, '_').slice(0, 30) || 'plano';
+            await exportElementAsPNG(off, `plano_completo_${slug}_${getDateOffsetStr(0)}.png`);
+            off.remove();
         }
 
         async function exportRecordsPNG() {
