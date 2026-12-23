@@ -1160,20 +1160,24 @@
                                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-500 text-xs"></i>
                                     <input type="text" id="food-search" oninput="filterFoodDropdown()" placeholder="Filtrar (ex: frango grelhado, arroz, feijao, banana)..." class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
                                 </div>
-                                <select id="diet-food-select" onchange="updateFoodPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500"></select>
+                                <select id="diet-food-select" onchange="onFoodSelectionChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500"></select>
                             </div>
 
                             <div>
-                                <div class="flex justify-between items-center mb-1.5">
-                                    <label class="text-xs font-semibold text-slate-300">Quantidade (gramas / ml)</label>
-                                    <div class="flex gap-1">
-                                        <button type="button" onclick="setFoodGrams(50)" class="px-2 py-0.5 text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 rounded">50g</button>
-                                        <button type="button" onclick="setFoodGrams(100)" class="px-2 py-0.5 text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 rounded">100g</button>
-                                        <button type="button" onclick="setFoodGrams(150)" class="px-2 py-0.5 text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 rounded">150g</button>
-                                        <button type="button" onclick="setFoodGrams(200)" class="px-2 py-0.5 text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 rounded">200g</button>
+                                <div class="flex flex-wrap justify-between items-center gap-1.5 mb-1.5">
+                                    <label id="diet-qty-label" class="text-xs font-semibold text-slate-300">Quantidade</label>
+                                    <div id="diet-quick-buttons" class="flex gap-1">
+                                        <button type="button" onclick="setFoodQty(50)" class="px-2 py-0.5 text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 rounded">50g</button>
+                                        <button type="button" onclick="setFoodQty(100)" class="px-2 py-0.5 text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 rounded">100g</button>
+                                        <button type="button" onclick="setFoodQty(150)" class="px-2 py-0.5 text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 rounded">150g</button>
+                                        <button type="button" onclick="setFoodQty(200)" class="px-2 py-0.5 text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 rounded">200g</button>
                                     </div>
                                 </div>
-                                <input type="number" id="diet-grams" min="1" max="2000" step="1" value="100" required oninput="updateFoodPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-bold focus:outline-none focus:border-cyan-500">
+                                <div class="grid grid-cols-12 gap-2">
+                                    <input type="number" id="diet-grams" min="0.5" max="5000" step="1" value="100" required oninput="updateFoodPreview()" class="col-span-5 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-bold focus:outline-none focus:border-cyan-500">
+                                    <select id="diet-unit-select" onchange="onFoodUnitChange()" class="col-span-7 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-semibold text-cyan-300 focus:outline-none focus:border-cyan-500"></select>
+                                </div>
+                                <p id="diet-unit-equiv" class="text-[11px] text-slate-400 mt-1.5 hidden"></p>
                             </div>
 
                             <div class="bg-slate-900/95 border border-cyan-500/30 rounded-xl p-4">
@@ -4283,6 +4287,191 @@
                 select.appendChild(frag);
                 if (filtered.some(f => f.id === currentVal)) select.value = currentVal;
             }
+            onFoodSelectionChange();
+        }
+
+        function getFoodMeasureConfig(food) {
+            const gramsOpt = { key: 'g', label: 'Gramas (g)', shortLabel: 'g', gramsPerUnit: 1, step: 1, defaultQty: 100, quickBtns: [50, 100, 150, 200] };
+            if (!food) return { units: [gramsOpt] };
+
+            const name = normalizeSearchText(food.name);
+            const cat = normalizeSearchText(food.cat || '');
+
+            // 1. Ovos
+            if (cat.includes('ovos') || name.startsWith('ovo,')) {
+                if (name.includes('codorna')) {
+                    return { units: [{ key: 'un', label: 'Unidade (ovo de codorna ~10g)', shortLabel: 'un', gramsPerUnit: 10, step: 1, defaultQty: 5, quickBtns: [3, 5, 8, 10] }, gramsOpt] };
+                }
+                if (name.includes('clara')) {
+                    return { units: [{ key: 'un', label: 'Unidade (clara grande ~33g)', shortLabel: 'un', gramsPerUnit: 33, step: 1, defaultQty: 2, quickBtns: [1, 2, 3, 4] }, gramsOpt] };
+                }
+                if (name.includes('gema')) {
+                    return { units: [{ key: 'un', label: 'Unidade (gema grande ~17g)', shortLabel: 'un', gramsPerUnit: 17, step: 1, defaultQty: 2, quickBtns: [1, 2, 3, 4] }, gramsOpt] };
+                }
+                if (name.includes('ovo')) {
+                    return { units: [{ key: 'un', label: 'Unidade (ovo grande ~50g)', shortLabel: 'un', gramsPerUnit: 50, step: 1, defaultQty: 2, quickBtns: [1, 2, 3, 4] }, gramsOpt] };
+                }
+            }
+
+            // 2. Óleos e Azeites (ml + colher de sopa)
+            if (cat.includes('gorduras') && (name.includes('oleo') || name.includes('azeite'))) {
+                return {
+                    units: [
+                        { key: 'ml', label: 'Mililitros (ml)', shortLabel: 'ml', gramsPerUnit: 0.92, step: 1, defaultQty: 15, quickBtns: [5, 10, 15, 30] },
+                        { key: 'cs', label: 'Colher de sopa (13ml)', shortLabel: 'col. sopa', gramsPerUnit: 12, step: 0.5, defaultQty: 1, quickBtns: [0.5, 1, 2, 3] },
+                        gramsOpt
+                    ]
+                };
+            }
+
+            // 3. Líquidos: Bebidas, Sucos, Leite líquido, Iogurte, Água de coco, Caldo de cana
+            const isPowderOrSolidDairy = name.includes(' po') || name.includes(', po') || name.includes('condensado') || name.includes('queijo') || name.includes('creme de leite') || name.includes('doce de leite') || name.includes('maria mole');
+            const isLiquid =
+                cat.includes('bebidas') ||
+                name.includes('suco') ||
+                name.includes('agua de') ||
+                name.includes('caldo de') ||
+                ((cat.includes('leite') || name.startsWith('leite') || name.startsWith('iogurte') || name.startsWith('bebida lactea')) && !isPowderOrSolidDairy);
+
+            if (isLiquid) {
+                const isFermentado = name.includes('fermentado');
+                const isCafeCha = name.includes('cafe') || name.includes('cha,');
+                const mlOpt = isFermentado
+                    ? { key: 'ml', label: 'Mililitros (ml)', shortLabel: 'ml', gramsPerUnit: 1, step: 10, defaultQty: 80, quickBtns: [80, 160, 200, 250] }
+                    : isCafeCha
+                    ? { key: 'ml', label: 'Mililitros (ml)', shortLabel: 'ml', gramsPerUnit: 1, step: 10, defaultQty: 150, quickBtns: [50, 100, 150, 200] }
+                    : { key: 'ml', label: 'Mililitros (ml)', shortLabel: 'ml', gramsPerUnit: 1, step: 10, defaultQty: 200, quickBtns: [100, 200, 250, 300] };
+                return {
+                    units: [
+                        mlOpt,
+                        { key: 'copo', label: 'Copo americano (200ml)', shortLabel: 'copo', gramsPerUnit: 200, step: 0.5, defaultQty: 1, quickBtns: [0.5, 1, 1.5, 2] },
+                        { key: 'xic', label: 'Xícara (240ml)', shortLabel: 'xíc.', gramsPerUnit: 240, step: 0.5, defaultQty: 1, quickBtns: [0.5, 1, 1.5, 2] },
+                        gramsOpt
+                    ]
+                };
+            }
+
+            // 4. Pães, Torradas, Biscoitos, Bolos e Salgados
+            if (name.startsWith('pao,') || name.startsWith('pao ')) {
+                if (name.includes('frances')) {
+                    return { units: [{ key: 'un', label: 'Unidade (~50g)', shortLabel: 'un', gramsPerUnit: 50, step: 0.5, defaultQty: 1, quickBtns: [1, 2, 3, 4] }, gramsOpt] };
+                }
+                if (name.includes('queijo')) {
+                    return { units: [{ key: 'un', label: 'Unidade (~30g)', shortLabel: 'un', gramsPerUnit: 30, step: 1, defaultQty: 2, quickBtns: [1, 2, 3, 5] }, gramsOpt] };
+                }
+                return { units: [{ key: 'fatia', label: 'Fatia (~25g)', shortLabel: 'fatia', gramsPerUnit: 25, step: 1, defaultQty: 2, quickBtns: [1, 2, 3, 4] }, gramsOpt] };
+            }
+            if (name.startsWith('torrada')) {
+                return { units: [{ key: 'un', label: 'Unidade (~10g)', shortLabel: 'un', gramsPerUnit: 10, step: 1, defaultQty: 3, quickBtns: [2, 3, 4, 6] }, gramsOpt] };
+            }
+            if (name.startsWith('biscoito') || name.startsWith('bolacha')) {
+                const w = name.includes('recheado') ? 12 : (name.includes('polvilho') ? 5 : 7);
+                return { units: [{ key: 'un', label: `Unidade (~${w}g)`, shortLabel: 'un', gramsPerUnit: w, step: 1, defaultQty: 4, quickBtns: [2, 4, 6, 8] }, gramsOpt] };
+            }
+            if (name.startsWith('pastel') && !name.includes('massa')) {
+                return { units: [{ key: 'un', label: 'Unidade média (~80g)', shortLabel: 'un', gramsPerUnit: 80, step: 1, defaultQty: 1, quickBtns: [1, 2, 3, 4] }, gramsOpt] };
+            }
+            if (name.startsWith('coxinha') || name.startsWith('empada')) {
+                return { units: [{ key: 'un', label: 'Unidade média (~70g)', shortLabel: 'un', gramsPerUnit: 70, step: 1, defaultQty: 1, quickBtns: [1, 2, 3, 4] }, gramsOpt] };
+            }
+            if (name.startsWith('bolo,')) {
+                return { units: [{ key: 'fatia', label: 'Fatia média (~60g)', shortLabel: 'fatia', gramsPerUnit: 60, step: 1, defaultQty: 1, quickBtns: [1, 2, 3, 4] }, gramsOpt] };
+            }
+
+            // 5. Frutas inteiras por unidade (excluindo doces, geleias, sucos, polpas, secas)
+            const isProcessedFruit = name.includes('doce') || name.includes('geleia') || name.includes('compota') || name.includes('calda') || name.includes('seca') || name.includes('passa') || name.includes('desidratada') || name.includes('farinha') || name.includes('polpa') || name.includes('salada');
+            if (cat.includes('frutas') && !isProcessedFruit) {
+                const wholeFruitMap = [
+                    { re: /^banana,/, g: 85, desc: 'média ~85g' },
+                    { re: /^maca,/, g: 130, desc: 'média ~130g' },
+                    { re: /^laranja,/, g: 140, desc: 'média ~140g' },
+                    { re: /^pera,/, g: 130, desc: 'média ~130g' },
+                    { re: /^(tangerina|mexerica)/, g: 110, desc: 'média ~110g' },
+                    { re: /^goiaba,/, g: 150, desc: 'média ~150g' },
+                    { re: /^kiwi,/, g: 75, desc: 'médio ~75g' },
+                    { re: /^manga,/, g: 200, desc: 'média ~200g' },
+                    { re: /^pessego,/, g: 100, desc: 'médio ~100g' },
+                    { re: /^caqui,/, g: 130, desc: 'médio ~130g' },
+                    { re: /^ameixa,/, g: 45, desc: 'média ~45g' },
+                    { re: /^figo,/, g: 50, desc: 'médio ~50g' },
+                    { re: /^caju,/, g: 80, desc: 'médio ~80g' },
+                    { re: /^carambola,/, g: 90, desc: 'média ~90g' },
+                    { re: /^limao,/, g: 50, desc: 'médio ~50g' },
+                    { re: /^maracuja,/, g: 50, desc: 'médio ~50g' }
+                ];
+                const match = wholeFruitMap.find(m => m.re.test(name));
+                if (match) {
+                    return { units: [{ key: 'un', label: `Unidade (${match.desc})`, shortLabel: 'un', gramsPerUnit: match.g, step: 0.5, defaultQty: 1, quickBtns: [1, 2, 3, 4] }, gramsOpt] };
+                }
+                if (/^(melancia|melao|abacaxi|mamao),/.test(name)) {
+                    return { units: [gramsOpt, { key: 'fatia', label: 'Fatia média (~100g)', shortLabel: 'fatia', gramsPerUnit: 100, step: 1, defaultQty: 1, quickBtns: [1, 2, 3, 4] }] };
+                }
+            }
+
+            // 6. Alimentos pesados (arroz, feijão, cuscuz, macarrão, carnes, verduras, etc.) -> gramas como padrão
+            if (/^(arroz|feijao|cuscuz|macarrao|lentilha|grao-de-bico|ervilha|aveia)/.test(name)) {
+                const extra = name.startsWith('feijao')
+                    ? { key: 'concha', label: 'Concha média (~80g)', shortLabel: 'concha', gramsPerUnit: 80, step: 0.5, defaultQty: 1, quickBtns: [0.5, 1, 1.5, 2] }
+                    : { key: 'cs', label: 'Colher de sopa (~25g)', shortLabel: 'col. sopa', gramsPerUnit: 25, step: 1, defaultQty: 4, quickBtns: [2, 3, 4, 6] };
+                return { units: [gramsOpt, extra] };
+            }
+
+            return { units: [gramsOpt] };
+        }
+
+        function getSelectedFoodUnit(food) {
+            const cfg = getFoodMeasureConfig(food);
+            const unitSel = document.getElementById('diet-unit-select');
+            const selectedKey = unitSel ? unitSel.value : cfg.units[0].key;
+            return cfg.units.find(u => u.key === selectedKey) || cfg.units[0];
+        }
+
+        function renderFoodQuickButtons(unit) {
+            const wrap = document.getElementById('diet-quick-buttons');
+            const labelEl = document.getElementById('diet-qty-label');
+            const qtyInput = document.getElementById('diet-grams');
+            if (!wrap || !unit) return;
+
+            if (labelEl) {
+                labelEl.textContent = unit.key === 'g'
+                    ? 'Peso (gramas)'
+                    : unit.key === 'ml'
+                    ? 'Volume (ml)'
+                    : `Quantidade (${unit.shortLabel})`;
+            }
+            if (qtyInput) {
+                qtyInput.step = unit.step || 1;
+                qtyInput.min = unit.step < 1 ? unit.step : 1;
+            }
+            wrap.innerHTML = (unit.quickBtns || [50, 100, 150, 200]).map(v => {
+                const suffix = (unit.key === 'g' || unit.key === 'ml') ? unit.shortLabel : ` ${unit.shortLabel}`;
+                return `<button type="button" onclick="setFoodQty(${v})" class="px-2 py-0.5 text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 rounded">${v}${suffix}</button>`;
+            }).join('');
+        }
+
+        function onFoodSelectionChange() {
+            const foodId = document.getElementById('diet-food-select').value;
+            const food = getAllFoods().find(f => f.id === foodId);
+            const cfg = getFoodMeasureConfig(food);
+            const unitSel = document.getElementById('diet-unit-select');
+            if (unitSel) {
+                unitSel.innerHTML = cfg.units.map(u => `<option value="${u.key}">${escapeHtml(u.label)}</option>`).join('');
+                unitSel.value = cfg.units[0].key;
+            }
+            const defaultUnit = cfg.units[0];
+            const qtyInput = document.getElementById('diet-grams');
+            if (qtyInput) qtyInput.value = defaultUnit.defaultQty;
+            renderFoodQuickButtons(defaultUnit);
+            updateFoodPreview();
+        }
+
+        function onFoodUnitChange() {
+            const foodId = document.getElementById('diet-food-select').value;
+            const food = getAllFoods().find(f => f.id === foodId);
+            const unit = getSelectedFoodUnit(food);
+            const qtyInput = document.getElementById('diet-grams');
+            if (qtyInput) qtyInput.value = unit.defaultQty;
+            renderFoodQuickButtons(unit);
             updateFoodPreview();
         }
 
@@ -4290,15 +4479,31 @@
             populateFoodDropdown(document.getElementById('food-search').value);
         }
 
-        function setFoodGrams(g) {
-            document.getElementById('diet-grams').value = g;
+        function setFoodQty(val) {
+            document.getElementById('diet-grams').value = val;
             updateFoodPreview();
+        }
+
+        function setFoodGrams(g) {
+            setFoodQty(g);
         }
 
         function updateFoodPreview() {
             const foodId = document.getElementById('diet-food-select').value;
-            const grams = parseFloat(document.getElementById('diet-grams').value) || 0;
+            const qty = parseFloat(document.getElementById('diet-grams').value) || 0;
             const food = getAllFoods().find(f => f.id === foodId);
+            const unit = getSelectedFoodUnit(food);
+            const grams = Number((qty * (unit ? unit.gramsPerUnit : 1)).toFixed(1));
+            const equivEl = document.getElementById('diet-unit-equiv');
+
+            if (equivEl) {
+                if (food && qty > 0 && unit && unit.key !== 'g') {
+                    equivEl.textContent = `Equivalente nutricional: ${qty} ${unit.shortLabel} ≈ ${Math.round(grams)}g (base TACO/100g)`;
+                    equivEl.classList.remove('hidden');
+                } else {
+                    equivEl.classList.add('hidden');
+                }
+            }
 
             if (!food || grams <= 0) {
                 document.getElementById('prev-food-kcal').textContent = '0 kcal';
@@ -4317,12 +4522,23 @@
             document.getElementById('prev-food-fiber').textContent = `${((food.fiber || 0) * ratio).toFixed(1)}g`;
         }
 
+        function formatMealPortionLabel(m) {
+            if (m.unitKey && m.unitKey !== 'g' && m.qty) {
+                const shortU = m.unitLabel || m.unitKey;
+                if (m.unitKey === 'ml') return `${m.qty} ml`;
+                return `${m.qty} ${shortU} • ${Math.round(m.grams)}g`;
+            }
+            return `${Math.round(m.grams)}g`;
+        }
+
         function addFoodLog(e) {
             e.preventDefault();
             const foodId = document.getElementById('diet-food-select').value;
-            const grams = parseFloat(document.getElementById('diet-grams').value) || 0;
+            const qty = parseFloat(document.getElementById('diet-grams').value) || 0;
             const meal = document.getElementById('diet-meal').value;
             const food = getAllFoods().find(f => f.id === foodId);
+            const unit = getSelectedFoodUnit(food);
+            const grams = Number((qty * (unit ? unit.gramsPerUnit : 1)).toFixed(1));
 
             if (!food || grams <= 0) {
                 showToast("Selecione um alimento válido e a quantidade.", "error");
@@ -4330,22 +4546,26 @@
             }
 
             const ratio = grams / 100;
-            getDayLog(appState.selectedDate).meals.push({
+            const entry = {
                 id: 'meal_' + Date.now(),
                 meal,
                 foodId: food.id,
                 name: food.name,
-                grams,
+                qty,
+                unitKey: unit ? unit.key : 'g',
+                unitLabel: unit ? unit.shortLabel : 'g',
+                grams: Math.round(grams),
                 kcal: Math.round(food.kcal * ratio),
                 prot: Number((food.prot * ratio).toFixed(1)),
                 carb: Number((food.carb * ratio).toFixed(1)),
                 fat: Number((food.fat * ratio).toFixed(1)),
                 fiber: Number(((food.fiber || 0) * ratio).toFixed(1))
-            });
+            };
+            getDayLog(appState.selectedDate).meals.push(entry);
 
             saveState();
             renderAll();
-            showToast(`${food.name} (${grams}g) adicionado em ${meal}.`, "success");
+            showToast(`${food.name} (${formatMealPortionLabel(entry)}) adicionado em ${meal}.`, "success");
         }
 
         function deleteFoodLog(id) {
@@ -4386,7 +4606,7 @@
             populateFoodCategoryFilter();
             populateFoodDropdown();
             document.getElementById('diet-food-select').value = newFood.id;
-            updateFoodPreview();
+            onFoodSelectionChange();
             showToast(`Alimento "${name}" salvo!`, "success");
         }
 
@@ -4413,7 +4633,7 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2">
                             <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800/50">${m.meal}</span>
-                            <h4 class="text-xs font-bold text-white truncate">${m.name} (${m.grams}g)</h4>
+                            <h4 class="text-xs font-bold text-white truncate">${m.name} (${formatMealPortionLabel(m)})</h4>
                         </div>
                         <div class="text-[11px] text-slate-400 mt-1">
                             <strong class="text-white">${m.kcal} kcal</strong> • P: <span class="text-emerald-400">${m.prot}g</span> • C: <span class="text-cyan-400">${m.carb}g</span> • G: <span class="text-amber-400">${m.fat}g</span>
@@ -4445,7 +4665,7 @@
                         ${items.map(item => `
                             <div class="px-4 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-850/50 transition">
                                 <div>
-                                    <p class="text-sm font-medium text-white">${item.name} <span class="text-xs text-slate-400">(${item.grams}g)</span></p>
+                                    <p class="text-sm font-medium text-white">${item.name} <span class="text-xs text-slate-400">(${formatMealPortionLabel(item)})</span></p>
                                     <p class="text-[11px] text-slate-400">
                                         ${item.kcal} kcal | P: <span class="text-emerald-400">${item.prot}g</span> • C: <span class="text-cyan-400">${item.carb}g</span> • G: <span class="text-amber-400">${item.fat}g</span>
                                     </p>
