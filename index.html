@@ -176,7 +176,7 @@
                     <i class="fa-solid fa-chart-line"></i> Painel & VO2 máx
                 </button>
                 <button onclick="switchTab('exercises')" data-tab="exercises" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-person-biking"></i> Exercícios & Strava
+                    <i class="fa-solid fa-person-biking"></i> Exercícios & Treinos
                 </button>
                 <button onclick="switchTab('diet')" data-tab="diet" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1.5">
                     <i class="fa-solid fa-utensils"></i> Nutrição (TACO)
@@ -510,7 +510,7 @@
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-dumbbell text-emerald-400"></i> Sessões de Treino na Data
                         </h3>
-                        <button onclick="switchTab('exercises')" class="text-xs text-emerald-400 hover:underline font-semibold">+ Novo / Strava</button>
+                        <button onclick="switchTab('exercises')" class="text-xs text-emerald-400 hover:underline font-semibold">+ Novo / Importar</button>
                     </div>
                     <div id="dash-exercise-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
                 </div>
@@ -527,54 +527,39 @@
             </div>
         </section>
 
-        <!-- ==================== TAB 2: EXERCÍCIOS & STRAVA ==================== -->
+        <!-- ==================== TAB 2: EXERCÍCIOS & TREINOS ==================== -->
         <section id="tab-exercises" class="tab-content hidden space-y-6">
             
-            <!-- Strava Integration & Import Accordion Banner -->
-            <div class="glass-card rounded-2xl p-5 border-orange-500/30">
+            <!-- Data Import & Sync Accordion Banner -->
+            <div class="glass-card rounded-2xl p-5 border-cyan-500/30">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-[#fc4c02]/15 border border-[#fc4c02]/40 flex items-center justify-center text-[#fc4c02]">
-                            <i class="fa-brands fa-strava text-xl"></i>
+                        <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
+                            <i class="fa-solid fa-file-import text-xl"></i>
                         </div>
                         <div>
                             <h2 class="text-base font-bold text-white flex items-center gap-2">
-                                Integração Strava & Importação de Arquivos
+                                Importação de Dados & Sincronização
                                 <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Anti-Erro de Relógio</span>
                                 <span id="embedded-strava-badge" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"><i class="fa-solid fa-lock mr-1"></i>Cofre AES-256 • 1.500 atividades</span>
                             </h2>
-                            <p class="text-xs text-slate-400">Base completa do Zepp criptografada com AES-256. Importe <code>zepp_data_import.json</code>, <code>.csv</code>, <code>.gpx</code> ou <code>.tcx</code> e edite qualquer métrica com trava <code>manualEdited</code>.</p>
+                            <p class="text-xs text-slate-400">Importe arquivos <code>.json</code>, <code>.csv</code>, <code>.gpx</code> ou <code>.tcx</code> de apps compatíveis (Zepp, Garmin, Strava, Polar, etc.) e edite qualquer métrica com trava <code>manualEdited</code>.</p>
                         </div>
                     </div>
-                    <button onclick="toggleStravaPanel()" class="px-4 py-2 bg-[#fc4c02] hover:bg-[#e34402] text-white font-bold rounded-xl text-xs transition flex items-center gap-2 shadow-lg shadow-[#fc4c02]/20">
-                        <i class="fa-brands fa-strava"></i> <span id="strava-toggle-text">Abrir Painel Strava</span>
+                    <button onclick="toggleStravaPanel()" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-xl text-xs transition flex items-center gap-2 shadow-lg shadow-cyan-500/20">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> <span id="strava-toggle-text">Importar Dados</span>
                     </button>
                 </div>
 
-                <!-- Expandable Strava Sync Panel -->
+                <!-- Expandable Data Import Panel -->
                 <div id="strava-sync-panel" class="hidden mt-5 pt-5 border-t border-slate-800 grid grid-cols-1 lg:grid-cols-3 gap-5">
-                    <!-- Option A: Direct Strava API Token -->
+                    <!-- Option A: File Upload (.JSON / .CSV / .GPX / .TCX) -->
                     <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
                         <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-[#fc4c02]">Opção 1 • API Direta</span>
-                            <h4 class="text-sm font-bold text-white mt-0.5 mb-1.5">Sincronizar via Access Token</h4>
-                            <p class="text-xs text-slate-400 mb-3 leading-relaxed">
-                                Cole o <strong>Your Access Token</strong> gerado em <em>strava.com/settings/api</em> (escopo <code>activity:read_all</code>) para puxar suas atividades recentes.
-                            </p>
-                            <input type="password" id="strava-token-input" placeholder="Cole seu Strava Access Token aqui..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white mb-2 focus:outline-none focus:border-[#fc4c02]">
-                        </div>
-                        <button type="button" onclick="fetchStravaActivities()" id="btn-fetch-strava" class="w-full py-2 px-3 bg-[#fc4c02] hover:bg-[#e34402] text-white font-bold rounded-lg text-xs transition flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-cloud-arrow-down"></i> Puxar Últimas 15 Atividades
-                        </button>
-                    </div>
-
-                    <!-- Option B: File Upload (.JSON / .CSV / .GPX / .TCX) -->
-                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
-                        <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Opção 2 • Offline / Arquivo</span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Opção 1 • Multi-App / Arquivo</span>
                             <h4 class="text-sm font-bold text-white mt-0.5 mb-1.5">Importar .JSON, .CSV, .GPX ou .TCX</h4>
                             <p class="text-xs text-slate-400 mb-3 leading-relaxed">
-                                Importe diretamente <code>strava_activities_import.json</code> ou arquivos <em>.csv</em>, <em>.gpx</em> e <em>.tcx</em> do Strava sem sobrescrever edições manuais.
+                                Compatível com exportações do <strong>Zepp, Garmin, Strava, Polar, Coros</strong> e backups do BioTrack Pro, sem sobrescrever edições manuais.
                             </p>
                         </div>
                         <div class="space-y-2">
@@ -583,27 +568,54 @@
                                 <input type="file" id="strava-file-input" accept=".json,.csv,.gpx,.tcx" onchange="handleStravaFileUpload(event)" class="hidden">
                             </label>
                             <button type="button" onclick="syncEmbeddedStravaHistory(true)" class="w-full py-1.5 px-3 bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-700 font-semibold rounded-lg text-[11px] transition flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-rotate text-emerald-400"></i> Recarregar Histórico Embutido (preserva edições)
+                                <i class="fa-solid fa-rotate text-emerald-400"></i> Recarregar Histórico do Cofre (preserva edições)
                             </button>
                         </div>
                     </div>
 
-                    <!-- Option C: Netlify OAuth2 Automation Info -->
+                    <!-- Option B: Direct API Token (Strava) -->
                     <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
                         <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Opção 3 • Produção (Netlify + Firebase)</span>
-                            <h4 class="text-sm font-bold text-white mt-0.5 mb-1.5">Automação OAuth2 Permanente</h4>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Opção 2 • API Externa (Opcional)</span>
+                            <h4 class="text-sm font-bold text-white mt-0.5 mb-1.5">Sincronizar via Token de API</h4>
                             <p class="text-xs text-slate-400 mb-3 leading-relaxed">
-                                Como o token do Strava expira a cada 6h, preparamos o código da <strong>Netlify Function</strong> pronta para renovar o <code>refresh_token</code> automaticamente.
+                                Caso utilize Strava, cole o <strong>Access Token</strong> (escopo <code>activity:read_all</code>) para puxar suas atividades recentes.
+                            </p>
+                            <input type="password" id="strava-token-input" placeholder="Cole seu Access Token aqui..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white mb-2 focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <button type="button" onclick="fetchStravaActivities()" id="btn-fetch-strava" class="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-bold rounded-lg text-xs transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-down"></i> Puxar Últimas 15 Atividades
+                        </button>
+                    </div>
+
+                    <!-- Option C: Backup & Automation -->
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Opção 3 • Backup & Portabilidade</span>
+                            <h4 class="text-sm font-bold text-white mt-0.5 mb-1.5">Exportar / Restaurar Backup Completo</h4>
+                            <p class="text-xs text-slate-400 mb-3 leading-relaxed">
+                                Salve ou restaure todo o seu histórico de treinos, musculação, dieta TACO e saúde em um único arquivo <code>.json</code>.
                             </p>
                         </div>
                         <button type="button" onclick="switchTab('profile')" class="w-full py-2 px-3 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-bold rounded-lg text-xs transition">
-                            Ver Código Netlify Function →
+                            Ir para Perfil & Backup →
                         </button>
                     </div>
                 </div>
             </div>
 
+            <!-- Sub-view Switcher: Atividades vs Montador de Treino de Musculação -->
+            <div class="flex flex-wrap items-center gap-2 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800 w-fit">
+                <button type="button" id="ex-sub-btn-log" onclick="switchExercisesSubView('log')" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-emerald-500 text-slate-950 shadow">
+                    <i class="fa-solid fa-stopwatch"></i> Atividades, Recordes & Histórico
+                </button>
+                <button type="button" id="ex-sub-btn-builder" onclick="switchExercisesSubView('builder')" class="px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800/70">
+                    <i class="fa-solid fa-dumbbell text-amber-400"></i> Montar Treino de Musculação
+                </button>
+            </div>
+
+            <!-- SUB-VIEW A: Registrar Atividade & Histórico -->
+            <div id="exercises-sub-log">
             <!-- Main Grid: Activity Form & Activity History -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 
@@ -655,7 +667,7 @@
                                 </p>
                             </div>
                             <button type="button" id="btn-restore-strava" onclick="restoreOriginalStravaActivity()" class="hidden w-full py-1.5 px-2.5 bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 rounded-lg text-[11px] font-semibold transition flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-clock-rotate-left"></i> Restaurar Dados Originais do Strava
+                                <i class="fa-solid fa-clock-rotate-left"></i> Restaurar Dados Originais Importados
                             </button>
                         </div>
 
@@ -899,6 +911,217 @@
                     </div>
                 </div>
             </div>
+            </div>
+
+            <!-- SUB-VIEW B: MONTADOR DE TREINO DE MUSCULAÇÃO -->
+            <div id="exercises-sub-builder" class="hidden space-y-6">
+                <!-- Top Routine Bar -->
+                <div class="glass-card rounded-2xl p-5 border-amber-500/30 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-dumbbell text-amber-400"></i> Montador de Treino de Musculação
+                            </h2>
+                            <p class="text-xs text-slate-400">Monte suas fichas, cole links de GIFs do Google Drive e calcule o tempo exato de execução + descansos.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="createNewWorkoutTemplate()" class="px-3 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus"></i> Novo Treino
+                            </button>
+                            <button type="button" onclick="duplicateWorkoutTemplate()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold rounded-xl text-xs transition flex items-center gap-1.5" title="Duplicar ficha atual">
+                                <i class="fa-regular fa-copy"></i> Duplicar
+                            </button>
+                            <button type="button" onclick="deleteWorkoutTemplate()" class="px-3 py-2 bg-slate-900 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 font-semibold rounded-xl text-xs transition flex items-center gap-1.5" title="Excluir ficha atual">
+                                <i class="fa-solid fa-trash-can"></i> Excluir
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Routine Pills -->
+                    <div id="wb-template-pills" class="flex flex-wrap gap-2"></div>
+
+                    <!-- Routine Name & Transition Time -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-3 border-t border-slate-800">
+                        <div class="sm:col-span-8">
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nome da Ficha / Treino</label>
+                            <input type="text" id="wb-template-name" oninput="updateActiveWorkoutMeta()" placeholder="Ex: Treino A — Peito, Ombro e Tríceps" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white font-semibold focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Transição entre exercícios (seg)</label>
+                            <input type="number" id="wb-template-transition" min="0" max="600" step="5" value="60" oninput="updateActiveWorkoutMeta()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white font-bold focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Duration & Volume KPIs -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="glass-card rounded-2xl p-4 border-amber-500/40">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-400"><i class="fa-solid fa-clock mr-1"></i> Tempo Total Estimado</p>
+                        <div id="wb-kpi-duration" class="text-3xl font-extrabold text-white mt-1">00:00</div>
+                        <p id="wb-kpi-duration-sub" class="text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-800/80">Execução: 0:00 • Descanso: 0:00</p>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-4 border-cyan-500/30">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-cyan-400"><i class="fa-solid fa-layer-group mr-1"></i> Exercícios & Séries</p>
+                        <div id="wb-kpi-sets" class="text-2xl font-extrabold text-white mt-1">0 séries</div>
+                        <p id="wb-kpi-sets-sub" class="text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-800/80">0 exercícios • 0 repetições</p>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-4 border-purple-500/30">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-purple-400"><i class="fa-solid fa-weight-hanging mr-1"></i> Volume Total (Carga)</p>
+                        <div id="wb-kpi-volume" class="text-2xl font-extrabold text-white mt-1">0 kg</div>
+                        <p id="wb-kpi-volume-sub" class="text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-800/80">Tonelagem (séries × reps × carga)</p>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-4 border-emerald-500/40 flex flex-col justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-400"><i class="fa-solid fa-fire mr-1"></i> Gasto Estimado</p>
+                            <div id="wb-kpi-kcal" class="text-2xl font-extrabold text-white mt-1">0 kcal</div>
+                        </div>
+                        <button type="button" onclick="logActiveWorkoutToday()" class="mt-2 w-full py-2 px-3 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/20">
+                            <i class="fa-solid fa-calendar-check"></i> Registrar Treino na Data
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Builder 2-Column Layout -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Left: Add / Edit Exercise Form -->
+                    <div class="lg:col-span-5 glass-card rounded-2xl p-6 h-fit">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 id="wb-form-heading" class="text-base font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-plus-circle text-amber-400"></i> Adicionar Exercício
+                            </h3>
+                            <button type="button" id="wb-btn-cancel-edit" onclick="cancelBuilderExerciseEdit()" class="hidden text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white">
+                                Cancelar
+                            </button>
+                        </div>
+
+                        <form id="wb-exercise-form" onsubmit="saveBuilderExercise(event)" class="space-y-3.5">
+                            <input type="hidden" id="wb-edit-ex-id" value="">
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Nome do Exercício</label>
+                                <input type="text" id="wb-ex-name" list="gym-exercises-datalist" required placeholder="Ex: Supino reto com barra" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                                <datalist id="gym-exercises-datalist">
+                                    <option value="Supino reto com barra">
+                                    <option value="Supino inclinado com halteres">
+                                    <option value="Crucifixo máquina (Peck Deck)">
+                                    <option value="Crossover polia alta">
+                                    <option value="Flexão de braço">
+                                    <option value="Puxada frontal aberta">
+                                    <option value="Remada curvada com barra">
+                                    <option value="Remada baixa (triângulo)">
+                                    <option value="Remada unilateral (serrote)">
+                                    <option value="Barra fixa">
+                                    <option value="Pulldown corda">
+                                    <option value="Agachamento livre">
+                                    <option value="Leg Press 45°">
+                                    <option value="Cadeira extensora">
+                                    <option value="Mesa flexora">
+                                    <option value="Cadeira flexora">
+                                    <option value="Stiff com barra">
+                                    <option value="Elevação pélvica">
+                                    <option value="Afundo / Búlgaro">
+                                    <option value="Panturrilha em pé">
+                                    <option value="Panturrilha sentado">
+                                    <option value="Desenvolvimento com halteres">
+                                    <option value="Elevação lateral">
+                                    <option value="Elevação frontal">
+                                    <option value="Crucifixo inverso">
+                                    <option value="Encolhimento de ombros">
+                                    <option value="Rosca direta barra W">
+                                    <option value="Rosca alternada com halteres">
+                                    <option value="Rosca martelo">
+                                    <option value="Rosca Scott">
+                                    <option value="Tríceps corda polia">
+                                    <option value="Tríceps testa">
+                                    <option value="Tríceps francês">
+                                    <option value="Mergulho em paralelas">
+                                    <option value="Abdominal supra">
+                                    <option value="Prancha isométrica">
+                                </datalist>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Grupo Muscular</label>
+                                    <select id="wb-ex-muscle" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                                        <option value="Peito">Peito</option>
+                                        <option value="Costas">Costas</option>
+                                        <option value="Pernas / Quadríceps">Pernas / Quadríceps</option>
+                                        <option value="Posterior / Glúteos">Posterior / Glúteos</option>
+                                        <option value="Ombros">Ombros</option>
+                                        <option value="Bíceps">Bíceps</option>
+                                        <option value="Tríceps">Tríceps</option>
+                                        <option value="Abdômen / Core">Abdômen / Core</option>
+                                        <option value="Panturrilha">Panturrilha</option>
+                                        <option value="Corpo Inteiro">Corpo Inteiro</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Carga (kg) <span class="text-slate-500 font-normal">(opc.)</span></label>
+                                    <input type="number" id="wb-ex-load" min="0" max="500" step="0.5" value="0" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold focus:outline-none focus:border-amber-500">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Séries</label>
+                                    <input type="number" id="wb-ex-sets" min="1" max="20" step="1" value="3" required oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-amber-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Repetições</label>
+                                    <input type="number" id="wb-ex-reps" min="1" max="100" step="1" value="12" required oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-amber-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-300 mb-1" title="Tempo médio de cada repetição (subida + descida)">Seg/Rep</label>
+                                    <input type="number" id="wb-ex-repsec" min="1" max="30" step="0.5" value="3.5" required oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-amber-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-300 mb-1" title="Descanso entre cada série">Descanso (s)</label>
+                                    <input type="number" id="wb-ex-rest" min="0" max="600" step="5" value="60" required oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-amber-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">
+                                    <i class="fa-brands fa-google-drive text-emerald-400 mr-1"></i> Link do GIF (Google Drive ou URL)
+                                </label>
+                                <input type="url" id="wb-ex-gif" placeholder="https://drive.google.com/file/d/.../view ou link .gif" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                                <p class="text-[10px] text-slate-500 mt-1">Dica: no Google Drive, clique em <em>Compartilhar → Qualquer pessoa com o link</em> para pré-visualizar o GIF animado direto no card.</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Observações / Pegada / Cadência <span class="text-slate-500 font-normal">(opc.)</span></label>
+                                <input type="text" id="wb-ex-notes" placeholder="Ex: Cadência 2-0-2, drop-set na última série" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                            </div>
+
+                            <!-- Single Exercise Preview -->
+                            <div class="bg-slate-900/95 border border-amber-500/30 rounded-xl p-3 flex items-center justify-between text-xs">
+                                <span class="text-slate-400">Tempo deste exercício:</span>
+                                <span id="wb-ex-time-preview" class="font-bold text-amber-300">4:06 (exec 2:06 + desc 2:00)</span>
+                            </div>
+
+                            <button type="submit" id="wb-btn-submit" class="w-full py-2.5 px-4 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold rounded-xl shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2 text-sm">
+                                <i class="fa-solid fa-plus"></i> Adicionar ao Treino
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Right: Exercises List -->
+                    <div class="lg:col-span-7 glass-card rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+                            <div>
+                                <h3 id="wb-list-title" class="text-base font-bold text-white">Exercícios da Ficha</h3>
+                                <p class="text-xs text-slate-400">Reordene com as setas ou clique no GIF para visualizar em tela cheia</p>
+                            </div>
+                            <span id="wb-list-count" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-amber-300">0 exercícios</span>
+                        </div>
+                        <div id="wb-exercises-list" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <!-- ==================== TAB 3: NUTRIÇÃO (TACO) ==================== -->
@@ -909,9 +1132,9 @@
                 <div class="lg:col-span-5 space-y-6">
                     <div class="glass-card rounded-2xl p-6">
                         <h2 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
-                            <i class="fa-solid fa-utensils text-cyan-400"></i> Diário Alimentar (Tabela TACO)
+                            <i class="fa-solid fa-utensils text-cyan-400"></i> Diário Alimentar (Tabela TACO 2011)
                         </h2>
-                        <p class="text-xs text-slate-400 mb-5">Base nutricional oficial UNICAMP por 100g de alimento</p>
+                        <p class="text-xs text-slate-400 mb-5">Tabela Brasileira de Composição de Alimentos (4ª ed. UNICAMP • 597 alimentos por 100g)</p>
 
                         <form id="diet-form" onsubmit="addFoodLog(event)" class="space-y-4">
                             <div>
@@ -926,10 +1149,16 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Buscar Alimento TACO</label>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label class="block text-xs font-semibold text-slate-300">Buscar Alimento TACO</label>
+                                    <span id="food-search-count" class="text-[10px] font-semibold text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded-full">597 alimentos</span>
+                                </div>
+                                <select id="food-category-filter" onchange="filterFoodDropdown()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 mb-2 focus:outline-none focus:border-cyan-500">
+                                    <option value="">Todas as categorias TACO (15 grupos)</option>
+                                </select>
                                 <div class="relative mb-2">
                                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-500 text-xs"></i>
-                                    <input type="text" id="food-search" oninput="filterFoodDropdown()" placeholder="Filtrar (ex: frango, arroz, abóbora, soja)..." class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                                    <input type="text" id="food-search" oninput="filterFoodDropdown()" placeholder="Filtrar (ex: frango grelhado, arroz, feijao, banana)..." class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
                                 </div>
                                 <select id="diet-food-select" onchange="updateFoodPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500"></select>
                             </div>
@@ -1510,6 +1739,25 @@
 
     </main>
 
+    <!-- Workout GIF Preview Modal -->
+    <div id="workout-gif-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeWorkoutGifModal()">
+        <div class="glass-card rounded-2xl border border-slate-700 max-w-xl w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between gap-3">
+                <h3 id="wb-modal-title" class="text-sm font-bold text-white truncate">Demonstração do Exercício</h3>
+                <button type="button" onclick="closeWorkoutGifModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="wb-modal-media" class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden flex items-center justify-center min-h-[260px] max-h-[65vh]"></div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="text-slate-400 text-[11px]">Se o GIF estiver privado no Drive, abra direto na sua conta:</span>
+                <a id="wb-modal-ext-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 rounded-lg font-semibold transition shrink-0">
+                    <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Abrir no Drive / Nova Aba
+                </a>
+            </div>
+        </div>
+    </div>
+
     <!-- Mobile Bottom Navigation Bar -->
     <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800 px-1 py-1.5 flex justify-around items-center">
         <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-tab-btn flex flex-col items-center justify-center py-1 px-1.5 rounded-xl text-emerald-400 font-semibold">
@@ -1784,26 +2032,7 @@
         // =========================================================================
         // 1. BANCO DE DADOS TABELA TACO (UNICAMP - Valores por 100g) & BORG CR-10
         // =========================================================================
-        const DEFAULT_TACO_FOODS = [
-            { id: 'taco_1', name: 'Arroz branco cozido', kcal: 128, prot: 2.5, carb: 28.1, fat: 0.2, fiber: 1.6 },
-            { id: 'taco_2', name: 'Arroz integral cozido', kcal: 124, prot: 2.6, carb: 25.8, fat: 1.0, fiber: 2.7 },
-            { id: 'taco_3', name: 'Feijão carioca cozido', kcal: 76, prot: 4.8, carb: 13.6, fat: 0.5, fiber: 8.5 },
-            { id: 'taco_4', name: 'Peito de frango grelhado (sem pele)', kcal: 159, prot: 32.0, carb: 0.0, fat: 2.5, fiber: 0.0 },
-            { id: 'taco_5', name: 'Ovo de galinha inteiro cozido', kcal: 146, prot: 13.3, carb: 0.6, fat: 9.5, fiber: 0.0 },
-            { id: 'taco_6', name: 'Patinho bovino grelhado (sem gordura)', kcal: 219, prot: 35.9, carb: 0.0, fat: 7.3, fiber: 0.0 },
-            { id: 'taco_7', name: 'Batata doce cozida', kcal: 77, prot: 0.6, carb: 18.4, fat: 0.1, fiber: 2.2 },
-            { id: 'taco_8', name: 'Abóbora cabotiá cozida', kcal: 48, prot: 1.4, carb: 10.8, fat: 0.7, fiber: 2.5 },
-            { id: 'taco_9', name: 'Aveia em flocos crua', kcal: 394, prot: 13.9, carb: 66.6, fat: 8.5, fiber: 9.1 },
-            { id: 'taco_10', name: 'Banana prata crua', kcal: 98, prot: 1.3, carb: 26.0, fat: 0.1, fiber: 2.0 },
-            { id: 'taco_11', name: 'Pão francês (trigo)', kcal: 300, prot: 8.0, carb: 58.6, fat: 3.1, fiber: 2.3 },
-            { id: 'taco_12', name: 'Leite de vaca integral', kcal: 61, prot: 3.2, carb: 4.7, fat: 3.3, fiber: 0.0 },
-            { id: 'taco_13', name: 'Extrato de soja em pó', kcal: 459, prot: 35.7, carb: 28.5, fat: 22.8, fiber: 4.2 },
-            { id: 'taco_14', name: 'Farinha de amendoim integral', kcal: 567, prot: 27.2, carb: 16.1, fat: 49.2, fiber: 8.5 },
-            { id: 'taco_15', name: 'Azeite de oliva extra virgem', kcal: 884, prot: 0.0, carb: 0.0, fat: 100.0, fiber: 0.0 },
-            { id: 'taco_16', name: 'Tapioca (goma hidratada)', kcal: 240, prot: 0.0, carb: 60.0, fat: 0.0, fiber: 0.0 },
-            { id: 'taco_17', name: 'Queijo minas frescal', kcal: 264, prot: 17.4, carb: 3.2, fat: 20.2, fiber: 0.0 },
-            { id: 'taco_18', name: 'Whey Protein concentrado (padrão 80%)', kcal: 400, prot: 80.0, carb: 10.0, fat: 5.0, fiber: 0.0 }
-        ];
+        const DEFAULT_TACO_FOODS = [{"id":"taco_1","cat":"Cereais e derivados","name":"Arroz, integral, cozido","kcal":124,"prot":2.6,"carb":25.8,"fat":1,"fiber":2.7},{"id":"taco_2","cat":"Cereais e derivados","name":"Arroz, integral, cru","kcal":360,"prot":7.3,"carb":77.5,"fat":1.9,"fiber":4.8},{"id":"taco_3","cat":"Cereais e derivados","name":"Arroz, tipo 1, cozido","kcal":128,"prot":2.5,"carb":28.1,"fat":0.2,"fiber":1.6},{"id":"taco_4","cat":"Cereais e derivados","name":"Arroz, tipo 1, cru","kcal":358,"prot":7.2,"carb":78.8,"fat":0.3,"fiber":1.6},{"id":"taco_5","cat":"Cereais e derivados","name":"Arroz, tipo 2, cozido","kcal":130,"prot":2.6,"carb":28.2,"fat":0.4,"fiber":1.1},{"id":"taco_6","cat":"Cereais e derivados","name":"Arroz, tipo 2, cru","kcal":358,"prot":7.2,"carb":78.9,"fat":0.3,"fiber":1.7},{"id":"taco_7","cat":"Cereais e derivados","name":"Aveia, flocos, crua","kcal":394,"prot":13.9,"carb":66.6,"fat":8.5,"fiber":9.1},{"id":"taco_8","cat":"Cereais e derivados","name":"Biscoito, doce, maisena","kcal":443,"prot":8.1,"carb":75.2,"fat":12,"fiber":2.1},{"id":"taco_9","cat":"Cereais e derivados","name":"Biscoito, doce, recheado com chocolate","kcal":472,"prot":6.4,"carb":70.5,"fat":19.6,"fiber":3},{"id":"taco_10","cat":"Cereais e derivados","name":"Biscoito, doce, recheado com morango","kcal":471,"prot":5.7,"carb":71,"fat":19.6,"fiber":1.5},{"id":"taco_11","cat":"Cereais e derivados","name":"Biscoito, doce, wafer, recheado de chocolate","kcal":502,"prot":5.6,"carb":67.5,"fat":24.7,"fiber":1.8},{"id":"taco_12","cat":"Cereais e derivados","name":"Biscoito, doce, wafer, recheado de morango","kcal":513,"prot":4.5,"carb":67.4,"fat":26.4,"fiber":0.8},{"id":"taco_13","cat":"Cereais e derivados","name":"Biscoito, salgado, cream cracker","kcal":432,"prot":10.1,"carb":68.7,"fat":14.4,"fiber":2.5},{"id":"taco_14","cat":"Cereais e derivados","name":"Bolo, mistura para","kcal":419,"prot":6.2,"carb":84.7,"fat":6.1,"fiber":1.7},{"id":"taco_15","cat":"Cereais e derivados","name":"Bolo, pronto, aipim","kcal":324,"prot":4.4,"carb":47.9,"fat":12.7,"fiber":0.7},{"id":"taco_16","cat":"Cereais e derivados","name":"Bolo, pronto, chocolate","kcal":410,"prot":6.2,"carb":54.7,"fat":18.5,"fiber":1.4},{"id":"taco_17","cat":"Cereais e derivados","name":"Bolo, pronto, coco","kcal":333,"prot":5.7,"carb":52.3,"fat":11.3,"fiber":1.1},{"id":"taco_18","cat":"Cereais e derivados","name":"Bolo, pronto, milho","kcal":311,"prot":4.8,"carb":45.1,"fat":12.4,"fiber":0.7},{"id":"taco_19","cat":"Cereais e derivados","name":"Canjica, branca, crua","kcal":358,"prot":7.2,"carb":78.1,"fat":1,"fiber":5.5},{"id":"taco_20","cat":"Cereais e derivados","name":"Canjica, com leite integral","kcal":112,"prot":2.4,"carb":23.6,"fat":1.2,"fiber":1.2},{"id":"taco_21","cat":"Cereais e derivados","name":"Cereais, milho, flocos, com sal","kcal":370,"prot":7.3,"carb":80.8,"fat":1.6,"fiber":5.3},{"id":"taco_22","cat":"Cereais e derivados","name":"Cereais, milho, flocos, sem sal","kcal":363,"prot":6.9,"carb":80.4,"fat":1.2,"fiber":1.8},{"id":"taco_23","cat":"Cereais e derivados","name":"Cereais, mingau, milho, infantil","kcal":394,"prot":6.4,"carb":87.3,"fat":1.1,"fiber":3.2},{"id":"taco_24","cat":"Cereais e derivados","name":"Cereais, mistura para vitamina, trigo, cevada e aveia","kcal":381,"prot":8.9,"carb":81.6,"fat":2.1,"fiber":5},{"id":"taco_25","cat":"Cereais e derivados","name":"Cereal matinal, milho","kcal":365,"prot":7.2,"carb":83.8,"fat":1,"fiber":4.1},{"id":"taco_26","cat":"Cereais e derivados","name":"Cereal matinal, milho, açúcar","kcal":377,"prot":4.7,"carb":88.8,"fat":0.7,"fiber":2.1},{"id":"taco_27","cat":"Cereais e derivados","name":"Creme de arroz, pó","kcal":386,"prot":7,"carb":83.9,"fat":1.2,"fiber":1.1},{"id":"taco_28","cat":"Cereais e derivados","name":"Creme de milho, pó","kcal":333,"prot":4.8,"carb":86.1,"fat":1.6,"fiber":3.7},{"id":"taco_29","cat":"Cereais e derivados","name":"Curau, milho verde","kcal":78,"prot":2.4,"carb":13.9,"fat":1.6,"fiber":0.5},{"id":"taco_30","cat":"Cereais e derivados","name":"Curau, milho verde, mistura para","kcal":402,"prot":2.2,"carb":79.8,"fat":13.4,"fiber":2.5},{"id":"taco_31","cat":"Cereais e derivados","name":"Farinha, de arroz, enriquecida","kcal":363,"prot":1.3,"carb":85.5,"fat":0.3,"fiber":0.6},{"id":"taco_32","cat":"Cereais e derivados","name":"Farinha, de centeio, integral","kcal":336,"prot":12.5,"carb":73.3,"fat":1.8,"fiber":15.5},{"id":"taco_33","cat":"Cereais e derivados","name":"Farinha, de milho, amarela","kcal":351,"prot":7.2,"carb":79.1,"fat":1.5,"fiber":5.5},{"id":"taco_34","cat":"Cereais e derivados","name":"Farinha, de rosca","kcal":371,"prot":11.4,"carb":75.8,"fat":1.5,"fiber":4.8},{"id":"taco_35","cat":"Cereais e derivados","name":"Farinha, de trigo","kcal":360,"prot":9.8,"carb":75.1,"fat":1.4,"fiber":2.3},{"id":"taco_36","cat":"Cereais e derivados","name":"Farinha, láctea, de cereais","kcal":415,"prot":11.9,"carb":77.8,"fat":5.8,"fiber":1.9},{"id":"taco_37","cat":"Cereais e derivados","name":"Lasanha, massa fresca, cozida","kcal":164,"prot":5.8,"carb":32.5,"fat":1.2,"fiber":1.6},{"id":"taco_38","cat":"Cereais e derivados","name":"Lasanha, massa fresca, crua","kcal":220,"prot":7,"carb":45.1,"fat":1.3,"fiber":1.6},{"id":"taco_39","cat":"Cereais e derivados","name":"Macarrão, instantâneo","kcal":436,"prot":8.8,"carb":62.4,"fat":17.2,"fiber":5.6},{"id":"taco_40","cat":"Cereais e derivados","name":"Macarrão, trigo, cru","kcal":371,"prot":10,"carb":77.9,"fat":1.3,"fiber":2.9},{"id":"taco_41","cat":"Cereais e derivados","name":"Macarrão, trigo, cru, com ovos","kcal":371,"prot":10.3,"carb":76.6,"fat":2,"fiber":2.3},{"id":"taco_42","cat":"Cereais e derivados","name":"Milho, amido, cru","kcal":361,"prot":0.6,"carb":87.1,"fat":0,"fiber":0.7},{"id":"taco_43","cat":"Cereais e derivados","name":"Milho, fubá, cru","kcal":353,"prot":7.2,"carb":78.9,"fat":1.9,"fiber":4.7},{"id":"taco_44","cat":"Cereais e derivados","name":"Milho, verde, cru","kcal":138,"prot":6.6,"carb":28.6,"fat":0.6,"fiber":3.9},{"id":"taco_45","cat":"Cereais e derivados","name":"Milho, verde, enlatado, drenado","kcal":98,"prot":3.2,"carb":17.1,"fat":2.4,"fiber":4.6},{"id":"taco_46","cat":"Cereais e derivados","name":"Mingau tradicional, pó","kcal":373,"prot":0.6,"carb":89.3,"fat":0.4,"fiber":0.9},{"id":"taco_47","cat":"Cereais e derivados","name":"Pamonha, barra para cozimento, pré-cozida","kcal":171,"prot":2.6,"carb":30.7,"fat":4.8,"fiber":2.4},{"id":"taco_48","cat":"Cereais e derivados","name":"Pão, aveia, forma","kcal":343,"prot":12.4,"carb":59.6,"fat":5.7,"fiber":6},{"id":"taco_49","cat":"Cereais e derivados","name":"Pão, de soja","kcal":309,"prot":11.3,"carb":56.5,"fat":3.6,"fiber":5.7},{"id":"taco_50","cat":"Cereais e derivados","name":"Pão, glúten, forma","kcal":253,"prot":12,"carb":44.1,"fat":2.7,"fiber":2.5},{"id":"taco_51","cat":"Cereais e derivados","name":"Pão, milho, forma","kcal":292,"prot":8.3,"carb":56.4,"fat":3.1,"fiber":4.3},{"id":"taco_52","cat":"Cereais e derivados","name":"Pão, trigo, forma, integral","kcal":253,"prot":9.4,"carb":49.9,"fat":3.7,"fiber":6.9},{"id":"taco_53","cat":"Cereais e derivados","name":"Pão, trigo, francês","kcal":300,"prot":8,"carb":58.6,"fat":3.1,"fiber":2.3},{"id":"taco_54","cat":"Cereais e derivados","name":"Pão, trigo, sovado","kcal":311,"prot":8.4,"carb":61.5,"fat":2.8,"fiber":2.4},{"id":"taco_55","cat":"Cereais e derivados","name":"Pastel, de carne, cru","kcal":289,"prot":10.7,"carb":42,"fat":8.8,"fiber":1},{"id":"taco_56","cat":"Cereais e derivados","name":"Pastel, de carne, frito","kcal":388,"prot":10.1,"carb":43.8,"fat":20.1,"fiber":1},{"id":"taco_57","cat":"Cereais e derivados","name":"Pastel, de queijo, cru","kcal":308,"prot":9.9,"carb":45.9,"fat":9.6,"fiber":1.1},{"id":"taco_58","cat":"Cereais e derivados","name":"Pastel, de queijo, frito","kcal":422,"prot":8.7,"carb":48.1,"fat":22.7,"fiber":0.9},{"id":"taco_59","cat":"Cereais e derivados","name":"Pastel, massa, crua","kcal":310,"prot":6.9,"carb":57.4,"fat":5.5,"fiber":1.4},{"id":"taco_60","cat":"Cereais e derivados","name":"Pastel, massa, frita","kcal":570,"prot":6,"carb":49.3,"fat":40.9,"fiber":1.3},{"id":"taco_61","cat":"Cereais e derivados","name":"Pipoca, com óleo de soja, sem sal","kcal":448,"prot":9.9,"carb":70.3,"fat":15.9,"fiber":14.3},{"id":"taco_62","cat":"Cereais e derivados","name":"Polenta, pré-cozida","kcal":103,"prot":2.3,"carb":23.3,"fat":0.3,"fiber":2.4},{"id":"taco_63","cat":"Cereais e derivados","name":"Torrada, pão francês","kcal":377,"prot":10.5,"carb":74.6,"fat":3.3,"fiber":3.4},{"id":"taco_64","cat":"Verduras, hortaliças e derivados","name":"Abóbora, cabotian, cozida","kcal":48,"prot":1.4,"carb":10.8,"fat":0.7,"fiber":2.5},{"id":"taco_65","cat":"Verduras, hortaliças e derivados","name":"Abóbora, cabotian, crua","kcal":39,"prot":1.7,"carb":8.4,"fat":0.5,"fiber":2.2},{"id":"taco_66","cat":"Verduras, hortaliças e derivados","name":"Abóbora, menina brasileira, crua","kcal":14,"prot":0.6,"carb":3.3,"fat":0,"fiber":1.2},{"id":"taco_67","cat":"Verduras, hortaliças e derivados","name":"Abóbora, moranga, crua","kcal":12,"prot":1,"carb":2.7,"fat":0.1,"fiber":1.7},{"id":"taco_68","cat":"Verduras, hortaliças e derivados","name":"Abóbora, moranga, refogada","kcal":29,"prot":0.4,"carb":6,"fat":0.8,"fiber":1.5},{"id":"taco_69","cat":"Verduras, hortaliças e derivados","name":"Abóbora, pescoço, crua","kcal":24,"prot":0.7,"carb":6.1,"fat":0.1,"fiber":2.3},{"id":"taco_70","cat":"Verduras, hortaliças e derivados","name":"Abobrinha, italiana, cozida","kcal":15,"prot":1.1,"carb":3,"fat":0.2,"fiber":1.6},{"id":"taco_71","cat":"Verduras, hortaliças e derivados","name":"Abobrinha, italiana, crua","kcal":19,"prot":1.1,"carb":4.3,"fat":0.1,"fiber":1.4},{"id":"taco_72","cat":"Verduras, hortaliças e derivados","name":"Abobrinha, italiana, refogada","kcal":24,"prot":1.1,"carb":4.2,"fat":0.8,"fiber":1.4},{"id":"taco_73","cat":"Verduras, hortaliças e derivados","name":"Abobrinha, paulista, crua","kcal":31,"prot":0.6,"carb":7.9,"fat":0.1,"fiber":2.6},{"id":"taco_74","cat":"Verduras, hortaliças e derivados","name":"Acelga, crua","kcal":21,"prot":1.4,"carb":4.6,"fat":0.1,"fiber":1.1},{"id":"taco_75","cat":"Verduras, hortaliças e derivados","name":"Agrião, cru","kcal":17,"prot":2.7,"carb":2.3,"fat":0.2,"fiber":2.1},{"id":"taco_76","cat":"Verduras, hortaliças e derivados","name":"Aipo, cru","kcal":19,"prot":0.8,"carb":4.3,"fat":0.1,"fiber":1},{"id":"taco_77","cat":"Verduras, hortaliças e derivados","name":"Alface, americana, crua","kcal":9,"prot":0.6,"carb":1.7,"fat":0.1,"fiber":1},{"id":"taco_78","cat":"Verduras, hortaliças e derivados","name":"Alface, crespa, crua","kcal":11,"prot":1.3,"carb":1.7,"fat":0.2,"fiber":1.8},{"id":"taco_79","cat":"Verduras, hortaliças e derivados","name":"Alface, lisa, crua","kcal":14,"prot":1.7,"carb":2.4,"fat":0.1,"fiber":2.3},{"id":"taco_80","cat":"Verduras, hortaliças e derivados","name":"Alface, roxa, crua","kcal":13,"prot":0.9,"carb":2.5,"fat":0.2,"fiber":2},{"id":"taco_81","cat":"Verduras, hortaliças e derivados","name":"Alfavaca, crua","kcal":29,"prot":2.7,"carb":5.2,"fat":0.5,"fiber":4.1},{"id":"taco_82","cat":"Verduras, hortaliças e derivados","name":"Alho, cru","kcal":113,"prot":7,"carb":23.9,"fat":0.2,"fiber":4.3},{"id":"taco_83","cat":"Verduras, hortaliças e derivados","name":"Alho-poró, cru","kcal":32,"prot":1.4,"carb":6.9,"fat":0.1,"fiber":2.5},{"id":"taco_84","cat":"Verduras, hortaliças e derivados","name":"Almeirão, cru","kcal":18,"prot":1.8,"carb":3.3,"fat":0.2,"fiber":2.6},{"id":"taco_85","cat":"Verduras, hortaliças e derivados","name":"Almeirão, refogado","kcal":65,"prot":1.7,"carb":5.7,"fat":4.8,"fiber":3.4},{"id":"taco_86","cat":"Verduras, hortaliças e derivados","name":"Batata, baroa, cozida","kcal":80,"prot":0.9,"carb":18.9,"fat":0.2,"fiber":1.8},{"id":"taco_87","cat":"Verduras, hortaliças e derivados","name":"Batata, baroa, crua","kcal":101,"prot":1,"carb":24,"fat":0.2,"fiber":2.1},{"id":"taco_88","cat":"Verduras, hortaliças e derivados","name":"Batata, doce, cozida","kcal":77,"prot":0.6,"carb":18.4,"fat":0.1,"fiber":2.2},{"id":"taco_89","cat":"Verduras, hortaliças e derivados","name":"Batata, doce, crua","kcal":118,"prot":1.3,"carb":28.2,"fat":0.1,"fiber":2.6},{"id":"taco_90","cat":"Verduras, hortaliças e derivados","name":"Batata, frita, tipo chips, industrializada","kcal":543,"prot":5.6,"carb":51.2,"fat":36.6,"fiber":2.5},{"id":"taco_91","cat":"Verduras, hortaliças e derivados","name":"Batata, inglesa, cozida","kcal":52,"prot":1.2,"carb":11.9,"fat":0,"fiber":1.3},{"id":"taco_92","cat":"Verduras, hortaliças e derivados","name":"Batata, inglesa, crua","kcal":64,"prot":1.8,"carb":14.7,"fat":0,"fiber":1.2},{"id":"taco_93","cat":"Verduras, hortaliças e derivados","name":"Batata, inglesa, frita","kcal":267,"prot":5,"carb":35.6,"fat":13.1,"fiber":8.1},{"id":"taco_94","cat":"Verduras, hortaliças e derivados","name":"Batata, inglesa, sauté","kcal":68,"prot":1.3,"carb":14.1,"fat":0.9,"fiber":1.4},{"id":"taco_95","cat":"Verduras, hortaliças e derivados","name":"Berinjela, cozida","kcal":19,"prot":0.7,"carb":4.5,"fat":0.1,"fiber":2.5},{"id":"taco_96","cat":"Verduras, hortaliças e derivados","name":"Berinjela, crua","kcal":20,"prot":1.2,"carb":4.4,"fat":0.1,"fiber":2.9},{"id":"taco_97","cat":"Verduras, hortaliças e derivados","name":"Beterraba, cozida","kcal":32,"prot":1.3,"carb":7.2,"fat":0.1,"fiber":1.9},{"id":"taco_98","cat":"Verduras, hortaliças e derivados","name":"Beterraba, crua","kcal":49,"prot":1.9,"carb":11.1,"fat":0.1,"fiber":3.4},{"id":"taco_99","cat":"Verduras, hortaliças e derivados","name":"Biscoito, polvilho doce","kcal":438,"prot":1.3,"carb":80.5,"fat":12.2,"fiber":1.2},{"id":"taco_100","cat":"Verduras, hortaliças e derivados","name":"Brócolis, cozido","kcal":25,"prot":2.1,"carb":4.4,"fat":0.5,"fiber":3.4},{"id":"taco_101","cat":"Verduras, hortaliças e derivados","name":"Brócolis, cru","kcal":25,"prot":3.6,"carb":4,"fat":0.3,"fiber":2.9},{"id":"taco_102","cat":"Verduras, hortaliças e derivados","name":"Cará, cozido","kcal":78,"prot":1.5,"carb":18.9,"fat":0.1,"fiber":2.6},{"id":"taco_103","cat":"Verduras, hortaliças e derivados","name":"Cará, cru","kcal":96,"prot":2.3,"carb":23,"fat":0.1,"fiber":7.3},{"id":"taco_104","cat":"Verduras, hortaliças e derivados","name":"Caruru, cru","kcal":34,"prot":3.2,"carb":6,"fat":0.6,"fiber":4.5},{"id":"taco_105","cat":"Verduras, hortaliças e derivados","name":"Catalonha, crua","kcal":24,"prot":1.9,"carb":4.8,"fat":0.3,"fiber":2},{"id":"taco_106","cat":"Verduras, hortaliças e derivados","name":"Catalonha, refogada","kcal":63,"prot":2,"carb":4.8,"fat":4.8,"fiber":3.6},{"id":"taco_107","cat":"Verduras, hortaliças e derivados","name":"Cebola, crua","kcal":39,"prot":1.7,"carb":8.9,"fat":0.1,"fiber":2.2},{"id":"taco_108","cat":"Verduras, hortaliças e derivados","name":"Cebolinha, crua","kcal":20,"prot":1.9,"carb":3.4,"fat":0.4,"fiber":3.6},{"id":"taco_109","cat":"Verduras, hortaliças e derivados","name":"Cenoura, cozida","kcal":30,"prot":0.8,"carb":6.7,"fat":0.2,"fiber":2.6},{"id":"taco_110","cat":"Verduras, hortaliças e derivados","name":"Cenoura, crua","kcal":34,"prot":1.3,"carb":7.7,"fat":0.2,"fiber":3.2},{"id":"taco_111","cat":"Verduras, hortaliças e derivados","name":"Chicória, crua","kcal":14,"prot":1.1,"carb":2.9,"fat":0.1,"fiber":2.2},{"id":"taco_112","cat":"Verduras, hortaliças e derivados","name":"Chuchu, cozido","kcal":19,"prot":0.4,"carb":4.8,"fat":0,"fiber":1},{"id":"taco_113","cat":"Verduras, hortaliças e derivados","name":"Chuchu, cru","kcal":17,"prot":0.7,"carb":4.1,"fat":0.1,"fiber":1.3},{"id":"taco_114","cat":"Verduras, hortaliças e derivados","name":"Coentro, folhas desidratadas","kcal":309,"prot":20.9,"carb":48,"fat":10.4,"fiber":37.3},{"id":"taco_115","cat":"Verduras, hortaliças e derivados","name":"Couve, manteiga, crua","kcal":27,"prot":2.9,"carb":4.3,"fat":0.5,"fiber":3.1},{"id":"taco_116","cat":"Verduras, hortaliças e derivados","name":"Couve, manteiga, refogada","kcal":90,"prot":1.7,"carb":8.7,"fat":6.6,"fiber":5.7},{"id":"taco_117","cat":"Verduras, hortaliças e derivados","name":"Couve-flor, crua","kcal":23,"prot":1.9,"carb":4.5,"fat":0.2,"fiber":2.4},{"id":"taco_118","cat":"Verduras, hortaliças e derivados","name":"Couve-flor, cozida","kcal":19,"prot":1.2,"carb":3.9,"fat":0.3,"fiber":2.1},{"id":"taco_119","cat":"Verduras, hortaliças e derivados","name":"Espinafre, Nova Zelândia, cru","kcal":16,"prot":2,"carb":2.6,"fat":0.2,"fiber":2.1},{"id":"taco_120","cat":"Verduras, hortaliças e derivados","name":"Espinafre, Nova Zelândia, refogado","kcal":67,"prot":2.7,"carb":4.2,"fat":5.4,"fiber":2.5},{"id":"taco_121","cat":"Verduras, hortaliças e derivados","name":"Farinha, de mandioca, crua","kcal":361,"prot":1.6,"carb":87.9,"fat":0.3,"fiber":6.4},{"id":"taco_122","cat":"Verduras, hortaliças e derivados","name":"Farinha, de mandioca, torrada","kcal":365,"prot":1.2,"carb":89.2,"fat":0.3,"fiber":6.5},{"id":"taco_123","cat":"Verduras, hortaliças e derivados","name":"Farinha, de puba","kcal":360,"prot":1.6,"carb":87.3,"fat":0.5,"fiber":4.2},{"id":"taco_124","cat":"Verduras, hortaliças e derivados","name":"Fécula, de mandioca","kcal":331,"prot":0.5,"carb":81.1,"fat":0.3,"fiber":0.6},{"id":"taco_125","cat":"Verduras, hortaliças e derivados","name":"Feijão, broto, cru","kcal":39,"prot":4.2,"carb":7.8,"fat":0.1,"fiber":2},{"id":"taco_126","cat":"Verduras, hortaliças e derivados","name":"Inhame, cru","kcal":97,"prot":2.1,"carb":23.2,"fat":0.2,"fiber":1.7},{"id":"taco_127","cat":"Verduras, hortaliças e derivados","name":"Jiló, cru","kcal":27,"prot":1.4,"carb":6.2,"fat":0.2,"fiber":4.8},{"id":"taco_128","cat":"Verduras, hortaliças e derivados","name":"Jurubeba, crua","kcal":126,"prot":4.4,"carb":23.1,"fat":3.9,"fiber":23.9},{"id":"taco_129","cat":"Verduras, hortaliças e derivados","name":"Mandioca, cozida","kcal":125,"prot":0.6,"carb":30.1,"fat":0.3,"fiber":1.6},{"id":"taco_130","cat":"Verduras, hortaliças e derivados","name":"Mandioca, crua","kcal":151,"prot":1.1,"carb":36.2,"fat":0.3,"fiber":1.9},{"id":"taco_131","cat":"Verduras, hortaliças e derivados","name":"Mandioca, farofa, temperada","kcal":406,"prot":2.1,"carb":80.3,"fat":9.1,"fiber":7.8},{"id":"taco_132","cat":"Verduras, hortaliças e derivados","name":"Mandioca, frita","kcal":300,"prot":1.4,"carb":50.3,"fat":11.2,"fiber":1.9},{"id":"taco_133","cat":"Verduras, hortaliças e derivados","name":"Manjericão, cru","kcal":21,"prot":2,"carb":3.6,"fat":0.4,"fiber":3.3},{"id":"taco_134","cat":"Verduras, hortaliças e derivados","name":"Maxixe, cru","kcal":14,"prot":1.4,"carb":2.7,"fat":0.1,"fiber":2.2},{"id":"taco_135","cat":"Verduras, hortaliças e derivados","name":"Mostarda, folha, crua","kcal":18,"prot":2.1,"carb":3.2,"fat":0.2,"fiber":1.9},{"id":"taco_136","cat":"Verduras, hortaliças e derivados","name":"Nhoque, batata, cozido","kcal":181,"prot":5.9,"carb":36.8,"fat":1.9,"fiber":1.8},{"id":"taco_137","cat":"Verduras, hortaliças e derivados","name":"Nabo, cru","kcal":18,"prot":1.2,"carb":4.1,"fat":0.1,"fiber":2.6},{"id":"taco_138","cat":"Verduras, hortaliças e derivados","name":"Palmito, Juçara, em conserva","kcal":23,"prot":1.8,"carb":4.3,"fat":0.4,"fiber":3.2},{"id":"taco_139","cat":"Verduras, hortaliças e derivados","name":"Palmito, pupunha, em conserva","kcal":29,"prot":2.5,"carb":5.5,"fat":0.4,"fiber":2.6},{"id":"taco_140","cat":"Verduras, hortaliças e derivados","name":"Pão, de queijo, assado","kcal":363,"prot":5.1,"carb":34.2,"fat":24.6,"fiber":0.6},{"id":"taco_141","cat":"Verduras, hortaliças e derivados","name":"Pão, de queijo, cru","kcal":295,"prot":3.6,"carb":38.5,"fat":14,"fiber":1},{"id":"taco_142","cat":"Verduras, hortaliças e derivados","name":"Pepino, cru","kcal":10,"prot":0.9,"carb":2,"fat":0,"fiber":1.1},{"id":"taco_143","cat":"Verduras, hortaliças e derivados","name":"Pimentão, amarelo, cru","kcal":28,"prot":1.2,"carb":6,"fat":0.4,"fiber":1.9},{"id":"taco_144","cat":"Verduras, hortaliças e derivados","name":"Pimentão, verde, cru","kcal":21,"prot":1.1,"carb":4.9,"fat":0.2,"fiber":2.6},{"id":"taco_145","cat":"Verduras, hortaliças e derivados","name":"Pimentão, vermelho, cru","kcal":23,"prot":1,"carb":5.5,"fat":0.1,"fiber":1.6},{"id":"taco_146","cat":"Verduras, hortaliças e derivados","name":"Polvilho, doce","kcal":351,"prot":0.4,"carb":86.8,"fat":0,"fiber":0.2},{"id":"taco_147","cat":"Verduras, hortaliças e derivados","name":"Quiabo, cru","kcal":30,"prot":1.9,"carb":6.4,"fat":0.3,"fiber":4.6},{"id":"taco_148","cat":"Verduras, hortaliças e derivados","name":"Rabanete, cru","kcal":14,"prot":1.4,"carb":2.7,"fat":0.1,"fiber":2.2},{"id":"taco_149","cat":"Verduras, hortaliças e derivados","name":"Repolho, branco, cru","kcal":17,"prot":0.9,"carb":3.9,"fat":0.1,"fiber":1.9},{"id":"taco_150","cat":"Verduras, hortaliças e derivados","name":"Repolho, roxo, cru","kcal":31,"prot":1.9,"carb":7.2,"fat":0.1,"fiber":2},{"id":"taco_151","cat":"Verduras, hortaliças e derivados","name":"Repolho, roxo, refogado","kcal":42,"prot":1.8,"carb":7.6,"fat":1.2,"fiber":1.8},{"id":"taco_152","cat":"Verduras, hortaliças e derivados","name":"Rúcula, crua","kcal":13,"prot":1.8,"carb":2.2,"fat":0.1,"fiber":1.7},{"id":"taco_153","cat":"Verduras, hortaliças e derivados","name":"Salsa, crua","kcal":33,"prot":3.3,"carb":5.7,"fat":0.6,"fiber":1.8},{"id":"taco_154","cat":"Verduras, hortaliças e derivados","name":"Seleta de legumes, enlatada","kcal":57,"prot":3.4,"carb":12.7,"fat":0.4,"fiber":3.1},{"id":"taco_155","cat":"Verduras, hortaliças e derivados","name":"Serralha, crua","kcal":30,"prot":2.7,"carb":4.9,"fat":0.7,"fiber":3.5},{"id":"taco_156","cat":"Verduras, hortaliças e derivados","name":"Taioba, crua","kcal":34,"prot":2.9,"carb":5.4,"fat":0.9,"fiber":4.5},{"id":"taco_157","cat":"Verduras, hortaliças e derivados","name":"Tomate, com semente, cru","kcal":15,"prot":1.1,"carb":3.1,"fat":0.2,"fiber":1.2},{"id":"taco_158","cat":"Verduras, hortaliças e derivados","name":"Tomate, extrato","kcal":61,"prot":2.4,"carb":15,"fat":0.2,"fiber":2.8},{"id":"taco_159","cat":"Verduras, hortaliças e derivados","name":"Tomate, molho industrializado","kcal":38,"prot":1.4,"carb":7.7,"fat":0.9,"fiber":3.1},{"id":"taco_160","cat":"Verduras, hortaliças e derivados","name":"Tomate, purê","kcal":28,"prot":1.4,"carb":6.9,"fat":0,"fiber":1},{"id":"taco_161","cat":"Verduras, hortaliças e derivados","name":"Tomate, salada","kcal":21,"prot":0.8,"carb":5.1,"fat":0,"fiber":2.3},{"id":"taco_162","cat":"Verduras, hortaliças e derivados","name":"Vagem, crua","kcal":25,"prot":1.8,"carb":5.3,"fat":0.2,"fiber":2.4},{"id":"taco_163","cat":"Frutas e derivados","name":"Abacate, cru","kcal":96,"prot":1.2,"carb":6,"fat":8.4,"fiber":6.3},{"id":"taco_164","cat":"Frutas e derivados","name":"Abacaxi, cru","kcal":48,"prot":0.9,"carb":12.3,"fat":0.1,"fiber":1},{"id":"taco_165","cat":"Frutas e derivados","name":"Abacaxi, polpa, congelada","kcal":31,"prot":0.5,"carb":7.8,"fat":0.1,"fiber":0.3},{"id":"taco_166","cat":"Frutas e derivados","name":"Abiu, cru","kcal":62,"prot":0.8,"carb":14.9,"fat":0.7,"fiber":1.7},{"id":"taco_167","cat":"Frutas e derivados","name":"Açaí, polpa, com xarope de guaraná e glucose","kcal":110,"prot":0.7,"carb":21.5,"fat":3.7,"fiber":1.7},{"id":"taco_168","cat":"Frutas e derivados","name":"Açaí, polpa, congelada","kcal":58,"prot":0.8,"carb":6.2,"fat":3.9,"fiber":2.6},{"id":"taco_169","cat":"Frutas e derivados","name":"Acerola, crua","kcal":33,"prot":0.9,"carb":8,"fat":0.2,"fiber":1.5},{"id":"taco_170","cat":"Frutas e derivados","name":"Acerola, polpa, congelada","kcal":22,"prot":0.6,"carb":5.5,"fat":0,"fiber":0.7},{"id":"taco_171","cat":"Frutas e derivados","name":"Ameixa, calda, enlatada","kcal":183,"prot":0.4,"carb":46.9,"fat":0,"fiber":0.5},{"id":"taco_172","cat":"Frutas e derivados","name":"Ameixa, crua","kcal":53,"prot":0.8,"carb":13.9,"fat":0,"fiber":2.4},{"id":"taco_173","cat":"Frutas e derivados","name":"Ameixa, em calda, enlatada, drenada","kcal":177,"prot":1,"carb":47.7,"fat":0.3,"fiber":4.5},{"id":"taco_174","cat":"Frutas e derivados","name":"Atemóia, crua","kcal":97,"prot":1,"carb":25.3,"fat":0.3,"fiber":2.1},{"id":"taco_175","cat":"Frutas e derivados","name":"Banana, da terra, crua","kcal":128,"prot":1.4,"carb":33.7,"fat":0.2,"fiber":1.5},{"id":"taco_176","cat":"Frutas e derivados","name":"Banana, doce em barra","kcal":280,"prot":2.2,"carb":75.7,"fat":0,"fiber":3.8},{"id":"taco_177","cat":"Frutas e derivados","name":"Banana, figo, crua","kcal":105,"prot":1.1,"carb":27.8,"fat":0.1,"fiber":2.8},{"id":"taco_178","cat":"Frutas e derivados","name":"Banana, maçã, crua","kcal":87,"prot":1.8,"carb":22.3,"fat":0.1,"fiber":2.6},{"id":"taco_179","cat":"Frutas e derivados","name":"Banana, nanica, crua","kcal":92,"prot":1.4,"carb":23.8,"fat":0.1,"fiber":1.9},{"id":"taco_180","cat":"Frutas e derivados","name":"Banana, ouro, crua","kcal":112,"prot":1.5,"carb":29.3,"fat":0.2,"fiber":2},{"id":"taco_181","cat":"Frutas e derivados","name":"Banana, pacova, crua","kcal":78,"prot":1.2,"carb":20.3,"fat":0.1,"fiber":2},{"id":"taco_182","cat":"Frutas e derivados","name":"Banana, prata, crua","kcal":98,"prot":1.3,"carb":26,"fat":0.1,"fiber":2},{"id":"taco_183","cat":"Frutas e derivados","name":"Cacau, cru","kcal":74,"prot":1,"carb":19.4,"fat":0.1,"fiber":2.2},{"id":"taco_184","cat":"Frutas e derivados","name":"Cajá-Manga, cru","kcal":46,"prot":1.3,"carb":11.4,"fat":0,"fiber":2.6},{"id":"taco_185","cat":"Frutas e derivados","name":"Cajá, polpa, congelada","kcal":26,"prot":0.6,"carb":6.4,"fat":0.2,"fiber":1.4},{"id":"taco_186","cat":"Frutas e derivados","name":"Caju, cru","kcal":43,"prot":1,"carb":10.3,"fat":0.3,"fiber":1.7},{"id":"taco_187","cat":"Frutas e derivados","name":"Caju, polpa, congelada","kcal":37,"prot":0.5,"carb":9.4,"fat":0.2,"fiber":0.8},{"id":"taco_188","cat":"Frutas e derivados","name":"Caju, suco concentrado, envasado","kcal":45,"prot":0.4,"carb":10.7,"fat":0.2,"fiber":0.6},{"id":"taco_189","cat":"Frutas e derivados","name":"Caqui, chocolate, cru","kcal":71,"prot":0.4,"carb":19.3,"fat":0.1,"fiber":6.5},{"id":"taco_190","cat":"Frutas e derivados","name":"Carambola, crua","kcal":46,"prot":0.9,"carb":11.5,"fat":0.2,"fiber":2},{"id":"taco_191","cat":"Frutas e derivados","name":"Ciriguela, crua","kcal":76,"prot":1.4,"carb":18.9,"fat":0.4,"fiber":3.9},{"id":"taco_192","cat":"Frutas e derivados","name":"Cupuaçu, cru","kcal":49,"prot":1.2,"carb":10.4,"fat":1,"fiber":3.1},{"id":"taco_193","cat":"Frutas e derivados","name":"Cupuaçu, polpa, congelada","kcal":49,"prot":0.8,"carb":11.4,"fat":0.6,"fiber":1.6},{"id":"taco_194","cat":"Frutas e derivados","name":"Figo, cru","kcal":41,"prot":1,"carb":10.2,"fat":0.2,"fiber":1.8},{"id":"taco_195","cat":"Frutas e derivados","name":"Figo, enlatado, em calda","kcal":184,"prot":0.6,"carb":50.3,"fat":0.2,"fiber":2},{"id":"taco_196","cat":"Frutas e derivados","name":"Fruta-pão, crua","kcal":67,"prot":1.1,"carb":17.2,"fat":0.2,"fiber":5.5},{"id":"taco_197","cat":"Frutas e derivados","name":"Goiaba, branca, com casca, crua","kcal":52,"prot":0.9,"carb":12.4,"fat":0.5,"fiber":6.3},{"id":"taco_198","cat":"Frutas e derivados","name":"Goiaba, doce em pasta","kcal":269,"prot":0.6,"carb":74.1,"fat":0,"fiber":3.7},{"id":"taco_199","cat":"Frutas e derivados","name":"Goiaba, doce, cascão","kcal":286,"prot":0.4,"carb":78.7,"fat":0.1,"fiber":4.4},{"id":"taco_200","cat":"Frutas e derivados","name":"Goiaba, vermelha, com casca, crua","kcal":54,"prot":1.1,"carb":13,"fat":0.4,"fiber":6.2},{"id":"taco_201","cat":"Frutas e derivados","name":"Graviola, crua","kcal":62,"prot":0.8,"carb":15.8,"fat":0.2,"fiber":1.9},{"id":"taco_202","cat":"Frutas e derivados","name":"Graviola, polpa, congelada","kcal":38,"prot":0.6,"carb":9.8,"fat":0.1,"fiber":1.2},{"id":"taco_203","cat":"Frutas e derivados","name":"Jabuticaba, crua","kcal":58,"prot":0.6,"carb":15.3,"fat":0.1,"fiber":2.3},{"id":"taco_204","cat":"Frutas e derivados","name":"Jaca, crua","kcal":88,"prot":1.4,"carb":22.5,"fat":0.3,"fiber":2.4},{"id":"taco_205","cat":"Frutas e derivados","name":"Jambo, cru","kcal":27,"prot":0.9,"carb":6.5,"fat":0.1,"fiber":5.1},{"id":"taco_206","cat":"Frutas e derivados","name":"Jamelão, cru","kcal":41,"prot":0.5,"carb":10.6,"fat":0.1,"fiber":1.8},{"id":"taco_207","cat":"Frutas e derivados","name":"Kiwi, cru","kcal":51,"prot":1.3,"carb":11.5,"fat":0.6,"fiber":2.7},{"id":"taco_208","cat":"Frutas e derivados","name":"Laranja, baía, crua","kcal":45,"prot":1,"carb":11.5,"fat":0.1,"fiber":1.1},{"id":"taco_209","cat":"Frutas e derivados","name":"Laranja, baía, suco","kcal":37,"prot":0.7,"carb":8.7,"fat":0,"fiber":0},{"id":"taco_210","cat":"Frutas e derivados","name":"Laranja, da terra, crua","kcal":51,"prot":1.1,"carb":12.9,"fat":0.2,"fiber":4},{"id":"taco_211","cat":"Frutas e derivados","name":"Laranja, da terra, suco","kcal":41,"prot":0.7,"carb":9.6,"fat":0.1,"fiber":1},{"id":"taco_212","cat":"Frutas e derivados","name":"Laranja, lima, crua","kcal":46,"prot":1.1,"carb":11.5,"fat":0.1,"fiber":1.8},{"id":"taco_213","cat":"Frutas e derivados","name":"Laranja, lima, suco","kcal":39,"prot":0.7,"carb":9.2,"fat":0.1,"fiber":0.4},{"id":"taco_214","cat":"Frutas e derivados","name":"Laranja, pêra, crua","kcal":37,"prot":1,"carb":8.9,"fat":0.1,"fiber":0.8},{"id":"taco_215","cat":"Frutas e derivados","name":"Laranja, pêra, suco","kcal":33,"prot":0.7,"carb":7.6,"fat":0.1,"fiber":0},{"id":"taco_216","cat":"Frutas e derivados","name":"Laranja, valência, crua","kcal":46,"prot":0.8,"carb":11.7,"fat":0.2,"fiber":1.7},{"id":"taco_217","cat":"Frutas e derivados","name":"Laranja, valência, suco","kcal":36,"prot":0.5,"carb":8.6,"fat":0.1,"fiber":0.4},{"id":"taco_218","cat":"Frutas e derivados","name":"Limão, cravo, suco","kcal":14,"prot":0.3,"carb":5.2,"fat":0,"fiber":0},{"id":"taco_219","cat":"Frutas e derivados","name":"Limão, galego, suco","kcal":22,"prot":0.6,"carb":7.3,"fat":0.1,"fiber":0},{"id":"taco_220","cat":"Frutas e derivados","name":"Limão, tahiti, cru","kcal":32,"prot":0.9,"carb":11.1,"fat":0.1,"fiber":1.2},{"id":"taco_221","cat":"Frutas e derivados","name":"Maçã, Argentina, com casca, crua","kcal":63,"prot":0.2,"carb":16.6,"fat":0.2,"fiber":2},{"id":"taco_222","cat":"Frutas e derivados","name":"Maçã, Fuji, com casca, crua","kcal":56,"prot":0.3,"carb":15.2,"fat":0,"fiber":1.3},{"id":"taco_223","cat":"Frutas e derivados","name":"Macaúba, crua","kcal":404,"prot":2.1,"carb":13.9,"fat":40.7,"fiber":13.4},{"id":"taco_224","cat":"Frutas e derivados","name":"Mamão, doce em calda, drenado","kcal":196,"prot":0.2,"carb":54,"fat":0.1,"fiber":1.3},{"id":"taco_225","cat":"Frutas e derivados","name":"Mamão, Formosa, cru","kcal":45,"prot":0.8,"carb":11.6,"fat":0.1,"fiber":1.8},{"id":"taco_226","cat":"Frutas e derivados","name":"Mamão, Papaia, cru","kcal":40,"prot":0.5,"carb":10.4,"fat":0.1,"fiber":1},{"id":"taco_227","cat":"Frutas e derivados","name":"Mamão verde, doce em calda, drenado","kcal":209,"prot":0.3,"carb":57.6,"fat":0.1,"fiber":1.2},{"id":"taco_228","cat":"Frutas e derivados","name":"Manga, Haden, crua","kcal":64,"prot":0.4,"carb":16.7,"fat":0.3,"fiber":1.6},{"id":"taco_229","cat":"Frutas e derivados","name":"Manga, Palmer, crua","kcal":72,"prot":0.4,"carb":19.4,"fat":0.2,"fiber":1.6},{"id":"taco_230","cat":"Frutas e derivados","name":"Manga, polpa, congelada","kcal":48,"prot":0.4,"carb":12.5,"fat":0.2,"fiber":1.1},{"id":"taco_231","cat":"Frutas e derivados","name":"Manga, Tommy Atkins, crua","kcal":51,"prot":0.9,"carb":12.8,"fat":0.2,"fiber":2.1},{"id":"taco_232","cat":"Frutas e derivados","name":"Maracujá, cru","kcal":68,"prot":2,"carb":12.3,"fat":2.1,"fiber":1.1},{"id":"taco_233","cat":"Frutas e derivados","name":"Maracujá, polpa, congelada","kcal":39,"prot":0.8,"carb":9.6,"fat":0.2,"fiber":0.5},{"id":"taco_234","cat":"Frutas e derivados","name":"Maracujá, suco concentrado, envasado","kcal":42,"prot":0.8,"carb":9.6,"fat":0.2,"fiber":0.4},{"id":"taco_235","cat":"Frutas e derivados","name":"Melancia, crua","kcal":33,"prot":0.9,"carb":8.1,"fat":0,"fiber":0.1},{"id":"taco_236","cat":"Frutas e derivados","name":"Melão, cru","kcal":29,"prot":0.7,"carb":7.5,"fat":0,"fiber":0.2},{"id":"taco_237","cat":"Frutas e derivados","name":"Mexerica, Murcote, crua","kcal":58,"prot":0.9,"carb":14.9,"fat":0.1,"fiber":3.1},{"id":"taco_238","cat":"Frutas e derivados","name":"Mexerica, Rio, crua","kcal":37,"prot":0.6,"carb":9.3,"fat":0.1,"fiber":2.7},{"id":"taco_239","cat":"Frutas e derivados","name":"Morango, cru","kcal":30,"prot":0.9,"carb":6.8,"fat":0.3,"fiber":1.7},{"id":"taco_240","cat":"Frutas e derivados","name":"Nêspera, crua","kcal":43,"prot":0.3,"carb":11.5,"fat":0,"fiber":3},{"id":"taco_241","cat":"Frutas e derivados","name":"Pequi, cru","kcal":205,"prot":2.3,"carb":13,"fat":18,"fiber":19},{"id":"taco_242","cat":"Frutas e derivados","name":"Pêra, Park, crua","kcal":61,"prot":0.2,"carb":16.1,"fat":0.2,"fiber":3},{"id":"taco_243","cat":"Frutas e derivados","name":"Pêra, Williams, crua","kcal":53,"prot":0.6,"carb":14,"fat":0.1,"fiber":3},{"id":"taco_244","cat":"Frutas e derivados","name":"Pêssego, Aurora, cru","kcal":36,"prot":0.8,"carb":9.3,"fat":0,"fiber":1.4},{"id":"taco_245","cat":"Frutas e derivados","name":"Pêssego, enlatado, em calda","kcal":63,"prot":0.7,"carb":16.9,"fat":0,"fiber":1},{"id":"taco_246","cat":"Frutas e derivados","name":"Pinha, crua","kcal":88,"prot":1.5,"carb":22.4,"fat":0.3,"fiber":3.4},{"id":"taco_247","cat":"Frutas e derivados","name":"Pitanga, crua","kcal":41,"prot":0.9,"carb":10.2,"fat":0.2,"fiber":3.2},{"id":"taco_248","cat":"Frutas e derivados","name":"Pitanga, polpa, congelada","kcal":19,"prot":0.3,"carb":4.8,"fat":0.1,"fiber":0.7},{"id":"taco_249","cat":"Frutas e derivados","name":"Romã, crua","kcal":56,"prot":0.4,"carb":15.1,"fat":0,"fiber":0.4},{"id":"taco_250","cat":"Frutas e derivados","name":"Tamarindo, cru","kcal":276,"prot":3.2,"carb":72.5,"fat":0.5,"fiber":6.4},{"id":"taco_251","cat":"Frutas e derivados","name":"Tangerina, Poncã, crua","kcal":38,"prot":0.8,"carb":9.6,"fat":0.1,"fiber":0.9},{"id":"taco_252","cat":"Frutas e derivados","name":"Tangerina, Poncã, suco","kcal":36,"prot":0.5,"carb":8.8,"fat":0,"fiber":0},{"id":"taco_253","cat":"Frutas e derivados","name":"Tucumã, cru","kcal":262,"prot":2.1,"carb":26.5,"fat":19.1,"fiber":12.7},{"id":"taco_254","cat":"Frutas e derivados","name":"Umbu, cru","kcal":37,"prot":0.8,"carb":9.4,"fat":0,"fiber":2},{"id":"taco_255","cat":"Frutas e derivados","name":"Umbu, polpa, congelada","kcal":34,"prot":0.5,"carb":8.8,"fat":0.1,"fiber":1.3},{"id":"taco_256","cat":"Frutas e derivados","name":"Uva, Itália, crua","kcal":53,"prot":0.7,"carb":13.6,"fat":0.2,"fiber":0.9},{"id":"taco_257","cat":"Frutas e derivados","name":"Uva, Rubi, crua","kcal":49,"prot":0.6,"carb":12.7,"fat":0.2,"fiber":0.9},{"id":"taco_258","cat":"Frutas e derivados","name":"Uva, suco concentrado, envasado","kcal":58,"prot":0,"carb":14.7,"fat":0,"fiber":0.2},{"id":"taco_259","cat":"Gorduras e óleos","name":"Azeite, de dendê","kcal":884,"prot":0,"carb":0,"fat":100,"fiber":0},{"id":"taco_260","cat":"Gorduras e óleos","name":"Azeite, de oliva, extra virgem","kcal":884,"prot":0,"carb":0,"fat":100,"fiber":0},{"id":"taco_261","cat":"Gorduras e óleos","name":"Manteiga, com sal","kcal":726,"prot":0.4,"carb":0.1,"fat":82.4,"fiber":0},{"id":"taco_262","cat":"Gorduras e óleos","name":"Manteiga, sem sal","kcal":758,"prot":0.4,"carb":0,"fat":86,"fiber":0},{"id":"taco_263","cat":"Gorduras e óleos","name":"Margarina, com óleo hidrogenado, com sal (65% de lipídeos)","kcal":596,"prot":0,"carb":0,"fat":67.4,"fiber":0},{"id":"taco_264","cat":"Gorduras e óleos","name":"Margarina, com óleo hidrogenado, sem sal (80% de lipídeos)","kcal":723,"prot":0,"carb":0,"fat":81.7,"fiber":0},{"id":"taco_265","cat":"Gorduras e óleos","name":"Margarina, com óleo interesterificado, com sal (65%de lipídeos)","kcal":594,"prot":0,"carb":0,"fat":67.2,"fiber":0},{"id":"taco_266","cat":"Gorduras e óleos","name":"Margarina, com óleo interesterificado, sem sal (65% de lipídeos)","kcal":593,"prot":0,"carb":0,"fat":67.1,"fiber":0},{"id":"taco_267","cat":"Gorduras e óleos","name":"Óleo, de babaçu","kcal":884,"prot":0,"carb":0,"fat":100,"fiber":0},{"id":"taco_268","cat":"Gorduras e óleos","name":"Óleo, de canola","kcal":884,"prot":0,"carb":0,"fat":100,"fiber":0},{"id":"taco_269","cat":"Gorduras e óleos","name":"Óleo, de girassol","kcal":884,"prot":0,"carb":0,"fat":100,"fiber":0},{"id":"taco_270","cat":"Gorduras e óleos","name":"Óleo, de milho","kcal":884,"prot":0,"carb":0,"fat":100,"fiber":0},{"id":"taco_271","cat":"Gorduras e óleos","name":"Óleo, de pequi","kcal":884,"prot":0,"carb":0,"fat":100,"fiber":0},{"id":"taco_272","cat":"Gorduras e óleos","name":"Óleo, de soja","kcal":884,"prot":0,"carb":0,"fat":100,"fiber":0},{"id":"taco_273","cat":"Pescados e frutos do mar","name":"Abadejo, filé, congelado, assado","kcal":112,"prot":23.5,"carb":0,"fat":1.2,"fiber":0},{"id":"taco_274","cat":"Pescados e frutos do mar","name":"Abadejo, filé, congelado,cozido","kcal":91,"prot":19.3,"carb":0,"fat":0.9,"fiber":0},{"id":"taco_275","cat":"Pescados e frutos do mar","name":"Abadejo, filé, congelado, cru","kcal":59,"prot":13.1,"carb":0,"fat":0.4,"fiber":0},{"id":"taco_276","cat":"Pescados e frutos do mar","name":"Abadejo, filé, congelado, grelhado","kcal":130,"prot":27.6,"carb":0,"fat":1.3,"fiber":0},{"id":"taco_277","cat":"Pescados e frutos do mar","name":"Atum, conserva em óleo","kcal":166,"prot":26.2,"carb":0,"fat":6,"fiber":0},{"id":"taco_278","cat":"Pescados e frutos do mar","name":"Atum, fresco, cru","kcal":118,"prot":25.7,"carb":0,"fat":0.9,"fiber":0},{"id":"taco_279","cat":"Pescados e frutos do mar","name":"Bacalhau, salgado, cru","kcal":136,"prot":29,"carb":0,"fat":1.3,"fiber":0},{"id":"taco_280","cat":"Pescados e frutos do mar","name":"Bacalhau, salgado, refogado","kcal":140,"prot":24,"carb":1.2,"fat":3.6,"fiber":0},{"id":"taco_281","cat":"Pescados e frutos do mar","name":"Cação, posta, com farinha de trigo, frita","kcal":208,"prot":25,"carb":3.1,"fat":10,"fiber":0.5},{"id":"taco_282","cat":"Pescados e frutos do mar","name":"Cação, posta, cozida","kcal":116,"prot":25.6,"carb":0,"fat":0.7,"fiber":0},{"id":"taco_283","cat":"Pescados e frutos do mar","name":"Cação, posta, crua","kcal":83,"prot":17.9,"carb":0,"fat":0.8,"fiber":0},{"id":"taco_284","cat":"Pescados e frutos do mar","name":"Camarão, Rio Grande, grande, cozido","kcal":90,"prot":19,"carb":0,"fat":1,"fiber":0},{"id":"taco_285","cat":"Pescados e frutos do mar","name":"Camarão, Rio Grande, grande, cru","kcal":47,"prot":10,"carb":0,"fat":0.5,"fiber":0},{"id":"taco_286","cat":"Pescados e frutos do mar","name":"Camarão, Sete Barbas, sem cabeça, com casca, frito","kcal":231,"prot":18.4,"carb":2.9,"fat":15.6,"fiber":0},{"id":"taco_287","cat":"Pescados e frutos do mar","name":"Caranguejo, cozido","kcal":83,"prot":18.5,"carb":0,"fat":0.4,"fiber":0},{"id":"taco_288","cat":"Pescados e frutos do mar","name":"Corimba, cru","kcal":128,"prot":17.4,"carb":0,"fat":6,"fiber":0},{"id":"taco_289","cat":"Pescados e frutos do mar","name":"Corimbatá, assado","kcal":261,"prot":19.9,"carb":0,"fat":19.6,"fiber":0},{"id":"taco_290","cat":"Pescados e frutos do mar","name":"Corimbatá, cozido","kcal":239,"prot":20.1,"carb":0,"fat":16.9,"fiber":0},{"id":"taco_291","cat":"Pescados e frutos do mar","name":"Corvina de água doce, crua","kcal":101,"prot":18.9,"carb":0,"fat":2.2,"fiber":0},{"id":"taco_292","cat":"Pescados e frutos do mar","name":"Corvina do mar, crua","kcal":94,"prot":18.6,"carb":0,"fat":1.6,"fiber":0},{"id":"taco_293","cat":"Pescados e frutos do mar","name":"Corvina grande, assada","kcal":147,"prot":26.8,"carb":0,"fat":3.6,"fiber":0},{"id":"taco_294","cat":"Pescados e frutos do mar","name":"Corvina grande, cozida","kcal":100,"prot":23.4,"carb":0,"fat":2.6,"fiber":0},{"id":"taco_295","cat":"Pescados e frutos do mar","name":"Dourada de água doce, fresca","kcal":131,"prot":18.8,"carb":0,"fat":5.6,"fiber":0},{"id":"taco_296","cat":"Pescados e frutos do mar","name":"Lambari, congelado, cru","kcal":131,"prot":16.8,"carb":0,"fat":6.5,"fiber":0},{"id":"taco_297","cat":"Pescados e frutos do mar","name":"Lambari, congelado, frito","kcal":327,"prot":28.4,"carb":0,"fat":22.8,"fiber":0},{"id":"taco_298","cat":"Pescados e frutos do mar","name":"Lambari, fresco,cru","kcal":152,"prot":15.7,"carb":0,"fat":9.4,"fiber":0},{"id":"taco_299","cat":"Pescados e frutos do mar","name":"Manjuba, com farinha de trigo, frita","kcal":344,"prot":23.4,"carb":10.2,"fat":22.6,"fiber":0.4},{"id":"taco_300","cat":"Pescados e frutos do mar","name":"Manjuba, frita","kcal":349,"prot":30.1,"carb":0,"fat":24.5,"fiber":0},{"id":"taco_301","cat":"Pescados e frutos do mar","name":"Merluza, filé, assado","kcal":122,"prot":26.6,"carb":0,"fat":0.9,"fiber":0},{"id":"taco_302","cat":"Pescados e frutos do mar","name":"Merluza, filé, cru","kcal":89,"prot":16.6,"carb":0,"fat":2,"fiber":0},{"id":"taco_303","cat":"Pescados e frutos do mar","name":"Merluza, filé, frito","kcal":192,"prot":26.9,"carb":0,"fat":8.5,"fiber":0},{"id":"taco_304","cat":"Pescados e frutos do mar","name":"Pescada, branca, crua","kcal":111,"prot":16.3,"carb":0,"fat":4.6,"fiber":0},{"id":"taco_305","cat":"Pescados e frutos do mar","name":"Pescada, branca, frita","kcal":223,"prot":27.4,"carb":0,"fat":11.8,"fiber":0},{"id":"taco_306","cat":"Pescados e frutos do mar","name":"Pescada, filé, com farinha de trigo, frito","kcal":283,"prot":21.4,"carb":5,"fat":19.1,"fiber":0},{"id":"taco_307","cat":"Pescados e frutos do mar","name":"Pescada, filé, cru","kcal":107,"prot":16.6,"carb":0,"fat":4,"fiber":0},{"id":"taco_308","cat":"Pescados e frutos do mar","name":"Pescada, filé, frito","kcal":154,"prot":28.6,"carb":0,"fat":3.6,"fiber":0},{"id":"taco_309","cat":"Pescados e frutos do mar","name":"Pescada, filé, molho escabeche","kcal":142,"prot":11.8,"carb":5,"fat":8,"fiber":0.8},{"id":"taco_310","cat":"Pescados e frutos do mar","name":"Pescadinha, crua","kcal":76,"prot":15.5,"carb":0,"fat":1.1,"fiber":0},{"id":"taco_311","cat":"Pescados e frutos do mar","name":"Pintado, assado","kcal":192,"prot":36.4,"carb":0,"fat":4,"fiber":0},{"id":"taco_312","cat":"Pescados e frutos do mar","name":"Pintado, cru","kcal":91,"prot":18.6,"carb":0,"fat":1.3,"fiber":0},{"id":"taco_313","cat":"Pescados e frutos do mar","name":"Pintado, grelhado","kcal":152,"prot":30.8,"carb":0,"fat":2.3,"fiber":0},{"id":"taco_314","cat":"Pescados e frutos do mar","name":"Porquinho, cru","kcal":93,"prot":20.5,"carb":0,"fat":0.6,"fiber":0},{"id":"taco_315","cat":"Pescados e frutos do mar","name":"Salmão, filé, com pele, fresco,  grelhado","kcal":229,"prot":23.9,"carb":0,"fat":14,"fiber":0},{"id":"taco_316","cat":"Pescados e frutos do mar","name":"Salmão, sem pele, fresco, cru","kcal":170,"prot":19.3,"carb":0,"fat":9.7,"fiber":0},{"id":"taco_317","cat":"Pescados e frutos do mar","name":"Salmão, sem pele, fresco, grelhado","kcal":243,"prot":26.1,"carb":0,"fat":14.5,"fiber":0},{"id":"taco_318","cat":"Pescados e frutos do mar","name":"Sardinha, assada","kcal":164,"prot":32.2,"carb":0,"fat":3,"fiber":0},{"id":"taco_319","cat":"Pescados e frutos do mar","name":"Sardinha, conserva em óleo","kcal":285,"prot":15.9,"carb":0,"fat":24,"fiber":0},{"id":"taco_320","cat":"Pescados e frutos do mar","name":"Sardinha, frita","kcal":257,"prot":33.4,"carb":0,"fat":12.7,"fiber":0},{"id":"taco_321","cat":"Pescados e frutos do mar","name":"Sardinha, inteira, crua","kcal":114,"prot":21.1,"carb":0,"fat":2.6,"fiber":0},{"id":"taco_322","cat":"Pescados e frutos do mar","name":"Tucunaré, filé, congelado, cru","kcal":88,"prot":18,"carb":0,"fat":1.2,"fiber":0},{"id":"taco_323","cat":"Carnes e derivados","name":"Apresuntado","kcal":129,"prot":13.4,"carb":2.9,"fat":6.7,"fiber":0},{"id":"taco_324","cat":"Carnes e derivados","name":"Caldo de carne, tablete","kcal":241,"prot":7.8,"carb":15.1,"fat":16.6,"fiber":0.6},{"id":"taco_325","cat":"Carnes e derivados","name":"Caldo de galinha, tablete","kcal":251,"prot":6.3,"carb":10.6,"fat":20.4,"fiber":11.8},{"id":"taco_326","cat":"Carnes e derivados","name":"Carne, bovina, acém, moído, cozido","kcal":212,"prot":26.7,"carb":0,"fat":10.9,"fiber":0},{"id":"taco_327","cat":"Carnes e derivados","name":"Carne, bovina, acém, moído, cru","kcal":137,"prot":19.4,"carb":0,"fat":5.9,"fiber":0},{"id":"taco_328","cat":"Carnes e derivados","name":"Carne, bovina, acém, sem gordura, cozido","kcal":215,"prot":27.3,"carb":0,"fat":10.9,"fiber":0},{"id":"taco_329","cat":"Carnes e derivados","name":"Carne, bovina, acém, sem gordura, cru","kcal":144,"prot":20.8,"carb":0,"fat":6.1,"fiber":0},{"id":"taco_330","cat":"Carnes e derivados","name":"Carne, bovina, almôndegas, cruas","kcal":189,"prot":12.3,"carb":9.8,"fat":11.2,"fiber":0},{"id":"taco_331","cat":"Carnes e derivados","name":"Carne, bovina, almôndegas, fritas","kcal":272,"prot":18.2,"carb":14.3,"fat":15.8,"fiber":0},{"id":"taco_332","cat":"Carnes e derivados","name":"Carne, bovina, bucho, cozido","kcal":133,"prot":21.6,"carb":0,"fat":4.5,"fiber":0},{"id":"taco_333","cat":"Carnes e derivados","name":"Carne, bovina, bucho, cru","kcal":137,"prot":20.5,"carb":0,"fat":5.5,"fiber":0},{"id":"taco_334","cat":"Carnes e derivados","name":"Carne, bovina, capa de contra-filé, com gordura, crua","kcal":217,"prot":19.2,"carb":0,"fat":15,"fiber":0},{"id":"taco_335","cat":"Carnes e derivados","name":"Carne, bovina, capa de contra-filé, com gordura, grelhada","kcal":312,"prot":30.7,"carb":0,"fat":20,"fiber":0},{"id":"taco_336","cat":"Carnes e derivados","name":"Carne, bovina, capa de contra-filé, sem gordura, crua","kcal":131,"prot":21.5,"carb":0,"fat":4.3,"fiber":0},{"id":"taco_337","cat":"Carnes e derivados","name":"Carne, bovina, capa de contra-filé, sem gordura, grelhada","kcal":239,"prot":35.1,"carb":0,"fat":10,"fiber":0},{"id":"taco_338","cat":"Carnes e derivados","name":"Carne, bovina, charque, cozido","kcal":263,"prot":36.4,"carb":0,"fat":11.9,"fiber":0},{"id":"taco_339","cat":"Carnes e derivados","name":"Carne, bovina, charque, cru","kcal":249,"prot":22.7,"carb":0,"fat":16.8,"fiber":0},{"id":"taco_340","cat":"Carnes e derivados","name":"Carne, bovina, contra-filé, à milanesa","kcal":352,"prot":20.6,"carb":12.2,"fat":24,"fiber":0.4},{"id":"taco_341","cat":"Carnes e derivados","name":"Carne, bovina, contra-filé de costela, cru","kcal":202,"prot":19.8,"carb":0,"fat":13.1,"fiber":0},{"id":"taco_342","cat":"Carnes e derivados","name":"Carne, bovina, contra-filé de costela, grelhado","kcal":275,"prot":29.9,"carb":0,"fat":16.3,"fiber":0},{"id":"taco_343","cat":"Carnes e derivados","name":"Carne, bovina, contra-filé, com gordura, cru","kcal":206,"prot":21.2,"carb":0,"fat":12.8,"fiber":0},{"id":"taco_344","cat":"Carnes e derivados","name":"Carne, bovina, contra-filé, com gordura, grelhado","kcal":278,"prot":32.4,"carb":0,"fat":15.5,"fiber":0},{"id":"taco_345","cat":"Carnes e derivados","name":"Carne, bovina, contra-filé, sem gordura, cru","kcal":157,"prot":24,"carb":0,"fat":6,"fiber":0},{"id":"taco_346","cat":"Carnes e derivados","name":"Carne, bovina, contra-filé, sem gordura, grelhado","kcal":194,"prot":35.9,"carb":0,"fat":4.5,"fiber":0},{"id":"taco_347","cat":"Carnes e derivados","name":"Carne, bovina, costela, assada","kcal":373,"prot":28.8,"carb":0,"fat":27.7,"fiber":0},{"id":"taco_348","cat":"Carnes e derivados","name":"Carne, bovina, costela, crua","kcal":358,"prot":16.7,"carb":0,"fat":31.8,"fiber":0},{"id":"taco_349","cat":"Carnes e derivados","name":"Carne, bovina, coxão duro, sem gordura, cozido","kcal":217,"prot":31.9,"carb":0,"fat":8.9,"fiber":0},{"id":"taco_350","cat":"Carnes e derivados","name":"Carne, bovina, coxão duro, sem gordura, cru","kcal":148,"prot":21.5,"carb":0,"fat":6.2,"fiber":0},{"id":"taco_351","cat":"Carnes e derivados","name":"Carne, bovina, coxão mole, sem gordura, cozido","kcal":219,"prot":32.4,"carb":0,"fat":8.9,"fiber":0},{"id":"taco_352","cat":"Carnes e derivados","name":"Carne, bovina, coxão mole, sem gordura, cru","kcal":169,"prot":21.2,"carb":0,"fat":8.7,"fiber":0},{"id":"taco_353","cat":"Carnes e derivados","name":"Carne, bovina, cupim, assado","kcal":330,"prot":28.6,"carb":0,"fat":23,"fiber":0},{"id":"taco_354","cat":"Carnes e derivados","name":"Carne, bovina, cupim, cru","kcal":221,"prot":19.5,"carb":0,"fat":15.3,"fiber":0},{"id":"taco_355","cat":"Carnes e derivados","name":"Carne, bovina, fígado, cru","kcal":141,"prot":20.7,"carb":1.1,"fat":5.4,"fiber":0},{"id":"taco_356","cat":"Carnes e derivados","name":"Carne, bovina, fígado, grelhado","kcal":225,"prot":29.9,"carb":4.2,"fat":9,"fiber":0},{"id":"taco_357","cat":"Carnes e derivados","name":"Carne, bovina, filé mingnon, sem gordura, cru","kcal":143,"prot":21.6,"carb":0,"fat":5.6,"fiber":0},{"id":"taco_358","cat":"Carnes e derivados","name":"Carne, bovina, filé mingnon, sem gordura, grelhado","kcal":220,"prot":32.8,"carb":0,"fat":8.8,"fiber":0},{"id":"taco_359","cat":"Carnes e derivados","name":"Carne, bovina, flanco, sem gordura, cozido","kcal":196,"prot":29.4,"carb":0,"fat":7.8,"fiber":0},{"id":"taco_360","cat":"Carnes e derivados","name":"Carne, bovina, flanco, sem gordura, cru","kcal":141,"prot":20,"carb":0,"fat":6.2,"fiber":0},{"id":"taco_361","cat":"Carnes e derivados","name":"Carne, bovina, fraldinha, com gordura, cozida","kcal":338,"prot":24.2,"carb":0,"fat":26,"fiber":0},{"id":"taco_362","cat":"Carnes e derivados","name":"Carne, bovina, fraldinha, com gordura, crua","kcal":221,"prot":17.6,"carb":0,"fat":16.1,"fiber":0},{"id":"taco_363","cat":"Carnes e derivados","name":"Carne, bovina, lagarto, cozido","kcal":222,"prot":32.9,"carb":0,"fat":9.1,"fiber":0},{"id":"taco_364","cat":"Carnes e derivados","name":"Carne, bovina, lagarto, cru","kcal":135,"prot":20.5,"carb":0,"fat":5.2,"fiber":0},{"id":"taco_365","cat":"Carnes e derivados","name":"Carne, bovina, língua, cozida","kcal":315,"prot":21.4,"carb":0,"fat":24.8,"fiber":0},{"id":"taco_366","cat":"Carnes e derivados","name":"Carne, bovina, língua, crua","kcal":215,"prot":17.1,"carb":0,"fat":15.8,"fiber":0},{"id":"taco_367","cat":"Carnes e derivados","name":"Carne, bovina, maminha, crua","kcal":153,"prot":20.9,"carb":0,"fat":7,"fiber":0},{"id":"taco_368","cat":"Carnes e derivados","name":"Carne, bovina, maminha, grelhada","kcal":153,"prot":30.7,"carb":0,"fat":2.4,"fiber":0},{"id":"taco_369","cat":"Carnes e derivados","name":"Carne, bovina, miolo de alcatra, sem gordura, cru","kcal":163,"prot":21.6,"carb":0,"fat":7.8,"fiber":0},{"id":"taco_370","cat":"Carnes e derivados","name":"Carne, bovina, miolo de alcatra, sem gordura, grelhado","kcal":241,"prot":31.9,"carb":0,"fat":11.6,"fiber":0},{"id":"taco_371","cat":"Carnes e derivados","name":"Carne, bovina, músculo, sem gordura, cozido","kcal":194,"prot":31.2,"carb":0,"fat":6.7,"fiber":0},{"id":"taco_372","cat":"Carnes e derivados","name":"Carne, bovina, músculo, sem gordura, cru","kcal":142,"prot":21.6,"carb":0,"fat":5.5,"fiber":0},{"id":"taco_373","cat":"Carnes e derivados","name":"Carne, bovina, paleta, com gordura, crua","kcal":159,"prot":21.4,"carb":0,"fat":7.5,"fiber":0},{"id":"taco_374","cat":"Carnes e derivados","name":"Carne, bovina, paleta, sem gordura, cozida","kcal":194,"prot":29.7,"carb":0,"fat":7.4,"fiber":0},{"id":"taco_375","cat":"Carnes e derivados","name":"Carne, bovina, paleta, sem gordura, crua","kcal":141,"prot":21,"carb":0,"fat":5.7,"fiber":0},{"id":"taco_376","cat":"Carnes e derivados","name":"Carne, bovina, patinho, sem gordura, cru","kcal":133,"prot":21.7,"carb":0,"fat":4.5,"fiber":0},{"id":"taco_377","cat":"Carnes e derivados","name":"Carne, bovina, patinho, sem gordura, grelhado","kcal":219,"prot":35.9,"carb":0,"fat":7.3,"fiber":0},{"id":"taco_378","cat":"Carnes e derivados","name":"Carne, bovina, peito, sem gordura, cozido","kcal":338,"prot":22.2,"carb":0,"fat":27,"fiber":0},{"id":"taco_379","cat":"Carnes e derivados","name":"Carne, bovina, peito, sem gordura, cru","kcal":259,"prot":17.6,"carb":0,"fat":20.4,"fiber":0},{"id":"taco_380","cat":"Carnes e derivados","name":"Carne, bovina, picanha, com gordura, crua","kcal":213,"prot":18.8,"carb":0,"fat":14.7,"fiber":0},{"id":"taco_381","cat":"Carnes e derivados","name":"Carne, bovina, picanha, com gordura, grelhada","kcal":289,"prot":26.4,"carb":0,"fat":19.5,"fiber":0},{"id":"taco_382","cat":"Carnes e derivados","name":"Carne, bovina, picanha, sem gordura, crua","kcal":134,"prot":21.2,"carb":0,"fat":4.7,"fiber":0},{"id":"taco_383","cat":"Carnes e derivados","name":"Carne, bovina, picanha, sem gordura, grelhada","kcal":238,"prot":31.9,"carb":0,"fat":11.3,"fiber":0},{"id":"taco_384","cat":"Carnes e derivados","name":"Carne, bovina, seca, cozida","kcal":313,"prot":26.9,"carb":0,"fat":21.9,"fiber":0},{"id":"taco_385","cat":"Carnes e derivados","name":"Carne, bovina, seca, crua","kcal":313,"prot":19.7,"carb":0,"fat":25.4,"fiber":0},{"id":"taco_386","cat":"Carnes e derivados","name":"Coxinha de frango, frita","kcal":283,"prot":9.6,"carb":34.5,"fat":11.8,"fiber":5},{"id":"taco_387","cat":"Carnes e derivados","name":"Croquete, de carne, cru","kcal":246,"prot":12,"carb":13.9,"fat":15.6,"fiber":0},{"id":"taco_388","cat":"Carnes e derivados","name":"Croquete, de carne, frito","kcal":347,"prot":16.9,"carb":18.1,"fat":22.7,"fiber":0},{"id":"taco_389","cat":"Carnes e derivados","name":"Empada de frango, pré-cozida, assada","kcal":358,"prot":6.9,"carb":47.5,"fat":15.6,"fiber":2.2},{"id":"taco_390","cat":"Carnes e derivados","name":"Empada, de frango, pré-cozida","kcal":377,"prot":7.3,"carb":35.5,"fat":22.9,"fiber":2.2},{"id":"taco_391","cat":"Carnes e derivados","name":"Frango, asa, com pele, crua","kcal":213,"prot":18.1,"carb":0,"fat":15.1,"fiber":0},{"id":"taco_392","cat":"Carnes e derivados","name":"Frango, caipira, inteiro, com pele, cozido","kcal":243,"prot":23.9,"carb":0,"fat":15.6,"fiber":0},{"id":"taco_393","cat":"Carnes e derivados","name":"Frango, caipira, inteiro, sem pele, cozido","kcal":196,"prot":29.6,"carb":0,"fat":7.7,"fiber":0},{"id":"taco_394","cat":"Carnes e derivados","name":"Frango, coração, cru","kcal":222,"prot":12.6,"carb":0,"fat":18.6,"fiber":0},{"id":"taco_395","cat":"Carnes e derivados","name":"Frango, coração, grelhado","kcal":207,"prot":22.4,"carb":0.6,"fat":12.1,"fiber":0},{"id":"taco_396","cat":"Carnes e derivados","name":"Frango, coxa, com pele, assada","kcal":215,"prot":28.5,"carb":0.1,"fat":10.4,"fiber":0},{"id":"taco_397","cat":"Carnes e derivados","name":"Frango, coxa, com pele, crua","kcal":161,"prot":17.1,"carb":0,"fat":9.8,"fiber":0},{"id":"taco_398","cat":"Carnes e derivados","name":"Frango, coxa, sem pele, cozida","kcal":167,"prot":26.9,"carb":0,"fat":5.8,"fiber":0},{"id":"taco_399","cat":"Carnes e derivados","name":"Frango, coxa, sem pele, crua","kcal":120,"prot":17.8,"carb":0,"fat":4.9,"fiber":0},{"id":"taco_400","cat":"Carnes e derivados","name":"Frango, fígado, cru","kcal":106,"prot":17.6,"carb":0,"fat":3.5,"fiber":0},{"id":"taco_401","cat":"Carnes e derivados","name":"Frango, filé, à milanesa","kcal":221,"prot":28.5,"carb":7.5,"fat":7.8,"fiber":1.1},{"id":"taco_402","cat":"Carnes e derivados","name":"Frango, inteiro, com pele, cru","kcal":226,"prot":16.4,"carb":0,"fat":17.3,"fiber":0},{"id":"taco_403","cat":"Carnes e derivados","name":"Frango, inteiro, sem pele, assado","kcal":187,"prot":28,"carb":0,"fat":7.5,"fiber":0},{"id":"taco_404","cat":"Carnes e derivados","name":"Frango, inteiro, sem pele, cozido","kcal":170,"prot":25,"carb":0,"fat":7.1,"fiber":0},{"id":"taco_405","cat":"Carnes e derivados","name":"Frango, inteiro, sem pele, cru","kcal":129,"prot":20.6,"carb":0,"fat":4.6,"fiber":0},{"id":"taco_406","cat":"Carnes e derivados","name":"Frango, peito, com pele, assado","kcal":212,"prot":33.4,"carb":0,"fat":7.6,"fiber":0},{"id":"taco_407","cat":"Carnes e derivados","name":"Frango, peito, com pele, cru","kcal":149,"prot":20.8,"carb":0,"fat":6.7,"fiber":0},{"id":"taco_408","cat":"Carnes e derivados","name":"Frango, peito, sem pele, cozido","kcal":163,"prot":31.5,"carb":0,"fat":3.2,"fiber":0},{"id":"taco_409","cat":"Carnes e derivados","name":"Frango, peito, sem pele, cru","kcal":119,"prot":21.5,"carb":0,"fat":3,"fiber":0},{"id":"taco_410","cat":"Carnes e derivados","name":"Frango, peito, sem pele, grelhado","kcal":159,"prot":32,"carb":0,"fat":2.5,"fiber":0},{"id":"taco_411","cat":"Carnes e derivados","name":"Frango, sobrecoxa, com pele, assada","kcal":260,"prot":28.7,"carb":0,"fat":15.2,"fiber":0},{"id":"taco_412","cat":"Carnes e derivados","name":"Frango, sobrecoxa, com pele, crua","kcal":255,"prot":15.5,"carb":0,"fat":20.9,"fiber":0},{"id":"taco_413","cat":"Carnes e derivados","name":"Frango, sobrecoxa, sem pele, assada","kcal":233,"prot":29.2,"carb":0,"fat":12,"fiber":0},{"id":"taco_414","cat":"Carnes e derivados","name":"Frango, sobrecoxa, sem pele, crua","kcal":162,"prot":17.6,"carb":0,"fat":9.6,"fiber":0},{"id":"taco_415","cat":"Carnes e derivados","name":"Hambúrguer, bovino, cru","kcal":215,"prot":13.2,"carb":4.2,"fat":16.2,"fiber":0},{"id":"taco_416","cat":"Carnes e derivados","name":"Hambúrguer, bovino, frito","kcal":258,"prot":20,"carb":6.3,"fat":17,"fiber":0},{"id":"taco_417","cat":"Carnes e derivados","name":"Hambúrguer, bovino, grelhado","kcal":210,"prot":13.2,"carb":11.3,"fat":12.4,"fiber":0},{"id":"taco_418","cat":"Carnes e derivados","name":"Lingüiça, frango, crua","kcal":218,"prot":14.2,"carb":0,"fat":17.4,"fiber":0},{"id":"taco_419","cat":"Carnes e derivados","name":"Lingüiça, frango, frita","kcal":245,"prot":18.3,"carb":0,"fat":18.5,"fiber":0},{"id":"taco_420","cat":"Carnes e derivados","name":"Lingüiça, frango, grelhada","kcal":244,"prot":18.2,"carb":0,"fat":18.4,"fiber":0},{"id":"taco_421","cat":"Carnes e derivados","name":"Lingüiça, porco, crua","kcal":227,"prot":16.1,"carb":0,"fat":17.6,"fiber":0},{"id":"taco_422","cat":"Carnes e derivados","name":"Lingüiça, porco, frita","kcal":280,"prot":20.5,"carb":0,"fat":21.3,"fiber":0},{"id":"taco_423","cat":"Carnes e derivados","name":"Lingüiça, porco, grelhada","kcal":296,"prot":23.2,"carb":0,"fat":21.9,"fiber":0},{"id":"taco_424","cat":"Carnes e derivados","name":"Mortadela","kcal":269,"prot":12,"carb":5.8,"fat":21.6,"fiber":0},{"id":"taco_425","cat":"Carnes e derivados","name":"Peru, congelado, assado","kcal":163,"prot":26.2,"carb":0,"fat":5.7,"fiber":0},{"id":"taco_426","cat":"Carnes e derivados","name":"Peru, congelado, cru","kcal":94,"prot":18.1,"carb":0,"fat":1.8,"fiber":0},{"id":"taco_427","cat":"Carnes e derivados","name":"Porco, bisteca, crua","kcal":164,"prot":21.5,"carb":0,"fat":8,"fiber":0},{"id":"taco_428","cat":"Carnes e derivados","name":"Porco, bisteca, frita","kcal":311,"prot":33.7,"carb":0,"fat":18.5,"fiber":0},{"id":"taco_429","cat":"Carnes e derivados","name":"Porco, bisteca, grelhada","kcal":280,"prot":28.9,"carb":0,"fat":17.4,"fiber":0},{"id":"taco_430","cat":"Carnes e derivados","name":"Porco, costela, assada","kcal":402,"prot":30.2,"carb":0,"fat":30.3,"fiber":0},{"id":"taco_431","cat":"Carnes e derivados","name":"Porco, costela, crua","kcal":256,"prot":18,"carb":0,"fat":19.8,"fiber":0},{"id":"taco_432","cat":"Carnes e derivados","name":"Porco, lombo, assado","kcal":210,"prot":35.7,"carb":0,"fat":6.4,"fiber":0},{"id":"taco_433","cat":"Carnes e derivados","name":"Porco, lombo, cru","kcal":176,"prot":22.6,"carb":0,"fat":8.8,"fiber":0},{"id":"taco_434","cat":"Carnes e derivados","name":"Porco, orelha, salgada, crua","kcal":258,"prot":18.5,"carb":0,"fat":19.9,"fiber":0},{"id":"taco_435","cat":"Carnes e derivados","name":"Porco, pernil, assado","kcal":262,"prot":32.1,"carb":0,"fat":13.9,"fiber":0},{"id":"taco_436","cat":"Carnes e derivados","name":"Porco, pernil, cru","kcal":186,"prot":20.1,"carb":0,"fat":11.1,"fiber":0},{"id":"taco_437","cat":"Carnes e derivados","name":"Porco, rabo, salgado, cru","kcal":377,"prot":15.6,"carb":0,"fat":34.5,"fiber":0},{"id":"taco_438","cat":"Carnes e derivados","name":"Presunto, com capa de gordura","kcal":128,"prot":14.4,"carb":1.4,"fat":6.8,"fiber":0},{"id":"taco_439","cat":"Carnes e derivados","name":"Presunto, sem capa de gordura","kcal":94,"prot":14.3,"carb":2.1,"fat":2.7,"fiber":0},{"id":"taco_440","cat":"Carnes e derivados","name":"Quibe, assado","kcal":136,"prot":14.6,"carb":12.9,"fat":2.7,"fiber":1.9},{"id":"taco_441","cat":"Carnes e derivados","name":"Quibe, cru","kcal":109,"prot":12.4,"carb":10.8,"fat":1.7,"fiber":1.6},{"id":"taco_442","cat":"Carnes e derivados","name":"Quibe, frito","kcal":254,"prot":14.9,"carb":12.3,"fat":15.8,"fiber":0},{"id":"taco_443","cat":"Carnes e derivados","name":"Salame","kcal":398,"prot":25.8,"carb":2.9,"fat":30.6,"fiber":0},{"id":"taco_444","cat":"Carnes e derivados","name":"Toucinho, cru","kcal":593,"prot":11.5,"carb":0,"fat":60.3,"fiber":0},{"id":"taco_445","cat":"Carnes e derivados","name":"Toucinho, frito","kcal":697,"prot":27.3,"carb":0,"fat":64.3,"fiber":0},{"id":"taco_446","cat":"Leite e derivados","name":"Bebida láctea, pêssego","kcal":55,"prot":2.1,"carb":7.6,"fat":1.9,"fiber":0.3},{"id":"taco_447","cat":"Leite e derivados","name":"Creme de Leite","kcal":221,"prot":1.5,"carb":4.5,"fat":22.5,"fiber":0},{"id":"taco_448","cat":"Leite e derivados","name":"Iogurte, natural","kcal":51,"prot":4.1,"carb":1.9,"fat":3,"fiber":0},{"id":"taco_449","cat":"Leite e derivados","name":"Iogurte, natural, desnatado","kcal":41,"prot":3.8,"carb":5.8,"fat":0.3,"fiber":0},{"id":"taco_450","cat":"Leite e derivados","name":"Iogurte, sabor abacaxi","kcal":0,"prot":0,"carb":0,"fat":0,"fiber":0},{"id":"taco_451","cat":"Leite e derivados","name":"Iogurte, sabor morango","kcal":70,"prot":2.7,"carb":9.7,"fat":2.3,"fiber":0.2},{"id":"taco_452","cat":"Leite e derivados","name":"Iogurte, sabor pêssego","kcal":68,"prot":2.5,"carb":9.4,"fat":2.3,"fiber":0.7},{"id":"taco_453","cat":"Leite e derivados","name":"Leite, condensado","kcal":313,"prot":7.7,"carb":57,"fat":6.7,"fiber":0},{"id":"taco_454","cat":"Leite e derivados","name":"Leite, de cabra","kcal":66,"prot":3.1,"carb":5.2,"fat":3.8,"fiber":0},{"id":"taco_455","cat":"Leite e derivados","name":"Leite, de vaca, achocolatado","kcal":83,"prot":2.1,"carb":14.2,"fat":2.2,"fiber":0.6},{"id":"taco_456","cat":"Leite e derivados","name":"Leite, de vaca, desnatado, pó","kcal":362,"prot":34.7,"carb":53,"fat":0.9,"fiber":0},{"id":"taco_457","cat":"Leite e derivados","name":"Leite, de vaca, desnatado, UHT","kcal":0,"prot":0,"carb":0,"fat":0,"fiber":0},{"id":"taco_458","cat":"Leite e derivados","name":"Leite, de vaca, integral","kcal":0,"prot":0,"carb":0,"fat":0,"fiber":0},{"id":"taco_459","cat":"Leite e derivados","name":"Leite, de vaca, integral, pó","kcal":497,"prot":25.4,"carb":39.2,"fat":26.9,"fiber":0},{"id":"taco_460","cat":"Leite e derivados","name":"Leite, fermentado","kcal":70,"prot":1.9,"carb":15.7,"fat":0.1,"fiber":0},{"id":"taco_461","cat":"Leite e derivados","name":"Queijo, minas, frescal","kcal":264,"prot":17.4,"carb":3.2,"fat":20.2,"fiber":0},{"id":"taco_462","cat":"Leite e derivados","name":"Queijo, minas, meia cura","kcal":321,"prot":21.2,"carb":3.6,"fat":24.6,"fiber":0},{"id":"taco_463","cat":"Leite e derivados","name":"Queijo, mozarela","kcal":330,"prot":22.6,"carb":3,"fat":25.2,"fiber":0},{"id":"taco_464","cat":"Leite e derivados","name":"Queijo, parmesão","kcal":453,"prot":35.6,"carb":1.7,"fat":33.5,"fiber":0},{"id":"taco_465","cat":"Leite e derivados","name":"Queijo, pasteurizado","kcal":303,"prot":9.4,"carb":5.7,"fat":27.4,"fiber":0},{"id":"taco_466","cat":"Leite e derivados","name":"Queijo, petit suisse, morango","kcal":121,"prot":5.8,"carb":18.5,"fat":2.8,"fiber":0},{"id":"taco_467","cat":"Leite e derivados","name":"Queijo, prato","kcal":360,"prot":22.7,"carb":1.9,"fat":29.1,"fiber":0},{"id":"taco_468","cat":"Leite e derivados","name":"Maria mole","kcal":257,"prot":9.6,"carb":2.4,"fat":23.4,"fiber":0},{"id":"taco_469","cat":"Leite e derivados","name":"Queijo, ricota","kcal":140,"prot":12.6,"carb":3.8,"fat":8.1,"fiber":0},{"id":"taco_470","cat":"Bebidas (alcoólicas e não alcoólicas)","name":"Bebida isotônica, sabores variados","kcal":26,"prot":0,"carb":6.4,"fat":0,"fiber":0},{"id":"taco_471","cat":"Bebidas (alcoólicas e não alcoólicas)","name":"Café, infusão 10%","kcal":9,"prot":0.7,"carb":1.5,"fat":0.1,"fiber":0},{"id":"taco_472","cat":"Bebidas (alcoólicas e não alcoólicas)","name":"Cana, aguardente 1","kcal":216,"prot":0,"carb":0,"fat":0,"fiber":0},{"id":"taco_473","cat":"Bebidas (alcoólicas e não alcoólicas)","name":"Cana, caldo de","kcal":65,"prot":0,"carb":18.2,"fat":0,"fiber":0.1},{"id":"taco_474","cat":"Bebidas (alcoólicas e não alcoólicas)","name":"Cerveja, pilsen 2","kcal":41,"prot":0.6,"carb":3.3,"fat":0,"fiber":0},{"id":"taco_475","cat":"Bebidas (alcoólicas e não alcoólicas)","name":"Chá, erva-doce, infusão 5%","kcal":1,"prot":0,"carb":0.4,"fat":0,"fiber":0},{"id":"taco_476","cat":"Bebidas (alcoólicas e não alcoólicas)","name":"Chá, mate, infusão 5%","kcal":3,"prot":0,"carb":0.6,"fat":0.1,"fiber":0},{"id":"taco_477","cat":"Bebidas (alcoólicas e não alcoólicas)","name":"Chá, preto, infusão 5%","kcal":2,"prot":0,"carb":0.6,"fat":0,"fiber":0},{"id":"taco_478","cat":"Bebidas (alcoólicas e não alcoólicas)","name":"Coco, água de","kcal":22,"prot":0,"carb":5.3,"fat":0,"fiber":0.1},{"id":"taco_479","cat":"Bebidas (alcoólicas e não alcoólicas)","name":"Refrigerante, tipo água tônica","kcal":31,"prot":0,"carb":8,"fat":0,"fiber":0},{"id":"taco_480","cat":"Bebidas (alcoólicas e não alcoólicas)","name":"Refrigerante, tipo cola","kcal":34,"prot":0,"carb":8.7,"fat":0,"fiber":0},{"id":"taco_481","cat":"Bebidas (alcoólicas e não alcoólicas)","name":"Refrigerante, tipo guaraná","kcal":39,"prot":0,"carb":10,"fat":0,"fiber":0},{"id":"taco_482","cat":"Bebidas (alcoólicas e não alcoólicas)","name":"Refrigerante, tipo laranja","kcal":46,"prot":0,"carb":11.8,"fat":0,"fiber":0},{"id":"taco_483","cat":"Bebidas (alcoólicas e não alcoólicas)","name":"Refrigerante, tipo limão","kcal":40,"prot":0,"carb":10.3,"fat":0,"fiber":0},{"id":"taco_484","cat":"Ovos e derivados","name":"Omelete, de queijo","kcal":268,"prot":15.6,"carb":0.4,"fat":22,"fiber":0},{"id":"taco_485","cat":"Ovos e derivados","name":"Ovo, de codorna, inteiro, cru","kcal":177,"prot":13.7,"carb":0.8,"fat":12.7,"fiber":0},{"id":"taco_486","cat":"Ovos e derivados","name":"Ovo, de galinha, clara, cozida/10minutos","kcal":59,"prot":13.4,"carb":0,"fat":0.1,"fiber":0},{"id":"taco_487","cat":"Ovos e derivados","name":"Ovo, de galinha, gema, cozida/10minutos","kcal":353,"prot":15.9,"carb":1.6,"fat":30.8,"fiber":0},{"id":"taco_488","cat":"Ovos e derivados","name":"Ovo, de galinha, inteiro, cozido/10minutos","kcal":146,"prot":13.3,"carb":0.6,"fat":9.5,"fiber":0},{"id":"taco_489","cat":"Ovos e derivados","name":"Ovo, de galinha, inteiro, cru","kcal":143,"prot":13,"carb":1.6,"fat":8.9,"fiber":0},{"id":"taco_490","cat":"Ovos e derivados","name":"Ovo, de galinha, inteiro, frito","kcal":240,"prot":15.6,"carb":1.2,"fat":18.6,"fiber":0},{"id":"taco_491","cat":"Produtos açucarados","name":"Achocolatado, pó","kcal":401,"prot":4.2,"carb":91.2,"fat":2.2,"fiber":3.9},{"id":"taco_492","cat":"Produtos açucarados","name":"Açúcar, cristal","kcal":387,"prot":0.3,"carb":99.6,"fat":0,"fiber":0},{"id":"taco_493","cat":"Produtos açucarados","name":"Açúcar, mascavo","kcal":369,"prot":0.8,"carb":94.4,"fat":0.1,"fiber":0},{"id":"taco_494","cat":"Produtos açucarados","name":"Açúcar, refinado","kcal":387,"prot":0.3,"carb":99.5,"fat":0,"fiber":0},{"id":"taco_495","cat":"Produtos açucarados","name":"Chocolate, ao leite","kcal":540,"prot":7.2,"carb":59.6,"fat":30.3,"fiber":2.2},{"id":"taco_496","cat":"Produtos açucarados","name":"Chocolate, ao leite, com castanha do Pará","kcal":559,"prot":7.4,"carb":55.4,"fat":34.2,"fiber":2.5},{"id":"taco_497","cat":"Produtos açucarados","name":"Chocolate, ao leite, dietético","kcal":557,"prot":6.9,"carb":56.3,"fat":33.8,"fiber":2.8},{"id":"taco_498","cat":"Produtos açucarados","name":"Chocolate, meio amargo","kcal":475,"prot":4.9,"carb":62.4,"fat":29.9,"fiber":4.9},{"id":"taco_499","cat":"Produtos açucarados","name":"Cocada branca","kcal":449,"prot":1.1,"carb":81.4,"fat":13.6,"fiber":3.6},{"id":"taco_500","cat":"Produtos açucarados","name":"Doce, de abóbora, cremoso","kcal":199,"prot":0.9,"carb":54.6,"fat":0.2,"fiber":2.3},{"id":"taco_501","cat":"Produtos açucarados","name":"Doce, de leite, cremoso","kcal":306,"prot":5.5,"carb":59.5,"fat":6,"fiber":0},{"id":"taco_502","cat":"Produtos açucarados","name":"Geléia, mocotó, natural","kcal":106,"prot":2.1,"carb":24.2,"fat":0.1,"fiber":0},{"id":"taco_503","cat":"Produtos açucarados","name":"Glicose de milho","kcal":292,"prot":0,"carb":79.4,"fat":0,"fiber":0},{"id":"taco_504","cat":"Produtos açucarados","name":"Maria mole","kcal":301,"prot":3.8,"carb":73.6,"fat":0.2,"fiber":0.7},{"id":"taco_505","cat":"Produtos açucarados","name":"Maria mole, coco queimado","kcal":307,"prot":3.9,"carb":75.1,"fat":0.1,"fiber":0.6},{"id":"taco_506","cat":"Produtos açucarados","name":"Marmelada","kcal":257,"prot":0.4,"carb":70.8,"fat":0.1,"fiber":4.1},{"id":"taco_507","cat":"Produtos açucarados","name":"Mel, de abelha","kcal":309,"prot":0,"carb":84,"fat":0,"fiber":0},{"id":"taco_508","cat":"Produtos açucarados","name":"Melado","kcal":297,"prot":0,"carb":76.6,"fat":0,"fiber":0},{"id":"taco_509","cat":"Produtos açucarados","name":"Quindim","kcal":411,"prot":4.7,"carb":46.3,"fat":24.4,"fiber":3.2},{"id":"taco_510","cat":"Produtos açucarados","name":"Rapadura","kcal":352,"prot":1,"carb":90.8,"fat":0.1,"fiber":0},{"id":"taco_511","cat":"Miscelâneas","name":"Café, pó, torrado","kcal":419,"prot":14.7,"carb":65.8,"fat":11.9,"fiber":51.2},{"id":"taco_512","cat":"Miscelâneas","name":"Capuccino, pó","kcal":417,"prot":11.3,"carb":73.6,"fat":8.6,"fiber":2.4},{"id":"taco_513","cat":"Miscelâneas","name":"Fermento em pó, químico","kcal":90,"prot":0.5,"carb":43.9,"fat":0.1,"fiber":0},{"id":"taco_514","cat":"Miscelâneas","name":"Fermento, biológico, levedura, tablete","kcal":90,"prot":17,"carb":7.7,"fat":1.5,"fiber":4.2},{"id":"taco_515","cat":"Miscelâneas","name":"Gelatina, sabores variados, pó","kcal":380,"prot":8.9,"carb":89.2,"fat":0,"fiber":0},{"id":"taco_516","cat":"Miscelâneas","name":"Sal, dietético","kcal":0,"prot":0,"carb":0,"fat":0,"fiber":0},{"id":"taco_517","cat":"Miscelâneas","name":"Sal, grosso","kcal":0,"prot":0,"carb":0,"fat":0,"fiber":0},{"id":"taco_518","cat":"Miscelâneas","name":"Shoyu","kcal":61,"prot":3.3,"carb":11.6,"fat":0.3,"fiber":0},{"id":"taco_519","cat":"Miscelâneas","name":"Tempero a base de sal","kcal":21,"prot":2.7,"carb":2.1,"fat":0.3,"fiber":0.6},{"id":"taco_520","cat":"Outros alimentos industrializados","name":"Azeitona, preta, conserva","kcal":194,"prot":1.2,"carb":5.5,"fat":20.3,"fiber":4.6},{"id":"taco_521","cat":"Outros alimentos industrializados","name":"Azeitona, verde, conserva","kcal":137,"prot":0.9,"carb":4.1,"fat":14.2,"fiber":3.8},{"id":"taco_522","cat":"Outros alimentos industrializados","name":"Chantilly, spray, com gordura vegetal","kcal":315,"prot":0.5,"carb":16.9,"fat":27.3,"fiber":0},{"id":"taco_523","cat":"Outros alimentos industrializados","name":"Leite, de coco","kcal":166,"prot":1,"carb":2.2,"fat":18.4,"fiber":0.7},{"id":"taco_524","cat":"Outros alimentos industrializados","name":"Maionese, tradicional com ovos","kcal":302,"prot":0.6,"carb":7.9,"fat":30.5,"fiber":0},{"id":"taco_525","cat":"Alimentos preparados","name":"Acarajé","kcal":289,"prot":8.3,"carb":19.1,"fat":19.9,"fiber":9.4},{"id":"taco_526","cat":"Alimentos preparados","name":"Arroz carreteiro","kcal":154,"prot":10.8,"carb":11.6,"fat":7.1,"fiber":1.5},{"id":"taco_527","cat":"Alimentos preparados","name":"Baião de dois, arroz e feijão-de-corda","kcal":136,"prot":6.2,"carb":20.4,"fat":3.2,"fiber":5.1},{"id":"taco_528","cat":"Alimentos preparados","name":"Barreado","kcal":165,"prot":18.3,"carb":0.2,"fat":9.5,"fiber":0.1},{"id":"taco_529","cat":"Alimentos preparados","name":"Bife à cavalo, com contra filé","kcal":291,"prot":23.7,"carb":0,"fat":21.1,"fiber":0},{"id":"taco_530","cat":"Alimentos preparados","name":"Bolinho de arroz","kcal":274,"prot":8,"carb":41.7,"fat":8.3,"fiber":2.7},{"id":"taco_531","cat":"Alimentos preparados","name":"Camarão à baiana","kcal":101,"prot":7.9,"carb":3.2,"fat":6,"fiber":0.4},{"id":"taco_532","cat":"Alimentos preparados","name":"Charuto, de repolho","kcal":78,"prot":6.8,"carb":10.1,"fat":1.1,"fiber":1.5},{"id":"taco_533","cat":"Alimentos preparados","name":"Cuscuz, de milho, cozido com sal","kcal":113,"prot":2.2,"carb":25.3,"fat":0.7,"fiber":2.1},{"id":"taco_534","cat":"Alimentos preparados","name":"Cuscuz, paulista","kcal":142,"prot":2.6,"carb":22.5,"fat":4.6,"fiber":2.4},{"id":"taco_535","cat":"Alimentos preparados","name":"Cuxá, molho","kcal":80,"prot":5.6,"carb":5.7,"fat":3.6,"fiber":3},{"id":"taco_536","cat":"Alimentos preparados","name":"Dobradinha","kcal":125,"prot":19.8,"carb":0,"fat":4.4,"fiber":0},{"id":"taco_537","cat":"Alimentos preparados","name":"Estrogonofe de carne","kcal":173,"prot":15,"carb":3,"fat":10.8,"fiber":0},{"id":"taco_538","cat":"Alimentos preparados","name":"Estrogonofe de frango","kcal":157,"prot":17.6,"carb":2.6,"fat":8,"fiber":0},{"id":"taco_539","cat":"Alimentos preparados","name":"Feijão tropeiro mineiro","kcal":152,"prot":10.2,"carb":19.6,"fat":6.8,"fiber":3.6},{"id":"taco_540","cat":"Alimentos preparados","name":"Feijoada","kcal":117,"prot":8.7,"carb":11.6,"fat":6.5,"fiber":5.1},{"id":"taco_541","cat":"Alimentos preparados","name":"Frango, com açafrão","kcal":113,"prot":9.7,"carb":4.1,"fat":6.2,"fiber":0.2},{"id":"taco_542","cat":"Alimentos preparados","name":"Macarrão, molho bolognesa","kcal":120,"prot":4.9,"carb":22.5,"fat":0.9,"fiber":0.8},{"id":"taco_543","cat":"Alimentos preparados","name":"Maniçoba","kcal":134,"prot":10,"carb":3.4,"fat":8.7,"fiber":2.2},{"id":"taco_544","cat":"Alimentos preparados","name":"Quibebe","kcal":86,"prot":8.6,"carb":6.6,"fat":2.7,"fiber":1.7},{"id":"taco_545","cat":"Alimentos preparados","name":"Salada, de legumes, com maionese","kcal":96,"prot":1,"carb":8.9,"fat":7,"fiber":2.2},{"id":"taco_546","cat":"Alimentos preparados","name":"Salada, de legumes, cozida no vapor","kcal":35,"prot":2,"carb":7.1,"fat":0.3,"fiber":2.5},{"id":"taco_547","cat":"Alimentos preparados","name":"Salpicão, de frango","kcal":148,"prot":13.9,"carb":4.6,"fat":7.8,"fiber":0.4},{"id":"taco_548","cat":"Alimentos preparados","name":"Sarapatel","kcal":123,"prot":18.5,"carb":1.1,"fat":4.4,"fiber":0},{"id":"taco_549","cat":"Alimentos preparados","name":"Tabule","kcal":57,"prot":2,"carb":10.6,"fat":1.2,"fiber":2.1},{"id":"taco_550","cat":"Alimentos preparados","name":"Tacacá","kcal":47,"prot":7,"carb":3.4,"fat":0.4,"fiber":0.2},{"id":"taco_551","cat":"Alimentos preparados","name":"Tapioca, com manteiga","kcal":348,"prot":0.1,"carb":63.6,"fat":10.9,"fiber":0},{"id":"taco_552","cat":"Alimentos preparados","name":"Tucupi, com pimenta-de-cheiro","kcal":27,"prot":2.1,"carb":4.7,"fat":0.3,"fiber":0.2},{"id":"taco_553","cat":"Alimentos preparados","name":"Vaca atolada","kcal":145,"prot":5.1,"carb":10.1,"fat":9.3,"fiber":2.3},{"id":"taco_554","cat":"Alimentos preparados","name":"Vatapá","kcal":255,"prot":6,"carb":9.7,"fat":23.2,"fiber":1.7},{"id":"taco_555","cat":"Alimentos preparados","name":"Virado à paulista","kcal":307,"prot":10.2,"carb":14.1,"fat":25.6,"fiber":2.2},{"id":"taco_556","cat":"Alimentos preparados","name":"Yakisoba","kcal":113,"prot":7.5,"carb":18.3,"fat":2.6,"fiber":1.1},{"id":"taco_557","cat":"Leguminosas e derivados","name":"Amendoim, grão, cru","kcal":544,"prot":27.2,"carb":20.3,"fat":43.8,"fiber":8},{"id":"taco_558","cat":"Leguminosas e derivados","name":"Amendoim, torrado, salgado","kcal":606,"prot":22.5,"carb":18.7,"fat":54,"fiber":7.8},{"id":"taco_559","cat":"Leguminosas e derivados","name":"Ervilha, em vagem","kcal":88,"prot":7.5,"carb":14.2,"fat":0.5,"fiber":9.7},{"id":"taco_560","cat":"Leguminosas e derivados","name":"Ervilha, enlatada, drenada","kcal":74,"prot":4.6,"carb":13.4,"fat":0.4,"fiber":5.1},{"id":"taco_561","cat":"Leguminosas e derivados","name":"Feijão, carioca, cozido","kcal":76,"prot":4.8,"carb":13.6,"fat":0.5,"fiber":8.5},{"id":"taco_562","cat":"Leguminosas e derivados","name":"Feijão, carioca, cru","kcal":329,"prot":20,"carb":61.2,"fat":1.3,"fiber":18.4},{"id":"taco_563","cat":"Leguminosas e derivados","name":"Feijão, fradinho, cozido","kcal":78,"prot":5.1,"carb":13.5,"fat":0.6,"fiber":7.5},{"id":"taco_564","cat":"Leguminosas e derivados","name":"Feijão, fradinho, cru","kcal":339,"prot":20.2,"carb":61.2,"fat":2.4,"fiber":23.6},{"id":"taco_565","cat":"Leguminosas e derivados","name":"Feijão, jalo, cozido","kcal":93,"prot":6.1,"carb":16.5,"fat":0.5,"fiber":13.9},{"id":"taco_566","cat":"Leguminosas e derivados","name":"Feijão, jalo, cru","kcal":328,"prot":20.1,"carb":61.5,"fat":0.9,"fiber":30.3},{"id":"taco_567","cat":"Leguminosas e derivados","name":"Feijão, preto, cozido","kcal":77,"prot":4.5,"carb":14,"fat":0.5,"fiber":8.4},{"id":"taco_568","cat":"Leguminosas e derivados","name":"Feijão, preto, cru","kcal":324,"prot":21.3,"carb":58.8,"fat":1.2,"fiber":21.8},{"id":"taco_569","cat":"Leguminosas e derivados","name":"Feijão, rajado, cozido","kcal":85,"prot":5.5,"carb":15.3,"fat":0.4,"fiber":9.3},{"id":"taco_570","cat":"Leguminosas e derivados","name":"Feijão, rajado, cru","kcal":326,"prot":17.3,"carb":62.9,"fat":1.2,"fiber":24},{"id":"taco_571","cat":"Leguminosas e derivados","name":"Feijão, rosinha, cozido","kcal":68,"prot":4.5,"carb":11.8,"fat":0.5,"fiber":4.8},{"id":"taco_572","cat":"Leguminosas e derivados","name":"Feijão, rosinha, cru","kcal":337,"prot":20.9,"carb":62.2,"fat":1.3,"fiber":20.6},{"id":"taco_573","cat":"Leguminosas e derivados","name":"Feijão, roxo, cozido","kcal":77,"prot":5.7,"carb":12.9,"fat":0.5,"fiber":11.5},{"id":"taco_574","cat":"Leguminosas e derivados","name":"Feijão, roxo, cru","kcal":331,"prot":22.2,"carb":60,"fat":1.2,"fiber":33.8},{"id":"taco_575","cat":"Leguminosas e derivados","name":"Grão-de-bico, cru","kcal":355,"prot":21.2,"carb":57.9,"fat":5.4,"fiber":12.4},{"id":"taco_576","cat":"Leguminosas e derivados","name":"Guandu, cru","kcal":344,"prot":19,"carb":64,"fat":2.1,"fiber":21.3},{"id":"taco_577","cat":"Leguminosas e derivados","name":"Lentilha, cozida","kcal":93,"prot":6.3,"carb":16.3,"fat":0.5,"fiber":7.9},{"id":"taco_578","cat":"Leguminosas e derivados","name":"Lentilha, crua","kcal":339,"prot":23.2,"carb":62,"fat":0.8,"fiber":16.9},{"id":"taco_579","cat":"Leguminosas e derivados","name":"Paçoca, amendoim","kcal":487,"prot":16,"carb":52.4,"fat":26.1,"fiber":7.3},{"id":"taco_580","cat":"Leguminosas e derivados","name":"Pé-de-moleque, amendoim","kcal":503,"prot":13.2,"carb":54.7,"fat":28,"fiber":3.4},{"id":"taco_581","cat":"Leguminosas e derivados","name":"Soja, farinha","kcal":404,"prot":36,"carb":38.4,"fat":14.6,"fiber":20.2},{"id":"taco_582","cat":"Leguminosas e derivados","name":"Soja, extrato solúvel, natural, fluido","kcal":39,"prot":2.4,"carb":4.3,"fat":1.6,"fiber":0.4},{"id":"taco_583","cat":"Leguminosas e derivados","name":"Soja, extrato solúvel, pó","kcal":459,"prot":35.7,"carb":28.5,"fat":26.2,"fiber":7.3},{"id":"taco_584","cat":"Leguminosas e derivados","name":"Soja, queijo (tofu)","kcal":64,"prot":6.6,"carb":2.1,"fat":4,"fiber":0.8},{"id":"taco_585","cat":"Leguminosas e derivados","name":"Tremoço, cru","kcal":381,"prot":33.6,"carb":43.8,"fat":10.3,"fiber":32.3},{"id":"taco_586","cat":"Leguminosas e derivados","name":"Tremoço, em conserva","kcal":121,"prot":11.1,"carb":12.4,"fat":3.8,"fiber":14.4},{"id":"taco_587","cat":"Nozes e sementes","name":"Amêndoa, torrada, salgada","kcal":581,"prot":18.6,"carb":29.5,"fat":47.3,"fiber":11.6},{"id":"taco_588","cat":"Nozes e sementes","name":"Castanha-de-caju, torrada, salgada","kcal":570,"prot":18.5,"carb":29.1,"fat":46.3,"fiber":3.7},{"id":"taco_589","cat":"Nozes e sementes","name":"Castanha-do-Brasil, crua","kcal":643,"prot":14.5,"carb":15.1,"fat":63.5,"fiber":7.9},{"id":"taco_590","cat":"Nozes e sementes","name":"Coco, cru","kcal":406,"prot":3.7,"carb":10.4,"fat":42,"fiber":5.4},{"id":"taco_591","cat":"Nozes e sementes","name":"Coco, verde, cru","kcal":0,"prot":0,"carb":0,"fat":0,"fiber":0},{"id":"taco_592","cat":"Nozes e sementes","name":"Farinha, de mesocarpo de babaçu, crua","kcal":329,"prot":1.4,"carb":79.2,"fat":0.2,"fiber":17.9},{"id":"taco_593","cat":"Nozes e sementes","name":"Gergelim, semente","kcal":584,"prot":21.2,"carb":21.6,"fat":50.4,"fiber":11.9},{"id":"taco_594","cat":"Nozes e sementes","name":"Linhaça, semente","kcal":495,"prot":14.1,"carb":43.3,"fat":32.3,"fiber":33.5},{"id":"taco_595","cat":"Nozes e sementes","name":"Pinhão, cozido","kcal":174,"prot":3,"carb":43.9,"fat":0.7,"fiber":15.6},{"id":"taco_596","cat":"Nozes e sementes","name":"Pupunha, cozida","kcal":219,"prot":2.5,"carb":29.6,"fat":12.8,"fiber":4.3},{"id":"taco_597","cat":"Nozes e sementes","name":"Noz, crua","kcal":620,"prot":14,"carb":18.4,"fat":59.4,"fiber":7.2}];
 
         const BORG_SCALE_INFO = {
             1: { label: "Muito Leve", color: "emerald", desc: "Esforço mínimo, respiração totalmente confortável." },
@@ -1864,6 +2093,7 @@
                 protRatio: 1.8
             },
             customFoods: [],
+            workoutTemplates: [],
             logs: {},
             healthLogs: {},
             bodyHistory: [],
@@ -1993,6 +2223,7 @@
                         ...parsed,
                         profile: { ...appState.profile, ...(parsed.profile || {}) },
                         customFoods: parsed.customFoods || [],
+                        workoutTemplates: parsed.workoutTemplates || [],
                         logs: parsed.logs || {},
                         healthLogs: parsed.healthLogs || {},
                         bodyHistory: parsed.bodyHistory || []
@@ -2469,7 +2700,7 @@
             const panel = document.getElementById('strava-sync-panel');
             const text = document.getElementById('strava-toggle-text');
             panel.classList.toggle('hidden');
-            text.textContent = panel.classList.contains('hidden') ? 'Abrir Painel Strava' : 'Ocultar Painel Strava';
+            text.textContent = panel.classList.contains('hidden') ? 'Importar Dados' : 'Ocultar Importação';
         }
 
         function mapStravaTypeToModality(stravaType, avgSpeedKmh) {
@@ -3527,6 +3758,7 @@
             renderMealLists(dayLog.meals, dietTotals);
             renderHealthDashboardStrip();
             renderHealthTab();
+            renderWorkoutBuilder();
             updateExercisePreview();
         }
 
@@ -3982,15 +4214,56 @@
         // =========================================================================
         // 7. MÓDULO DIETA TACO & PERFIL
         // =========================================================================
+        function normalizeSearchText(str) {
+            return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        }
+
         function getAllFoods() {
-            return [...appState.customFoods, ...DEFAULT_TACO_FOODS];
+            const custom = (appState.customFoods || []).map(f => ({ ...f, cat: f.cat || 'Personalizados' }));
+            return [...custom, ...DEFAULT_TACO_FOODS];
+        }
+
+        function populateFoodCategoryFilter() {
+            const catSel = document.getElementById('food-category-filter');
+            if (!catSel) return;
+            const prev = catSel.value;
+            const all = getAllFoods();
+            const counts = {};
+            all.forEach(f => {
+                const c = f.cat || 'Outros';
+                counts[c] = (counts[c] || 0) + 1;
+            });
+            const cats = Object.keys(counts).sort((a, b) => {
+                if (a === 'Personalizados') return -1;
+                if (b === 'Personalizados') return 1;
+                return a.localeCompare(b, 'pt-BR');
+            });
+            catSel.innerHTML = `<option value="">Todas as categorias (${all.length} alimentos)</option>` +
+                cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${counts[c]})</option>`).join('');
+            if (prev && cats.includes(prev)) catSel.value = prev;
         }
 
         function populateFoodDropdown(filterText = '') {
             const select = document.getElementById('diet-food-select');
+            const catSel = document.getElementById('food-category-filter');
+            const countBadge = document.getElementById('food-search-count');
+            if (catSel && catSel.options.length <= 1) populateFoodCategoryFilter();
+
             const currentVal = select.value;
-            const query = filterText.toLowerCase().trim();
-            const filtered = getAllFoods().filter(f => f.name.toLowerCase().includes(query));
+            const selectedCat = catSel ? catSel.value : '';
+            const tokens = normalizeSearchText(filterText).trim().split(/\s+/).filter(Boolean);
+
+            const filtered = getAllFoods().filter(f => {
+                if (selectedCat && (f.cat || 'Outros') !== selectedCat) return false;
+                if (tokens.length === 0) return true;
+                const haystack = normalizeSearchText(`${f.name} ${f.cat || ''}`);
+                return tokens.every(t => haystack.includes(t));
+            });
+
+            if (countBadge) {
+                countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'alimento' : 'alimentos'}`;
+            }
+
             select.innerHTML = '';
 
             if (filtered.length === 0) {
@@ -3999,13 +4272,15 @@
                 opt.textContent = 'Nenhum alimento encontrado...';
                 select.appendChild(opt);
             } else {
+                const frag = document.createDocumentFragment();
                 filtered.forEach(food => {
                     const opt = document.createElement('option');
                     opt.value = food.id;
                     const badge = food.id.startsWith('custom_') ? '★ ' : '';
                     opt.textContent = `${badge}${food.name} (${food.kcal} kcal | P:${food.prot}g C:${food.carb}g G:${food.fat}g)`;
-                    select.appendChild(opt);
+                    frag.appendChild(opt);
                 });
+                select.appendChild(frag);
                 if (filtered.some(f => f.id === currentVal)) select.value = currentVal;
             }
             updateFoodPreview();
@@ -4106,6 +4381,9 @@
             document.getElementById('custom-food-form').reset();
             toggleCustomFoodModal();
             document.getElementById('food-search').value = '';
+            const catSel = document.getElementById('food-category-filter');
+            if (catSel) catSel.value = '';
+            populateFoodCategoryFilter();
             populateFoodDropdown();
             document.getElementById('diet-food-select').value = newFood.id;
             updateFoodPreview();
@@ -4714,6 +4992,473 @@
                 toast.classList.add('opacity-0', '-translate-y-2');
                 setTimeout(() => toast.remove(), 300);
             }, 3500);
+        }
+
+        // =========================================================================
+        // 8. MONTADOR DE TREINO DE MUSCULAÇÃO (TEMPO ESTIMADO + GIFS DO DRIVE)
+        // =========================================================================
+        let activeWorkoutTemplateId = null;
+
+        function switchExercisesSubView(view) {
+            const logEl = document.getElementById('exercises-sub-log');
+            const builderEl = document.getElementById('exercises-sub-builder');
+            const btnLog = document.getElementById('ex-sub-btn-log');
+            const btnBuilder = document.getElementById('ex-sub-btn-builder');
+            if (!logEl || !builderEl) return;
+
+            const isBuilder = (view === 'builder');
+            logEl.classList.toggle('hidden', isBuilder);
+            builderEl.classList.toggle('hidden', !isBuilder);
+
+            if (isBuilder) {
+                btnBuilder.className = 'px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-amber-500 text-slate-950 shadow';
+                btnLog.className = 'px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800/70';
+                renderWorkoutBuilder();
+            } else {
+                btnLog.className = 'px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-emerald-500 text-slate-950 shadow';
+                btnBuilder.className = 'px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800/70';
+            }
+        }
+
+        function ensureDefaultWorkoutTemplates() {
+            if (!Array.isArray(appState.workoutTemplates)) appState.workoutTemplates = [];
+            if (appState.workoutTemplates.length === 0) {
+                appState.workoutTemplates.push({
+                    id: 'wt_default_a',
+                    name: 'Treino A — Superior (Exemplo)',
+                    transitionSec: 60,
+                    exercises: [
+                        { id: 'wex_1', name: 'Supino reto com barra', muscle: 'Peito', sets: 4, reps: 10, repSec: 3.5, restSec: 90, loadKg: 40, gifUrl: '', notes: 'Cadência controlada' },
+                        { id: 'wex_2', name: 'Puxada frontal aberta', muscle: 'Costas', sets: 4, reps: 10, repSec: 3.5, restSec: 75, loadKg: 45, gifUrl: '', notes: '' },
+                        { id: 'wex_3', name: 'Desenvolvimento com halteres', muscle: 'Ombros', sets: 3, reps: 12, repSec: 3.0, restSec: 60, loadKg: 14, gifUrl: '', notes: '' },
+                        { id: 'wex_4', name: 'Rosca direta barra W', muscle: 'Bíceps', sets: 3, reps: 12, repSec: 3.0, restSec: 60, loadKg: 20, gifUrl: '', notes: '' },
+                        { id: 'wex_5', name: 'Tríceps corda polia', muscle: 'Tríceps', sets: 3, reps: 12, repSec: 3.0, restSec: 60, loadKg: 25, gifUrl: '', notes: '' }
+                    ]
+                });
+            }
+            if (!activeWorkoutTemplateId || !appState.workoutTemplates.some(t => t.id === activeWorkoutTemplateId)) {
+                activeWorkoutTemplateId = appState.workoutTemplates[0].id;
+            }
+        }
+
+        function getActiveWorkoutTemplate() {
+            ensureDefaultWorkoutTemplates();
+            return appState.workoutTemplates.find(t => t.id === activeWorkoutTemplateId) || appState.workoutTemplates[0];
+        }
+
+        function formatSecToClock(totalSec) {
+            const s = Math.max(0, Math.round(totalSec || 0));
+            const h = Math.floor(s / 3600);
+            const m = Math.floor((s % 3600) / 60);
+            const sec = s % 60;
+            if (h > 0) return `${h}h${String(m).padStart(2, '0')}m${String(sec).padStart(2, '0')}s`;
+            return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+        }
+
+        function calcExerciseDurationSec(ex) {
+            const sets = Math.max(1, Number(ex.sets) || 1);
+            const reps = Math.max(1, Number(ex.reps) || 1);
+            const repSec = Math.max(0.5, Number(ex.repSec) || 3.5);
+            const restSec = Math.max(0, Number(ex.restSec) || 0);
+            const execSec = sets * reps * repSec;
+            const restTotalSec = Math.max(0, sets - 1) * restSec;
+            return { execSec, restTotalSec, totalSec: execSec + restTotalSec };
+        }
+
+        function calcWorkoutTemplateStats(tpl) {
+            const exercises = Array.isArray(tpl?.exercises) ? tpl.exercises : [];
+            const transitionSec = Math.max(0, Number(tpl?.transitionSec) || 0);
+            let execSec = 0, restTotalSec = 0, totalSets = 0, totalReps = 0, totalVolumeKg = 0;
+
+            exercises.forEach(ex => {
+                const d = calcExerciseDurationSec(ex);
+                execSec += d.execSec;
+                restTotalSec += d.restTotalSec;
+                const s = Math.max(1, Number(ex.sets) || 1);
+                const r = Math.max(1, Number(ex.reps) || 1);
+                const load = Math.max(0, Number(ex.loadKg) || 0);
+                totalSets += s;
+                totalReps += s * r;
+                totalVolumeKg += s * r * load;
+            });
+
+            const transitionTotalSec = Math.max(0, exercises.length - 1) * transitionSec;
+            const totalSec = execSec + restTotalSec + transitionTotalSec;
+            const durationMin = totalSec / 60;
+            const met = (MODALITY_META.strength_vig && MODALITY_META.strength_vig.met) || 6.0;
+            const weight = Number(appState.profile?.weight) || 75;
+            const kcal = Math.round(met * 3.5 * weight / 200 * durationMin);
+            const metMin = Math.round(met * durationMin);
+
+            return {
+                exerciseCount: exercises.length,
+                totalSets,
+                totalReps,
+                totalVolumeKg: Math.round(totalVolumeKg),
+                execSec,
+                restTotalSec,
+                transitionTotalSec,
+                totalSec,
+                durationMin,
+                kcal,
+                metMin
+            };
+        }
+
+        function resolveWorkoutMedia(rawUrl) {
+            const url = String(rawUrl || '').trim();
+            if (!url) return null;
+            const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+                               url.match(/drive\.google\.com\/(?:open|uc)\?[^#]*id=([a-zA-Z0-9_-]+)/);
+            if (driveMatch) {
+                const fileId = driveMatch[1];
+                return {
+                    isDrive: true,
+                    fileId,
+                    imgUrl: `https://lh3.googleusercontent.com/d/${fileId}`,
+                    previewUrl: `https://drive.google.com/file/d/${fileId}/preview`,
+                    openUrl: `https://drive.google.com/file/d/${fileId}/view`
+                };
+            }
+            return {
+                isDrive: false,
+                fileId: null,
+                imgUrl: url,
+                previewUrl: url,
+                openUrl: url
+            };
+        }
+
+        function openWorkoutGifModal(exId) {
+            const tpl = getActiveWorkoutTemplate();
+            const ex = tpl.exercises.find(e => e.id === exId);
+            if (!ex || !ex.gifUrl) return;
+            const media = resolveWorkoutMedia(ex.gifUrl);
+            if (!media) return;
+
+            document.getElementById('wb-modal-title').textContent = `${ex.name} (${ex.sets}×${ex.reps})`;
+            document.getElementById('wb-modal-ext-link').href = media.openUrl;
+            const container = document.getElementById('wb-modal-media');
+            container.innerHTML = '';
+
+            const img = document.createElement('img');
+            img.src = media.imgUrl;
+            img.alt = ex.name;
+            img.className = 'max-h-[60vh] max-w-full object-contain rounded-lg';
+            img.onerror = function() {
+                if (media.isDrive) {
+                    container.innerHTML = `<iframe src="${escapeHtml(media.previewUrl)}" class="w-full h-[380px] border-0 rounded-lg" allow="autoplay"></iframe>`;
+                } else {
+                    container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Não foi possível carregar a imagem diretamente. Use o botão "Abrir no Drive / Nova Aba" abaixo.</div>`;
+                }
+            };
+            container.appendChild(img);
+            document.getElementById('workout-gif-modal').classList.remove('hidden');
+        }
+
+        function closeWorkoutGifModal() {
+            document.getElementById('workout-gif-modal').classList.add('hidden');
+            document.getElementById('wb-modal-media').innerHTML = '';
+        }
+
+        function updateBuilderExercisePreview() {
+            const el = document.getElementById('wb-ex-time-preview');
+            if (!el) return;
+            const sets = parseInt(document.getElementById('wb-ex-sets').value) || 0;
+            const reps = parseInt(document.getElementById('wb-ex-reps').value) || 0;
+            const repSec = parseFloat(document.getElementById('wb-ex-repsec').value) || 3.5;
+            const restSec = parseInt(document.getElementById('wb-ex-rest').value) || 0;
+            const d = calcExerciseDurationSec({ sets, reps, repSec, restSec });
+            el.textContent = `${formatSecToClock(d.totalSec)} (exec ${formatSecToClock(d.execSec)} + desc ${formatSecToClock(d.restTotalSec)})`;
+        }
+
+        function selectWorkoutTemplate(tplId) {
+            activeWorkoutTemplateId = tplId;
+            cancelBuilderExerciseEdit();
+            renderWorkoutBuilder();
+        }
+
+        function createNewWorkoutTemplate() {
+            ensureDefaultWorkoutTemplates();
+            const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const nextLetter = letters[appState.workoutTemplates.length % letters.length];
+            const newTpl = {
+                id: 'wt_' + Date.now(),
+                name: `Treino ${nextLetter} — Nova Ficha`,
+                transitionSec: 60,
+                exercises: []
+            };
+            appState.workoutTemplates.push(newTpl);
+            activeWorkoutTemplateId = newTpl.id;
+            cancelBuilderExerciseEdit();
+            saveState();
+            renderWorkoutBuilder();
+            showToast(`Ficha "${newTpl.name}" criada!`, 'success');
+        }
+
+        function duplicateWorkoutTemplate() {
+            const tpl = getActiveWorkoutTemplate();
+            const copy = {
+                id: 'wt_' + Date.now(),
+                name: `${tpl.name} (Cópia)`,
+                transitionSec: tpl.transitionSec,
+                exercises: tpl.exercises.map((e, idx) => ({ ...e, id: `wex_${Date.now()}_${idx}` }))
+            };
+            appState.workoutTemplates.push(copy);
+            activeWorkoutTemplateId = copy.id;
+            saveState();
+            renderWorkoutBuilder();
+            showToast('Ficha duplicada!', 'success');
+        }
+
+        function deleteWorkoutTemplate() {
+            ensureDefaultWorkoutTemplates();
+            if (appState.workoutTemplates.length <= 1) {
+                showToast('Mantenha pelo menos uma ficha de treino.', 'info');
+                return;
+            }
+            const tpl = getActiveWorkoutTemplate();
+            if (!confirm(`Excluir a ficha "${tpl.name}"?`)) return;
+            appState.workoutTemplates = appState.workoutTemplates.filter(t => t.id !== tpl.id);
+            activeWorkoutTemplateId = appState.workoutTemplates[0].id;
+            cancelBuilderExerciseEdit();
+            saveState();
+            renderWorkoutBuilder();
+            showToast('Ficha removida.', 'info');
+        }
+
+        function updateActiveWorkoutMeta() {
+            const tpl = getActiveWorkoutTemplate();
+            const nameInput = document.getElementById('wb-template-name');
+            const transInput = document.getElementById('wb-template-transition');
+            if (nameInput) tpl.name = nameInput.value.trim() || 'Treino sem nome';
+            if (transInput) tpl.transitionSec = Math.max(0, parseInt(transInput.value) || 0);
+            saveState();
+            renderWorkoutBuilder(true);
+        }
+
+        function saveBuilderExercise(e) {
+            e.preventDefault();
+            const tpl = getActiveWorkoutTemplate();
+            const editId = document.getElementById('wb-edit-ex-id').value;
+            const item = {
+                id: editId || ('wex_' + Date.now()),
+                name: document.getElementById('wb-ex-name').value.trim(),
+                muscle: document.getElementById('wb-ex-muscle').value,
+                sets: Math.max(1, parseInt(document.getElementById('wb-ex-sets').value) || 3),
+                reps: Math.max(1, parseInt(document.getElementById('wb-ex-reps').value) || 12),
+                repSec: Math.max(0.5, parseFloat(document.getElementById('wb-ex-repsec').value) || 3.5),
+                restSec: Math.max(0, parseInt(document.getElementById('wb-ex-rest').value) || 60),
+                loadKg: Math.max(0, parseFloat(document.getElementById('wb-ex-load').value) || 0),
+                gifUrl: document.getElementById('wb-ex-gif').value.trim(),
+                notes: document.getElementById('wb-ex-notes').value.trim()
+            };
+            if (!item.name) return;
+
+            if (editId) {
+                const idx = tpl.exercises.findIndex(x => x.id === editId);
+                if (idx >= 0) tpl.exercises[idx] = item;
+                showToast(`Exercício "${item.name}" atualizado!`, 'success');
+            } else {
+                tpl.exercises.push(item);
+                showToast(`"${item.name}" adicionado ao treino!`, 'success');
+            }
+
+            cancelBuilderExerciseEdit();
+            saveState();
+            renderWorkoutBuilder();
+        }
+
+        function editBuilderExercise(exId) {
+            const tpl = getActiveWorkoutTemplate();
+            const ex = tpl.exercises.find(x => x.id === exId);
+            if (!ex) return;
+            document.getElementById('wb-edit-ex-id').value = ex.id;
+            document.getElementById('wb-ex-name').value = ex.name;
+            document.getElementById('wb-ex-muscle').value = ex.muscle || 'Peito';
+            document.getElementById('wb-ex-sets').value = ex.sets;
+            document.getElementById('wb-ex-reps').value = ex.reps;
+            document.getElementById('wb-ex-repsec').value = ex.repSec;
+            document.getElementById('wb-ex-rest').value = ex.restSec;
+            document.getElementById('wb-ex-load').value = ex.loadKg || 0;
+            document.getElementById('wb-ex-gif').value = ex.gifUrl || '';
+            document.getElementById('wb-ex-notes').value = ex.notes || '';
+            document.getElementById('wb-form-heading').innerHTML = '<i class="fa-solid fa-pen-to-square text-cyan-400"></i> Editar Exercício';
+            document.getElementById('wb-btn-submit').innerHTML = '<i class="fa-solid fa-check"></i> Salvar Alterações';
+            document.getElementById('wb-btn-cancel-edit').classList.remove('hidden');
+            updateBuilderExercisePreview();
+            document.getElementById('wb-ex-name').focus();
+        }
+
+        function cancelBuilderExerciseEdit() {
+            const form = document.getElementById('wb-exercise-form');
+            if (!form) return;
+            form.reset();
+            document.getElementById('wb-edit-ex-id').value = '';
+            document.getElementById('wb-ex-sets').value = 3;
+            document.getElementById('wb-ex-reps').value = 12;
+            document.getElementById('wb-ex-repsec').value = 3.5;
+            document.getElementById('wb-ex-rest').value = 60;
+            document.getElementById('wb-ex-load').value = 0;
+            document.getElementById('wb-form-heading').innerHTML = '<i class="fa-solid fa-plus-circle text-amber-400"></i> Adicionar Exercício';
+            document.getElementById('wb-btn-submit').innerHTML = '<i class="fa-solid fa-plus"></i> Adicionar ao Treino';
+            document.getElementById('wb-btn-cancel-edit').classList.add('hidden');
+            updateBuilderExercisePreview();
+        }
+
+        function moveBuilderExercise(index, delta) {
+            const tpl = getActiveWorkoutTemplate();
+            const target = index + delta;
+            if (target < 0 || target >= tpl.exercises.length) return;
+            const tmp = tpl.exercises[index];
+            tpl.exercises[index] = tpl.exercises[target];
+            tpl.exercises[target] = tmp;
+            saveState();
+            renderWorkoutBuilder();
+        }
+
+        function deleteBuilderExercise(exId) {
+            const tpl = getActiveWorkoutTemplate();
+            tpl.exercises = tpl.exercises.filter(x => x.id !== exId);
+            if (document.getElementById('wb-edit-ex-id').value === exId) cancelBuilderExerciseEdit();
+            saveState();
+            renderWorkoutBuilder();
+            showToast('Exercício removido da ficha.', 'info');
+        }
+
+        function logActiveWorkoutToday() {
+            const tpl = getActiveWorkoutTemplate();
+            if (!tpl.exercises || tpl.exercises.length === 0) {
+                showToast('Adicione pelo menos 1 exercício antes de registrar o treino.', 'error');
+                return;
+            }
+            const stats = calcWorkoutTemplateStats(tpl);
+            const summaryNotes = tpl.exercises.map(ex => {
+                const loadStr = ex.loadKg > 0 ? ` (${ex.loadKg}kg)` : '';
+                return `${ex.name} ${ex.sets}×${ex.reps}${loadStr}`;
+            }).join(' • ');
+
+            const exercise = buildExerciseRecord({
+                source: 'manual',
+                manualEdited: true,
+                date: appState.selectedDate,
+                modality: 'strength_vig',
+                title: tpl.name,
+                duration: Number(Math.max(1, stats.durationMin).toFixed(4)),
+                distance: 0,
+                elevation: 0,
+                sensorMode: 'no_hr',
+                avgHr: 0,
+                maxHr: 0,
+                rpe: 7,
+                includeVo2: false,
+                notes: `${stats.exerciseCount} exercícios • ${stats.totalSets} séries • Vol: ${stats.totalVolumeKg}kg — ${summaryNotes}`
+            });
+
+            getDayLog(appState.selectedDate).exercises.push(exercise);
+            saveState();
+            renderAll();
+            showToast(`Treino "${tpl.name}" (${formatSecToClock(stats.totalSec)}) registrado em ${formatDateBR(appState.selectedDate)}!`, 'success');
+        }
+
+        function renderWorkoutBuilder(skipMetaInputs = false) {
+            const pillsEl = document.getElementById('wb-template-pills');
+            const listEl = document.getElementById('wb-exercises-list');
+            if (!pillsEl || !listEl) return;
+
+            const tpl = getActiveWorkoutTemplate();
+            const stats = calcWorkoutTemplateStats(tpl);
+
+            // Render routine selector pills
+            pillsEl.innerHTML = appState.workoutTemplates.map(t => {
+                const isActive = t.id === tpl.id;
+                const st = calcWorkoutTemplateStats(t);
+                return `
+                    <button type="button" onclick="selectWorkoutTemplate('${t.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 border ${isActive ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow' : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white hover:border-slate-700'}">
+                        <span>${escapeHtml(t.name)}</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-950/70 text-slate-300">${formatSecToClock(st.totalSec)}</span>
+                    </button>`;
+            }).join('');
+
+            if (!skipMetaInputs) {
+                const nameInput = document.getElementById('wb-template-name');
+                const transInput = document.getElementById('wb-template-transition');
+                if (nameInput) nameInput.value = tpl.name;
+                if (transInput) transInput.value = tpl.transitionSec ?? 60;
+            }
+
+            // KPIs
+            document.getElementById('wb-kpi-duration').textContent = formatSecToClock(stats.totalSec);
+            document.getElementById('wb-kpi-duration-sub').textContent = `Execução: ${formatSecToClock(stats.execSec)} • Descanso: ${formatSecToClock(stats.restTotalSec)} • Transição: ${formatSecToClock(stats.transitionTotalSec)}`;
+            document.getElementById('wb-kpi-sets').textContent = `${stats.totalSets} séries`;
+            document.getElementById('wb-kpi-sets-sub').textContent = `${stats.exerciseCount} exercícios • ${stats.totalReps} repetições`;
+            document.getElementById('wb-kpi-volume').textContent = `${stats.totalVolumeKg.toLocaleString('pt-BR')} kg`;
+            document.getElementById('wb-kpi-kcal').textContent = `${stats.kcal} kcal`;
+
+            document.getElementById('wb-list-title').textContent = tpl.name;
+            document.getElementById('wb-list-count').textContent = `${tpl.exercises.length} ${tpl.exercises.length === 1 ? 'exercício' : 'exercícios'}`;
+
+            if (tpl.exercises.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-10 px-4 border border-dashed border-slate-800 rounded-xl">
+                        <i class="fa-solid fa-dumbbell text-2xl text-slate-600 mb-2"></i>
+                        <p class="text-xs text-slate-400">Nenhum exercício nesta ficha ainda. Adicione o primeiro exercício ao lado!</p>
+                    </div>`;
+                updateBuilderExercisePreview();
+                return;
+            }
+
+            listEl.innerHTML = tpl.exercises.map((ex, idx) => {
+                const d = calcExerciseDurationSec(ex);
+                const media = resolveWorkoutMedia(ex.gifUrl);
+                const thumbHtml = media ? `
+                    <button type="button" onclick="openWorkoutGifModal('${ex.id}')" class="relative w-16 h-16 rounded-xl bg-slate-950 border border-slate-700 hover:border-amber-400 overflow-hidden shrink-0 group flex items-center justify-center" title="Clique para ampliar o GIF">
+                        <img src="${escapeHtml(media.imgUrl)}" alt="${escapeHtml(ex.name)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <span class="hidden flex-col items-center justify-center text-[10px] text-emerald-400 font-bold p-1 text-center">
+                            <i class="fa-brands fa-google-drive text-base mb-0.5"></i>GIF
+                        </span>
+                        <span class="absolute bottom-0.5 right-0.5 bg-slate-950/80 text-[9px] text-amber-300 px-1 rounded">GIF</span>
+                    </button>` : `
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 font-extrabold text-xs shrink-0">
+                        #${idx + 1}
+                    </div>`;
+
+                return `
+                    <div class="bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-xl p-3.5 flex items-center gap-3 transition">
+                        ${thumbHtml}
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-sm font-bold text-white truncate">${escapeHtml(ex.name)}</span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">${escapeHtml(ex.muscle || 'Geral')}</span>
+                                ${media ? `<button type="button" onclick="openWorkoutGifModal('${ex.id}')" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25"><i class="fa-solid fa-play mr-0.5"></i>Ver GIF</button>` : ''}
+                            </div>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-300 mt-1">
+                                <span class="font-bold text-amber-300">${ex.sets} × ${ex.reps} reps</span>
+                                ${ex.loadKg > 0 ? `<span class="text-purple-300 font-semibold">${ex.loadKg} kg</span>` : ''}
+                                <span class="text-slate-400"><i class="fa-solid fa-hourglass-half text-[10px] mr-0.5"></i>Desc: ${ex.restSec}s</span>
+                                <span class="text-slate-400">${ex.repSec}s/rep</span>
+                                <span class="text-emerald-400 font-semibold"><i class="fa-regular fa-clock text-[10px] mr-0.5"></i>${formatSecToClock(d.totalSec)}</span>
+                            </div>
+                            ${ex.notes ? `<p class="text-[11px] text-slate-500 mt-1 truncate">${escapeHtml(ex.notes)}</p>` : ''}
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-center gap-1 shrink-0">
+                            <button type="button" onclick="moveBuilderExercise(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-1.5 text-slate-400 hover:text-white disabled:opacity-25 rounded-md transition" title="Mover para cima">
+                                <i class="fa-solid fa-arrow-up text-[11px]"></i>
+                            </button>
+                            <button type="button" onclick="moveBuilderExercise(${idx}, 1)" ${idx === tpl.exercises.length - 1 ? 'disabled' : ''} class="p-1.5 text-slate-400 hover:text-white disabled:opacity-25 rounded-md transition" title="Mover para baixo">
+                                <i class="fa-solid fa-arrow-down text-[11px]"></i>
+                            </button>
+                            <button type="button" onclick="editBuilderExercise('${ex.id}')" class="p-1.5 text-slate-400 hover:text-cyan-400 hover:bg-cyan-500/10 rounded-md transition" title="Editar exercício">
+                                <i class="fa-solid fa-pen-to-square text-[11px]"></i>
+                            </button>
+                            <button type="button" onclick="deleteBuilderExercise('${ex.id}')" class="p-1.5 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition" title="Remover exercício">
+                                <i class="fa-solid fa-trash-can text-[11px]"></i>
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            updateBuilderExercisePreview();
         }
 
         window.onload = function() {
