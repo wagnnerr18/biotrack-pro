@@ -961,16 +961,63 @@
             </div>
             </div>
 
-            <!-- SUB-VIEW B: MONTADOR DE TREINO DE MUSCULAÇÃO -->
+            <!-- SUB-VIEW B: MONTADOR DE TREINO & PROGRAMAÇÃO SEMANAL -->
             <div id="exercises-sub-builder" class="hidden space-y-6">
+                <!-- Weekly Program & Goal Templates Card -->
+                <div class="glass-card rounded-2xl p-5 border-cyan-500/30 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-calendar-week text-cyan-400"></i> Programação Semanal & Modelos por Objetivo
+                            </h2>
+                            <p class="text-xs text-slate-400">Escolha um modelo pronto (AB, ABC, ABCD, ABCDE, Híbrido, Crossfit/Calistenia) ou personalize cada dia da semana.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                        <div class="sm:col-span-5">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Divisão / Modelo Semanal</label>
+                            <select id="wb-prog-split" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                                <option value="ABC">ABC — Push / Pull / Legs (3x ou 6x/sem)</option>
+                                <option value="AB">AB — Superior / Inferior (4x/sem)</option>
+                                <option value="ABCD">ABCD — 4 Divisões (4x/sem)</option>
+                                <option value="ABCDE">ABCDE — 5 Divisões Avançado (5x/sem)</option>
+                                <option value="FULLBODY">Full Body — Corpo Inteiro (3x/sem)</option>
+                                <option value="HIBRIDO">Híbrido — Musculação + Corrida / Bike / Natação / Corda</option>
+                                <option value="CROSS_CALI">Crossfit / Calistenia + Cardio</option>
+                                <option value="CUSTOM">Personalizado (montar do zero)</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Objetivo / Foco</label>
+                            <select id="wb-prog-goal" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                                <option value="hipertrofia">💪 Hipertrofia (8–12 reps • 60–90s)</option>
+                                <option value="forca">🏋️ Força Máxima (3–6 reps • 120–180s)</option>
+                                <option value="resistencia">🔥 Resistência Muscular (15–20 reps • 35–45s)</option>
+                                <option value="hibrido">⚡ Híbrido (Força + Endurance)</option>
+                                <option value="desempenho">🚀 Desempenho & Potência</option>
+                                <option value="emagrecimento">🏃 Emagrecimento / Metabólico</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-3">
+                            <button type="button" onclick="applyWeeklyProgramPreset()" class="w-full py-2 px-3 bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-lg shadow-cyan-500/20">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Aplicar Modelo
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 7-Day Weekly Calendar -->
+                    <div id="wb-weekly-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 pt-3 border-t border-slate-800"></div>
+                </div>
+
                 <!-- Top Routine Bar -->
                 <div class="glass-card rounded-2xl p-5 border-amber-500/30 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 class="text-base font-bold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-dumbbell text-amber-400"></i> Montador de Treino de Musculação
+                                <i class="fa-solid fa-dumbbell text-amber-400"></i> Fichas de Treino (Musculação & Híbrido)
                             </h2>
-                            <p class="text-xs text-slate-400">Monte suas fichas, cole links de GIFs do Google Drive e calcule o tempo exato de execução + descansos.</p>
+                            <p class="text-xs text-slate-400">Misture musculação, calistenia, crossfit, corrida, bike, natação e corda com técnicas avançadas e cálculo exato de tempo.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <button type="button" onclick="createNewWorkoutTemplate()" class="px-3 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition flex items-center gap-1.5">
@@ -992,7 +1039,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-3 border-t border-slate-800">
                         <div class="sm:col-span-8">
                             <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nome da Ficha / Treino</label>
-                            <input type="text" id="wb-template-name" oninput="updateActiveWorkoutMeta()" placeholder="Ex: Treino A — Peito, Ombro e Tríceps" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white font-semibold focus:outline-none focus:border-amber-500">
+                            <input type="text" id="wb-template-name" oninput="updateActiveWorkoutMeta()" placeholder="Ex: Treino A — Peito, Ombro, Tríceps + 15min Corrida" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white font-semibold focus:outline-none focus:border-amber-500">
                         </div>
                         <div class="sm:col-span-4">
                             <label class="block text-[11px] font-semibold text-slate-400 mb-1">Transição entre exercícios (seg)</label>
@@ -1047,12 +1094,24 @@
 
                         <form id="wb-exercise-form" onsubmit="saveBuilderExercise(event)" class="space-y-3.5">
                             <input type="hidden" id="wb-edit-ex-id" value="">
+                            <input type="hidden" id="wb-ex-gif" value="">
+                            <input type="hidden" id="wb-ex-blocktype" value="sets">
+
+                            <!-- Block Type Switcher: Séries & Reps vs Cardio / Tempo -->
+                            <div class="grid grid-cols-2 gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+                                <button type="button" id="wb-btype-sets" onclick="setBuilderBlockType('sets')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-dumbbell"></i> Musculação / Séries
+                                </button>
+                                <button type="button" id="wb-btype-cardio" onclick="setBuilderBlockType('cardio')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-person-running"></i> Cardio / Tempo / WOD
+                                </button>
+                            </div>
 
                             <!-- Google Drive GIF Library Picker (1.396 GIFs) -->
-                            <div class="bg-slate-900/95 border border-emerald-500/30 rounded-xl p-3 space-y-2">
+                            <div id="wb-gif-picker-box" class="bg-slate-900/95 border border-emerald-500/30 rounded-xl p-3 space-y-2">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5">
-                                        <i class="fa-brands fa-google-drive"></i> Biblioteca de GIFs do Drive
+                                        <i class="fa-solid fa-photo-film"></i> Biblioteca de Exercícios (GIFs)
                                     </span>
                                     <span id="wb-gif-lib-count" class="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">1.396 GIFs</span>
                                 </div>
@@ -1070,6 +1129,10 @@
                                     <button type="button" onclick="previewSelectedLibraryGif()" class="py-1.5 px-3 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 rounded-lg text-[11px] font-semibold transition flex items-center gap-1" title="Visualizar GIF selecionado">
                                         <i class="fa-solid fa-play"></i> Ver GIF
                                     </button>
+                                </div>
+                                <div id="wb-gif-linked-pill" class="hidden flex items-center justify-between bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-2.5 py-1 text-[11px] text-emerald-300">
+                                    <span><i class="fa-solid fa-circle-check mr-1"></i>GIF da biblioteca vinculado</span>
+                                    <button type="button" onclick="clearLinkedWorkoutGif()" class="text-slate-400 hover:text-rose-400 text-[10px] font-semibold">Remover</button>
                                 </div>
                             </div>
 
@@ -1116,66 +1179,115 @@
                                 </datalist>
                             </div>
 
-                            <div class="grid grid-cols-2 gap-3">
+                            <!-- SETS & REPS FIELDS -->
+                            <div id="wb-fields-sets" class="space-y-3">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 mb-1">Grupo Muscular</label>
+                                        <select id="wb-ex-muscle" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                                            <option value="Peito">Peito</option>
+                                            <option value="Costas">Costas</option>
+                                            <option value="Pernas / Inferiores">Pernas / Inferiores</option>
+                                            <option value="Glúteos">Glúteos</option>
+                                            <option value="Ombros">Ombros</option>
+                                            <option value="Bíceps">Bíceps</option>
+                                            <option value="Tríceps">Tríceps</option>
+                                            <option value="Antebraço">Antebraço</option>
+                                            <option value="Trapézio">Trapézio</option>
+                                            <option value="Abdômen / Core">Abdômen / Core</option>
+                                            <option value="Panturrilha">Panturrilha</option>
+                                            <option value="Lombar / Eretores">Lombar / Eretores</option>
+                                            <option value="Calistenia">Calistenia</option>
+                                            <option value="Funcional & HIIT">Funcional & HIIT</option>
+                                            <option value="Crossfit">Crossfit</option>
+                                            <option value="Alongamento & Mobilidade">Alongamento & Mobilidade</option>
+                                            <option value="Cardio">Cardio</option>
+                                            <option value="Corpo Inteiro">Corpo Inteiro</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 mb-1">Carga (kg) <span class="text-slate-500 font-normal">(opc.)</span></label>
+                                        <input type="number" id="wb-ex-load" min="0" max="500" step="0.5" value="0" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold focus:outline-none focus:border-amber-500">
+                                    </div>
+                                </div>
+
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Grupo Muscular</label>
-                                    <select id="wb-ex-muscle" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
-                                        <option value="Peito">Peito</option>
-                                        <option value="Costas">Costas</option>
-                                        <option value="Pernas / Inferiores">Pernas / Inferiores</option>
-                                        <option value="Glúteos">Glúteos</option>
-                                        <option value="Ombros">Ombros</option>
-                                        <option value="Bíceps">Bíceps</option>
-                                        <option value="Tríceps">Tríceps</option>
-                                        <option value="Antebraço">Antebraço</option>
-                                        <option value="Trapézio">Trapézio</option>
-                                        <option value="Abdômen / Core">Abdômen / Core</option>
-                                        <option value="Panturrilha">Panturrilha</option>
-                                        <option value="Lombar / Eretores">Lombar / Eretores</option>
-                                        <option value="Calistenia">Calistenia</option>
-                                        <option value="Funcional & HIIT">Funcional & HIIT</option>
-                                        <option value="Crossfit">Crossfit</option>
-                                        <option value="Alongamento & Mobilidade">Alongamento & Mobilidade</option>
-                                        <option value="Cardio">Cardio</option>
-                                        <option value="Corpo Inteiro">Corpo Inteiro</option>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">
+                                        <i class="fa-solid fa-bolt text-amber-400 mr-1"></i> Técnica de Treino
+                                    </label>
+                                    <select id="wb-ex-technique" onchange="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-amber-200 font-semibold focus:outline-none focus:border-amber-500">
+                                        <option value="normal">Tradicional (Série Reta)</option>
+                                        <option value="dropset">⚡ Drop-Set (redução de carga até a falha)</option>
+                                        <option value="restpause">⏸️ Rest-Pause (pausa 15-20s + reps extras)</option>
+                                        <option value="biset">🔥 Bi-Set / Super-Série (emendar com próximo)</option>
+                                        <option value="triset">💥 Tri-Set / Giant-Set (3+ em sequência)</option>
+                                        <option value="cluster">🧩 Cluster Set (micro-pausas intra-série)</option>
+                                        <option value="pyramid">🔺 Pirâmide (Crescente / Decrescente)</option>
+                                        <option value="fst7">💣 FST-7 (7 séries • descanso curto 30-45s)</option>
+                                        <option value="myoreps">⚡ Myo-Reps (ativação + mini-séries)</option>
+                                        <option value="isometria">⏱️ Isometria / Pico de Contração</option>
+                                        <option value="excentrica">🐢 Excêntrica Lenta (Negativa controlada)</option>
+                                        <option value="emom_amrap">🔥 EMOM / AMRAP (Crossfit)</option>
                                     </select>
                                 </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Carga (kg) <span class="text-slate-500 font-normal">(opc.)</span></label>
-                                    <input type="number" id="wb-ex-load" min="0" max="500" step="0.5" value="0" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold focus:outline-none focus:border-amber-500">
+
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Séries</label>
+                                        <input type="number" id="wb-ex-sets" min="1" max="20" step="1" value="3" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-amber-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Repetições</label>
+                                        <input type="number" id="wb-ex-reps" min="1" max="100" step="1" value="12" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-amber-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-300 mb-1" title="Tempo médio de cada repetição (subida + descida)">Seg/Rep</label>
+                                        <input type="number" id="wb-ex-repsec" min="1" max="30" step="0.5" value="3.5" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-amber-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-300 mb-1" title="Descanso entre cada série">Descanso (s)</label>
+                                        <input type="number" id="wb-ex-rest" min="0" max="600" step="5" value="60" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-amber-500">
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <!-- CARDIO / TIME BLOCK FIELDS (for Hybrid Workouts) -->
+                            <div id="wb-fields-cardio" class="hidden space-y-3 bg-cyan-500/5 border border-cyan-500/25 rounded-xl p-3">
                                 <div>
-                                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Séries</label>
-                                    <input type="number" id="wb-ex-sets" min="1" max="20" step="1" value="3" required oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-amber-500">
+                                    <label class="block text-xs font-semibold text-cyan-300 mb-1">Modalidade Cardio / Condicionamento</label>
+                                    <select id="wb-cardio-mod" onchange="onBuilderCardioModChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                                        <option value="corrida">🏃 Corrida (Rua / Esteira)</option>
+                                        <option value="bicicleta">🚴 Bicicleta / Spinning</option>
+                                        <option value="natacao">🏊 Natação</option>
+                                        <option value="corda">🪢 Pular Corda</option>
+                                        <option value="crossfit_wod">🔥 Crossfit / HIIT / WOD</option>
+                                        <option value="remo">🚣 Remo / AirBike / Elíptico</option>
+                                        <option value="caminhada">🚶 Caminhada / Aquecimento</option>
+                                    </select>
                                 </div>
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Repetições</label>
-                                    <input type="number" id="wb-ex-reps" min="1" max="100" step="1" value="12" required oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-amber-500">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-slate-300 mb-1" title="Tempo médio de cada repetição (subida + descida)">Seg/Rep</label>
-                                    <input type="number" id="wb-ex-repsec" min="1" max="30" step="0.5" value="3.5" required oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-amber-500">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-slate-300 mb-1" title="Descanso entre cada série">Descanso (s)</label>
-                                    <input type="number" id="wb-ex-rest" min="0" max="600" step="5" value="60" required oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-amber-500">
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Min / Bloco</label>
+                                        <input type="number" id="wb-cardio-min" min="1" max="240" step="0.5" value="15" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-cyan-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Blocos/Rounds</label>
+                                        <input type="number" id="wb-cardio-rounds" min="1" max="30" step="1" value="1" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-cyan-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Descanso (s)</label>
+                                        <input type="number" id="wb-cardio-rest" min="0" max="600" step="5" value="0" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-cyan-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Dist. (km)</label>
+                                        <input type="number" id="wb-cardio-dist" min="0" max="200" step="0.1" value="0" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-cyan-500">
+                                    </div>
                                 </div>
                             </div>
 
                             <div>
-                                <label class="block text-xs font-semibold text-slate-300 mb-1">
-                                    <i class="fa-brands fa-google-drive text-emerald-400 mr-1"></i> Link do GIF (Google Drive ou URL)
-                                </label>
-                                <input type="url" id="wb-ex-gif" placeholder="https://drive.google.com/file/d/.../view ou link .gif" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
-                                <p class="text-[10px] text-slate-500 mt-1">Dica: no Google Drive, clique em <em>Compartilhar → Qualquer pessoa com o link</em> para pré-visualizar o GIF animado direto no card.</p>
-                            </div>
-
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-300 mb-1">Observações / Pegada / Cadência <span class="text-slate-500 font-normal">(opc.)</span></label>
-                                <input type="text" id="wb-ex-notes" placeholder="Ex: Cadência 2-0-2, drop-set na última série" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Observações / Pegada / Ritmo <span class="text-slate-500 font-normal">(opc.)</span></label>
+                                <input type="text" id="wb-ex-notes" placeholder="Ex: Cadência 2-0-2, zona 2, reduzir 20% no drop" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
                             </div>
 
                             <!-- Single Exercise Preview -->
@@ -2040,6 +2152,7 @@ service cloud.firestore {
                     profile: appState.profile,
                     customFoods: appState.customFoods || [],
                     workoutTemplates: appState.workoutTemplates || [],
+                    weeklySchedule: appState.weeklySchedule || {},
                     bodyHistory: appState.bodyHistory || [],
                     measurements: appState.measurements || [],
                     updatedAt: Date.now()
@@ -2077,6 +2190,7 @@ service cloud.firestore {
                     if (m.profile) appState.profile = { ...appState.profile, ...m.profile };
                     if (Array.isArray(m.customFoods)) appState.customFoods = m.customFoods;
                     if (Array.isArray(m.workoutTemplates)) appState.workoutTemplates = m.workoutTemplates;
+                    if (m.weeklySchedule && typeof m.weeklySchedule === 'object') appState.weeklySchedule = m.weeklySchedule;
                     if (Array.isArray(m.bodyHistory)) appState.bodyHistory = m.bodyHistory;
                     if (Array.isArray(m.measurements)) appState.measurements = m.measurements;
                 }
@@ -2127,6 +2241,7 @@ service cloud.firestore {
                 },
                 customFoods: [],
                 workoutTemplates: [],
+                weeklySchedule: {},
                 logs: {},
                 healthLogs: {},
                 bodyHistory: [],
@@ -2737,6 +2852,7 @@ service cloud.firestore {
                         profile: { ...appState.profile, ...(parsed.profile || {}) },
                         customFoods: parsed.customFoods || [],
                         workoutTemplates: parsed.workoutTemplates || [],
+                        weeklySchedule: parsed.weeklySchedule || {},
                         logs: parsed.logs || {},
                         healthLogs: parsed.healthLogs || {},
                         bodyHistory: parsed.bodyHistory || [],
@@ -5790,12 +5906,361 @@ service cloud.firestore {
             return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
         }
 
+        const TECHNIQUE_META = {
+            normal: { label: 'Tradicional', badge: '', extraExecSec: 0, extraRepSec: 0, zeroNextTrans: false },
+            dropset: { label: '⚡ Drop-Set', badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40', extraExecSec: 30, extraRepSec: 0, zeroNextTrans: false },
+            restpause: { label: '⏸️ Rest-Pause', badge: 'bg-orange-500/20 text-orange-300 border-orange-500/40', extraExecSec: 35, extraRepSec: 0, zeroNextTrans: false },
+            biset: { label: '🔥 Bi-Set', badge: 'bg-rose-500/20 text-rose-300 border-rose-500/40', extraExecSec: 0, extraRepSec: 0, zeroNextTrans: true },
+            triset: { label: '💥 Tri-Set', badge: 'bg-rose-500/20 text-rose-300 border-rose-500/40', extraExecSec: 0, extraRepSec: 0, zeroNextTrans: true },
+            cluster: { label: '🧩 Cluster Set', badge: 'bg-purple-500/20 text-purple-300 border-purple-500/40', extraExecSec: 30, extraRepSec: 0, zeroNextTrans: false },
+            pyramid: { label: '🔺 Pirâmide', badge: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40', extraExecSec: 15, extraRepSec: 0, zeroNextTrans: false },
+            fst7: { label: '💣 FST-7', badge: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40', extraExecSec: 0, extraRepSec: 0, zeroNextTrans: false },
+            myoreps: { label: '⚡ Myo-Reps', badge: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40', extraExecSec: 45, extraRepSec: 0, zeroNextTrans: false },
+            isometria: { label: '⏱️ Isometria', badge: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40', extraExecSec: 0, extraRepSec: 2.0, zeroNextTrans: false },
+            excentrica: { label: '🐢 Excêntrica Lenta', badge: 'bg-teal-500/20 text-teal-300 border-teal-500/40', extraExecSec: 0, extraRepSec: 1.5, zeroNextTrans: false },
+            emom_amrap: { label: '🔥 EMOM/AMRAP', badge: 'bg-red-500/20 text-red-300 border-red-500/40', extraExecSec: 0, extraRepSec: 0, zeroNextTrans: false }
+        };
+
+        const CARDIO_BLOCK_META = {
+            corrida: { label: '🏃 Corrida', met: 9.8, defaultName: 'Corrida contínua / tiros' },
+            bicicleta: { label: '🚴 Bicicleta', met: 8.0, defaultName: 'Pedalada / Spinning' },
+            natacao: { label: '🏊 Natação', met: 8.3, defaultName: 'Natação contínua / séries' },
+            corda: { label: '🪢 Pular Corda', met: 11.0, defaultName: 'Pular corda (aquecimento/metabólico)' },
+            crossfit_wod: { label: '🔥 Crossfit / HIIT', met: 9.0, defaultName: 'WOD / Circuito HIIT' },
+            remo: { label: '🚣 Remo / AirBike', met: 8.5, defaultName: 'Remo / AirBike' },
+            caminhada: { label: '🚶 Caminhada', met: 4.3, defaultName: 'Caminhada inclinada / Aquecimento' }
+        };
+
+        const WEEKDAYS_META = [
+            { key: 'seg', label: 'Seg' },
+            { key: 'ter', label: 'Ter' },
+            { key: 'qua', label: 'Qua' },
+            { key: 'qui', label: 'Qui' },
+            { key: 'sex', label: 'Sex' },
+            { key: 'sab', label: 'Sáb' },
+            { key: 'dom', label: 'Dom' }
+        ];
+
+        function findBestLibraryGifUrl(exName) {
+            if (!Array.isArray(DRIVE_WORKOUT_GIFS) || !exName) return '';
+            const tokens = normalizeSearchText(exName).split(/[^a-z0-9]+/).filter(t => t.length >= 3 && !['com', 'para', 'sem', 'barra', 'livre'].includes(t));
+            if (tokens.length === 0) return '';
+            let best = null, bestScore = 0;
+            for (let i = 0; i < DRIVE_WORKOUT_GIFS.length; i++) {
+                const g = DRIVE_WORKOUT_GIFS[i];
+                const hay = normalizeSearchText(g.n);
+                let score = 0;
+                for (let j = 0; j < tokens.length; j++) {
+                    if (hay.includes(tokens[j])) score += 2;
+                }
+                if (score > bestScore) { bestScore = score; best = g; }
+                if (score >= tokens.length * 2 && tokens.length >= 2) break;
+            }
+            return (best && bestScore >= 2) ? `https://drive.google.com/file/d/${best.i}/view` : '';
+        }
+
+        function setBuilderBlockType(type) {
+            const isCardio = (type === 'cardio');
+            const hid = document.getElementById('wb-ex-blocktype');
+            if (hid) hid.value = isCardio ? 'cardio' : 'sets';
+            document.getElementById('wb-fields-sets')?.classList.toggle('hidden', isCardio);
+            document.getElementById('wb-fields-cardio')?.classList.toggle('hidden', !isCardio);
+            document.getElementById('wb-gif-picker-box')?.classList.toggle('hidden', isCardio);
+
+            const bSets = document.getElementById('wb-btype-sets');
+            const bCardio = document.getElementById('wb-btype-cardio');
+            if (bSets && bCardio) {
+                bSets.className = isCardio
+                    ? 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5'
+                    : 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 transition flex items-center justify-center gap-1.5';
+                bCardio.className = isCardio
+                    ? 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-cyan-500 text-slate-950 transition flex items-center justify-center gap-1.5'
+                    : 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5';
+            }
+            if (isCardio) onBuilderCardioModChange();
+            updateBuilderExercisePreview();
+        }
+
+        function onBuilderCardioModChange() {
+            const mod = document.getElementById('wb-cardio-mod')?.value || 'corrida';
+            const nameEl = document.getElementById('wb-ex-name');
+            if (nameEl && (!nameEl.value.trim() || Object.values(CARDIO_BLOCK_META).some(m => m.defaultName === nameEl.value.trim()))) {
+                nameEl.value = CARDIO_BLOCK_META[mod]?.defaultName || 'Cardio';
+            }
+            updateBuilderExercisePreview();
+        }
+
+        function clearLinkedWorkoutGif() {
+            const hid = document.getElementById('wb-ex-gif');
+            if (hid) hid.value = '';
+            document.getElementById('wb-gif-linked-pill')?.classList.add('hidden');
+        }
+
+        function updateWeeklyDayAssignment(dayKey, tplId) {
+            if (!appState.weeklySchedule || typeof appState.weeklySchedule !== 'object') appState.weeklySchedule = {};
+            appState.weeklySchedule[dayKey] = tplId;
+            saveState();
+            renderWeeklyScheduleGrid();
+        }
+
+        function renderWeeklyScheduleGrid() {
+            const grid = document.getElementById('wb-weekly-grid');
+            if (!grid) return;
+            if (!appState.weeklySchedule || typeof appState.weeklySchedule !== 'object') appState.weeklySchedule = {};
+
+            const optsHtml = `<option value="">😴 Descanso / Livre</option>` +
+                (appState.workoutTemplates || []).map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+
+            grid.innerHTML = WEEKDAYS_META.map(d => {
+                const assignedId = appState.weeklySchedule[d.key] || '';
+                const assignedTpl = (appState.workoutTemplates || []).find(t => t.id === assignedId);
+                const durBadge = assignedTpl ? formatSecToClock(calcWorkoutTemplateStats(assignedTpl).totalSec) : 'Off';
+                const isSelected = assignedTpl && assignedTpl.id === activeWorkoutTemplateId;
+                return `
+                    <div class="bg-slate-900/90 border ${isSelected ? 'border-amber-500/60' : (assignedTpl ? 'border-cyan-500/30' : 'border-slate-800')} rounded-xl p-2.5 flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between">
+                            <button type="button" onclick="${assignedTpl ? `selectWorkoutTemplate('${assignedTpl.id}')` : ''}" class="text-[11px] font-extrabold uppercase tracking-wider ${assignedTpl ? 'text-cyan-300 hover:underline cursor-pointer' : 'text-slate-500 cursor-default'}">${d.label}</button>
+                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${assignedTpl ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-950 text-slate-500'}">${durBadge}</span>
+                        </div>
+                        <select onchange="updateWeeklyDayAssignment('${d.key}', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-slate-200 focus:outline-none focus:border-cyan-500">
+                            ${optsHtml.replace(`value="${assignedId}"`, `value="${assignedId}" selected`)}
+                        </select>
+                    </div>`;
+            }).join('');
+        }
+
+        function applyWeeklyProgramPreset() {
+            const split = document.getElementById('wb-prog-split')?.value || 'ABC';
+            const goal = document.getElementById('wb-prog-goal')?.value || 'hipertrofia';
+
+            if (split === 'CUSTOM') {
+                createNewWorkoutTemplate();
+                return;
+            }
+            if (appState.workoutTemplates.length > 0 && !confirm(`Aplicar o modelo ${split} (${goal.toUpperCase()})? Suas fichas atuais serão substituídas pelo novo plano semanal (você poderá editar tudo depois).`)) {
+                return;
+            }
+
+            const goalParams = {
+                hipertrofia:   { sets: 4, reps: 10, repSec: 3.5, restSec: 75, techLast: 'dropset', label: 'Hipertrofia' },
+                forca:         { sets: 5, reps: 5,  repSec: 3.0, restSec: 150, techLast: 'cluster', label: 'Força' },
+                resistencia:   { sets: 3, reps: 18, repSec: 2.5, restSec: 40, techLast: 'restpause', label: 'Resistência' },
+                hibrido:       { sets: 3, reps: 10, repSec: 3.0, restSec: 75, techLast: 'normal', label: 'Híbrido' },
+                desempenho:    { sets: 4, reps: 6,  repSec: 2.5, restSec: 120, techLast: 'emom_amrap', label: 'Desempenho' },
+                emagrecimento: { sets: 3, reps: 15, repSec: 2.5, restSec: 45, techLast: 'biset', label: 'Metabólico' }
+            };
+            const gp = goalParams[goal] || goalParams.hipertrofia;
+
+            const mkEx = (name, muscle, extra = {}) => ({
+                id: 'wex_' + Math.random().toString(36).slice(2, 9),
+                blockType: 'sets',
+                name,
+                muscle,
+                sets: extra.sets ?? gp.sets,
+                reps: extra.reps ?? gp.reps,
+                repSec: extra.repSec ?? gp.repSec,
+                restSec: extra.restSec ?? gp.restSec,
+                loadKg: extra.loadKg ?? 0,
+                technique: extra.technique || 'normal',
+                gifUrl: findBestLibraryGifUrl(name),
+                notes: extra.notes || ''
+            });
+
+            const mkCardio = (cardioMod, name, durationMin, distKm = 0, rounds = 1, restSec = 0, notes = '') => ({
+                id: 'wex_' + Math.random().toString(36).slice(2, 9),
+                blockType: 'cardio',
+                cardioMod,
+                name,
+                muscle: 'Cardio',
+                durationMin,
+                rounds,
+                restSec,
+                distanceKm: distKm,
+                sets: rounds,
+                reps: 1,
+                repSec: 1,
+                loadKg: 0,
+                technique: 'normal',
+                gifUrl: '',
+                notes
+            });
+
+            const ts = Date.now();
+            let templates = [];
+            let week = { seg: '', ter: '', qua: '', qui: '', sex: '', sab: '', dom: '' };
+
+            if (split === 'AB') {
+                const a = { id: `wt_${ts}_a`, name: `Treino A — Superior (${gp.label})`, transitionSec: 60, exercises: [
+                    mkEx('Supino reto', 'Peito'),
+                    mkEx('Puxada frontal', 'Costas'),
+                    mkEx('Desenvolvimento com halteres', 'Ombros'),
+                    mkEx('Remada curvada', 'Costas'),
+                    mkEx('Rosca direta', 'Bíceps', { technique: gp.techLast }),
+                    mkEx('Tríceps corda', 'Tríceps', { technique: gp.techLast })
+                ]};
+                const b = { id: `wt_${ts}_b`, name: `Treino B — Inferior & Core (${gp.label})`, transitionSec: 60, exercises: [
+                    mkEx('Agachamento livre', 'Pernas / Inferiores'),
+                    mkEx('Leg press', 'Pernas / Inferiores'),
+                    mkEx('Stiff', 'Pernas / Inferiores'),
+                    mkEx('Cadeira extensora', 'Pernas / Inferiores', { technique: gp.techLast }),
+                    mkEx('Panturrilha em pé', 'Panturrilha'),
+                    mkEx('Prancha abdominal', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                ]};
+                templates = [a, b];
+                week = { seg: a.id, ter: b.id, qua: '', qui: a.id, sex: b.id, sab: '', dom: '' };
+            } else if (split === 'ABC') {
+                const a = { id: `wt_${ts}_a`, name: `Treino A — Push (Peito/Ombro/Tríceps • ${gp.label})`, transitionSec: 60, exercises: [
+                    mkEx('Supino reto', 'Peito'),
+                    mkEx('Supino inclinado halteres', 'Peito'),
+                    mkEx('Crucifixo', 'Peito', { technique: gp.techLast }),
+                    mkEx('Desenvolvimento halteres', 'Ombros'),
+                    mkEx('Elevação lateral', 'Ombros', { technique: 'dropset' }),
+                    mkEx('Tríceps corda', 'Tríceps')
+                ]};
+                const b = { id: `wt_${ts}_b`, name: `Treino B — Pull (Costas/Bíceps • ${gp.label})`, transitionSec: 60, exercises: [
+                    mkEx('Puxada frontal', 'Costas'),
+                    mkEx('Remada curvada', 'Costas'),
+                    mkEx('Remada baixa', 'Costas'),
+                    mkEx('Crucifixo inverso', 'Ombros'),
+                    mkEx('Rosca direta', 'Bíceps', { technique: gp.techLast }),
+                    mkEx('Rosca martelo', 'Bíceps')
+                ]};
+                const c = { id: `wt_${ts}_c`, name: `Treino C — Legs (Pernas/Glúteos/Core • ${gp.label})`, transitionSec: 60, exercises: [
+                    mkEx('Agachamento livre', 'Pernas / Inferiores'),
+                    mkEx('Leg press', 'Pernas / Inferiores'),
+                    mkEx('Mesa flexora', 'Pernas / Inferiores', { technique: gp.techLast }),
+                    mkEx('Elevação pélvica', 'Glúteos'),
+                    mkEx('Panturrilha sentado', 'Panturrilha'),
+                    mkEx('Abdominal infra', 'Abdômen / Core')
+                ]};
+                templates = [a, b, c];
+                week = { seg: a.id, ter: b.id, qua: c.id, qui: '', sex: a.id, sab: b.id, dom: '' };
+            } else if (split === 'ABCD') {
+                const a = { id: `wt_${ts}_a`, name: `Treino A — Peito & Tríceps (${gp.label})`, transitionSec: 60, exercises: [
+                    mkEx('Supino reto', 'Peito'), mkEx('Supino inclinado', 'Peito'), mkEx('Crossover', 'Peito', { technique: 'dropset' }),
+                    mkEx('Tríceps testa', 'Tríceps'), mkEx('Tríceps corda', 'Tríceps', { technique: 'restpause' })
+                ]};
+                const b = { id: `wt_${ts}_b`, name: `Treino B — Costas & Bíceps (${gp.label})`, transitionSec: 60, exercises: [
+                    mkEx('Barra fixa', 'Costas'), mkEx('Remada curvada', 'Costas'), mkEx('Pulldown', 'Costas'),
+                    mkEx('Rosca direta', 'Bíceps'), mkEx('Rosca alternada', 'Bíceps', { technique: 'dropset' })
+                ]};
+                const c = { id: `wt_${ts}_c`, name: `Treino C — Pernas Completo (${gp.label})`, transitionSec: 60, exercises: [
+                    mkEx('Agachamento livre', 'Pernas / Inferiores'), mkEx('Leg press', 'Pernas / Inferiores'),
+                    mkEx('Cadeira extensora', 'Pernas / Inferiores', { technique: 'dropset' }), mkEx('Stiff', 'Pernas / Inferiores'),
+                    mkEx('Panturrilha em pé', 'Panturrilha')
+                ]};
+                const d = { id: `wt_${ts}_d`, name: `Treino D — Ombros, Trapézio & Core (${gp.label})`, transitionSec: 60, exercises: [
+                    mkEx('Desenvolvimento militar', 'Ombros'), mkEx('Elevação lateral', 'Ombros', { technique: 'restpause' }),
+                    mkEx('Crucifixo inverso', 'Ombros'), mkEx('Encolhimento', 'Trapézio'), mkEx('Abdominal', 'Abdômen / Core')
+                ]};
+                templates = [a, b, c, d];
+                week = { seg: a.id, ter: b.id, qua: '', qui: c.id, sex: d.id, sab: '', dom: '' };
+            } else if (split === 'ABCDE') {
+                const a = { id: `wt_${ts}_a`, name: `A — Peito (${gp.label})`, transitionSec: 60, exercises: [
+                    mkEx('Supino reto', 'Peito'), mkEx('Supino inclinado halteres', 'Peito'), mkEx('Crucifixo máquina', 'Peito'), mkEx('Crossover', 'Peito', { technique: 'dropset' })
+                ]};
+                const b = { id: `wt_${ts}_b`, name: `B — Costas (${gp.label})`, transitionSec: 60, exercises: [
+                    mkEx('Puxada frontal', 'Costas'), mkEx('Remada curvada', 'Costas'), mkEx('Remada unilateral', 'Costas'), mkEx('Pulldown', 'Costas', { technique: 'restpause' })
+                ]};
+                const c = { id: `wt_${ts}_c`, name: `C — Pernas (${gp.label})`, transitionSec: 60, exercises: [
+                    mkEx('Agachamento livre', 'Pernas / Inferiores'), mkEx('Leg press', 'Pernas / Inferiores'), mkEx('Cadeira extensora', 'Pernas / Inferiores', { technique: 'dropset' }), mkEx('Mesa flexora', 'Pernas / Inferiores'), mkEx('Panturrilha', 'Panturrilha')
+                ]};
+                const d = { id: `wt_${ts}_d`, name: `D — Ombros & Trapézio (${gp.label})`, transitionSec: 60, exercises: [
+                    mkEx('Desenvolvimento', 'Ombros'), mkEx('Elevação lateral', 'Ombros', { technique: 'dropset' }), mkEx('Elevação frontal', 'Ombros'), mkEx('Encolhimento', 'Trapézio')
+                ]};
+                const e = { id: `wt_${ts}_e`, name: `E — Braços & Core (${gp.label})`, transitionSec: 60, exercises: [
+                    mkEx('Rosca direta', 'Bíceps', { technique: 'biset' }), mkEx('Tríceps testa', 'Tríceps'),
+                    mkEx('Rosca martelo', 'Bíceps', { technique: 'biset' }), mkEx('Tríceps corda', 'Tríceps'),
+                    mkEx('Abdominal', 'Abdômen / Core')
+                ]};
+                templates = [a, b, c, d, e];
+                week = { seg: a.id, ter: b.id, qua: c.id, qui: d.id, sex: e.id, sab: '', dom: '' };
+            } else if (split === 'FULLBODY') {
+                const fb = { id: `wt_${ts}_fb`, name: `Full Body — Corpo Inteiro (${gp.label})`, transitionSec: 60, exercises: [
+                    mkEx('Agachamento livre', 'Pernas / Inferiores'),
+                    mkEx('Supino reto', 'Peito'),
+                    mkEx('Remada curvada', 'Costas'),
+                    mkEx('Desenvolvimento halteres', 'Ombros'),
+                    mkEx('Stiff', 'Pernas / Inferiores'),
+                    mkEx('Abdominal', 'Abdômen / Core')
+                ]};
+                templates = [fb];
+                week = { seg: fb.id, ter: '', qua: fb.id, qui: '', sex: fb.id, sab: '', dom: '' };
+            } else if (split === 'HIBRIDO') {
+                const h1 = { id: `wt_${ts}_h1`, name: `Híbrido A — Corda + Força Superior + Corrida`, transitionSec: 60, exercises: [
+                    mkCardio('corda', 'Aquecimento Pular Corda', 5, 0, 1, 0, 'Ritmo leve p/ elevar FC'),
+                    mkEx('Supino reto', 'Peito'),
+                    mkEx('Puxada frontal', 'Costas'),
+                    mkEx('Desenvolvimento halteres', 'Ombros'),
+                    mkEx('Tríceps corda', 'Tríceps', { technique: 'biset' }),
+                    mkEx('Rosca direta', 'Bíceps'),
+                    mkCardio('corrida', 'Corrida Contínua Zona 2', 20, 3.5, 1, 0, 'Ritmo confortável')
+                ]};
+                const h2 = { id: `wt_${ts}_h2`, name: `Híbrido B — Força Inferior + Bike`, transitionSec: 60, exercises: [
+                    mkEx('Agachamento livre', 'Pernas / Inferiores'),
+                    mkEx('Stiff', 'Pernas / Inferiores'),
+                    mkEx('Afundo', 'Pernas / Inferiores'),
+                    mkEx('Panturrilha', 'Panturrilha'),
+                    mkCardio('bicicleta', 'Bicicleta / Spinning', 25, 10, 1, 0, 'Cadência constante 85-95 rpm')
+                ]};
+                const h3 = { id: `wt_${ts}_h3`, name: `Híbrido C — Natação / Endurance + Core`, transitionSec: 45, exercises: [
+                    mkCardio('natacao', 'Natação Contínua ou Tiros 100m', 30, 1.0, 1, 0, 'Crawl / regenerativo'),
+                    mkEx('Prancha', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                ]};
+                const h4 = { id: `wt_${ts}_h4`, name: `Híbrido D — Corrida Longão / Intervalado`, transitionSec: 30, exercises: [
+                    mkCardio('corrida', 'Corrida 5km–10km', 40, 7.0, 1, 0, 'Ritmo progressivo')
+                ]};
+                templates = [h1, h2, h3, h4];
+                week = { seg: h1.id, ter: h2.id, qua: h3.id, qui: h1.id, sex: h2.id, sab: h4.id, dom: '' };
+            } else if (split === 'CROSS_CALI') {
+                const c1 = { id: `wt_${ts}_c1`, name: `Calistenia & Crossfit A — Upper + Corda`, transitionSec: 45, exercises: [
+                    mkCardio('corda', 'Pular Corda (Double/Single Unders)', 3, 0, 3, 60, '3 rounds de 3 min'),
+                    mkEx('Flexão de braço', 'Calistenia', { technique: 'restpause' }),
+                    mkEx('Barra fixa', 'Calistenia'),
+                    mkEx('Mergulho paralelas', 'Calistenia'),
+                    mkCardio('crossfit_wod', 'WOD AMRAP 12 min (Burpee + Kettlebell)', 12, 0, 1, 0, 'Máximo de rounds')
+                ]};
+                const c2 = { id: `wt_${ts}_c2`, name: `Calistenia & Crossfit B — Lower + Corrida`, transitionSec: 45, exercises: [
+                    mkEx('Agachamento', 'Calistenia', { technique: 'emom_amrap' }),
+                    mkEx('Afundo', 'Pernas / Inferiores'),
+                    mkEx('Abdominal', 'Abdômen / Core'),
+                    mkCardio('corrida', 'Tiros de Corrida 400m', 2, 0.4, 6, 90, '6x400m com 90s pausa')
+                ]};
+                templates = [c1, c2];
+                week = { seg: c1.id, ter: c2.id, qua: '', qui: c1.id, sex: c2.id, sab: '', dom: '' };
+            }
+
+            if (goal === 'emagrecimento' && split !== 'HIBRIDO' && split !== 'CROSS_CALI') {
+                templates.forEach(t => {
+                    t.exercises.push(mkCardio('corda', 'Finalizador Metabólico (Corda / HIIT)', 10, 0, 1, 0, 'Ritmo intenso'));
+                });
+            }
+
+            appState.workoutTemplates = templates;
+            appState.weeklySchedule = week;
+            activeWorkoutTemplateId = templates[0].id;
+            cancelBuilderExerciseEdit();
+            saveState();
+            renderWorkoutBuilder();
+            showToast(`Modelo semanal ${split} (${gp.label}) aplicado com ${templates.length} ficha(s)!`, 'success');
+        }
+
         function calcExerciseDurationSec(ex) {
+            if (ex.blockType === 'cardio') {
+                const rounds = Math.max(1, Number(ex.rounds ?? ex.sets) || 1);
+                const durMin = Math.max(0.5, Number(ex.durationMin) || 10);
+                const restSec = Math.max(0, Number(ex.restSec) || 0);
+                const execSec = rounds * durMin * 60;
+                const restTotalSec = Math.max(0, rounds - 1) * restSec;
+                return { execSec, restTotalSec, totalSec: execSec + restTotalSec };
+            }
             const sets = Math.max(1, Number(ex.sets) || 1);
             const reps = Math.max(1, Number(ex.reps) || 1);
-            const repSec = Math.max(0.5, Number(ex.repSec) || 3.5);
+            const tech = TECHNIQUE_META[ex.technique] || TECHNIQUE_META.normal;
+            const repSec = Math.max(0.5, (Number(ex.repSec) || 3.5) + (tech.extraRepSec || 0));
             const restSec = Math.max(0, Number(ex.restSec) || 0);
-            const execSec = sets * reps * repSec;
+            const extraTechSec = (tech.extraExecSec || 0) * (ex.technique === 'dropset' || ex.technique === 'myoreps' || ex.technique === 'pyramid' ? 1 : sets);
+            const execSec = (sets * reps * repSec) + extraTechSec;
             const restTotalSec = Math.max(0, sets - 1) * restSec;
             return { execSec, restTotalSec, totalSec: execSec + restTotalSec };
         }
@@ -5803,40 +6268,56 @@ service cloud.firestore {
         function calcWorkoutTemplateStats(tpl) {
             const exercises = Array.isArray(tpl?.exercises) ? tpl.exercises : [];
             const transitionSec = Math.max(0, Number(tpl?.transitionSec) || 0);
-            let execSec = 0, restTotalSec = 0, totalSets = 0, totalReps = 0, totalVolumeKg = 0;
+            let execSec = 0, restTotalSec = 0, transitionTotalSec = 0, totalSets = 0, totalReps = 0, totalVolumeKg = 0;
+            let totalKcal = 0, totalMetMin = 0, totalDistKm = 0;
+            const weight = Number(appState.profile?.weight) || 75;
 
-            exercises.forEach(ex => {
+            exercises.forEach((ex, idx) => {
                 const d = calcExerciseDurationSec(ex);
                 execSec += d.execSec;
                 restTotalSec += d.restTotalSec;
-                const s = Math.max(1, Number(ex.sets) || 1);
-                const r = Math.max(1, Number(ex.reps) || 1);
-                const load = Math.max(0, Number(ex.loadKg) || 0);
-                totalSets += s;
-                totalReps += s * r;
-                totalVolumeKg += s * r * load;
+
+                if (idx < exercises.length - 1) {
+                    const tech = TECHNIQUE_META[ex.technique] || TECHNIQUE_META.normal;
+                    if (!tech.zeroNextTrans) transitionTotalSec += transitionSec;
+                }
+
+                const blockMin = d.totalSec / 60;
+                if (ex.blockType === 'cardio') {
+                    const cm = CARDIO_BLOCK_META[ex.cardioMod] || CARDIO_BLOCK_META.corrida;
+                    totalKcal += cm.met * 3.5 * weight / 200 * blockMin;
+                    totalMetMin += cm.met * blockMin;
+                    totalDistKm += (Number(ex.distanceKm) || 0) * Math.max(1, Number(ex.rounds ?? ex.sets) || 1);
+                    totalSets += Math.max(1, Number(ex.rounds ?? ex.sets) || 1);
+                } else {
+                    const s = Math.max(1, Number(ex.sets) || 1);
+                    const r = Math.max(1, Number(ex.reps) || 1);
+                    const load = Math.max(0, Number(ex.loadKg) || 0);
+                    totalSets += s;
+                    totalReps += s * r;
+                    totalVolumeKg += s * r * load;
+                    const met = (MODALITY_META.strength_vig && MODALITY_META.strength_vig.met) || 6.0;
+                    totalKcal += met * 3.5 * weight / 200 * blockMin;
+                    totalMetMin += met * blockMin;
+                }
             });
 
-            const transitionTotalSec = Math.max(0, exercises.length - 1) * transitionSec;
             const totalSec = execSec + restTotalSec + transitionTotalSec;
             const durationMin = totalSec / 60;
-            const met = (MODALITY_META.strength_vig && MODALITY_META.strength_vig.met) || 6.0;
-            const weight = Number(appState.profile?.weight) || 75;
-            const kcal = Math.round(met * 3.5 * weight / 200 * durationMin);
-            const metMin = Math.round(met * durationMin);
 
             return {
                 exerciseCount: exercises.length,
                 totalSets,
                 totalReps,
                 totalVolumeKg: Math.round(totalVolumeKg),
+                totalDistKm: Number(totalDistKm.toFixed(2)),
                 execSec,
                 restTotalSec,
                 transitionTotalSec,
                 totalSec,
                 durationMin,
-                kcal,
-                metMin
+                kcal: Math.round(totalKcal),
+                metMin: Math.round(totalMetMin)
             };
         }
 
@@ -5941,6 +6422,7 @@ service cloud.firestore {
                 if (hasOpt) muscleSel.value = cat;
             }
             document.getElementById('wb-ex-gif').value = `https://drive.google.com/file/d/${gifId}/view`;
+            document.getElementById('wb-gif-linked-pill')?.classList.remove('hidden');
             updateBuilderExercisePreview();
             showToast(`"${name}" + GIF preenchidos! Ajuste séries/reps e clique em Adicionar.`, 'success');
         }
@@ -5990,11 +6472,21 @@ service cloud.firestore {
         function updateBuilderExercisePreview() {
             const el = document.getElementById('wb-ex-time-preview');
             if (!el) return;
+            const blockType = document.getElementById('wb-ex-blocktype')?.value || 'sets';
+            if (blockType === 'cardio') {
+                const durationMin = parseFloat(document.getElementById('wb-cardio-min')?.value) || 0;
+                const rounds = parseInt(document.getElementById('wb-cardio-rounds')?.value) || 1;
+                const restSec = parseInt(document.getElementById('wb-cardio-rest')?.value) || 0;
+                const d = calcExerciseDurationSec({ blockType: 'cardio', durationMin, rounds, restSec });
+                el.textContent = `${formatSecToClock(d.totalSec)} (ativo ${formatSecToClock(d.execSec)} + desc ${formatSecToClock(d.restTotalSec)})`;
+                return;
+            }
             const sets = parseInt(document.getElementById('wb-ex-sets').value) || 0;
             const reps = parseInt(document.getElementById('wb-ex-reps').value) || 0;
             const repSec = parseFloat(document.getElementById('wb-ex-repsec').value) || 3.5;
             const restSec = parseInt(document.getElementById('wb-ex-rest').value) || 0;
-            const d = calcExerciseDurationSec({ sets, reps, repSec, restSec });
+            const technique = document.getElementById('wb-ex-technique')?.value || 'normal';
+            const d = calcExerciseDurationSec({ blockType: 'sets', sets, reps, repSec, restSec, technique });
             el.textContent = `${formatSecToClock(d.totalSec)} (exec ${formatSecToClock(d.execSec)} + desc ${formatSecToClock(d.restTotalSec)})`;
         }
 
@@ -6067,24 +6559,53 @@ service cloud.firestore {
             e.preventDefault();
             const tpl = getActiveWorkoutTemplate();
             const editId = document.getElementById('wb-edit-ex-id').value;
-            const item = {
-                id: editId || ('wex_' + Date.now()),
-                name: document.getElementById('wb-ex-name').value.trim(),
-                muscle: document.getElementById('wb-ex-muscle').value,
-                sets: Math.max(1, parseInt(document.getElementById('wb-ex-sets').value) || 3),
-                reps: Math.max(1, parseInt(document.getElementById('wb-ex-reps').value) || 12),
-                repSec: Math.max(0.5, parseFloat(document.getElementById('wb-ex-repsec').value) || 3.5),
-                restSec: Math.max(0, parseInt(document.getElementById('wb-ex-rest').value) || 60),
-                loadKg: Math.max(0, parseFloat(document.getElementById('wb-ex-load').value) || 0),
-                gifUrl: document.getElementById('wb-ex-gif').value.trim(),
-                notes: document.getElementById('wb-ex-notes').value.trim()
-            };
-            if (!item.name) return;
+            const blockType = document.getElementById('wb-ex-blocktype')?.value || 'sets';
+            const name = document.getElementById('wb-ex-name').value.trim();
+            if (!name) return;
+
+            let item;
+            if (blockType === 'cardio') {
+                const cardioMod = document.getElementById('wb-cardio-mod')?.value || 'corrida';
+                const rounds = Math.max(1, parseInt(document.getElementById('wb-cardio-rounds')?.value) || 1);
+                item = {
+                    id: editId || ('wex_' + Date.now()),
+                    blockType: 'cardio',
+                    cardioMod,
+                    name,
+                    muscle: 'Cardio',
+                    durationMin: Math.max(0.5, parseFloat(document.getElementById('wb-cardio-min')?.value) || 15),
+                    rounds,
+                    sets: rounds,
+                    reps: 1,
+                    repSec: 1,
+                    restSec: Math.max(0, parseInt(document.getElementById('wb-cardio-rest')?.value) || 0),
+                    distanceKm: Math.max(0, parseFloat(document.getElementById('wb-cardio-dist')?.value) || 0),
+                    loadKg: 0,
+                    technique: 'normal',
+                    gifUrl: '',
+                    notes: document.getElementById('wb-ex-notes').value.trim()
+                };
+            } else {
+                item = {
+                    id: editId || ('wex_' + Date.now()),
+                    blockType: 'sets',
+                    name,
+                    muscle: document.getElementById('wb-ex-muscle').value,
+                    technique: document.getElementById('wb-ex-technique')?.value || 'normal',
+                    sets: Math.max(1, parseInt(document.getElementById('wb-ex-sets').value) || 3),
+                    reps: Math.max(1, parseInt(document.getElementById('wb-ex-reps').value) || 12),
+                    repSec: Math.max(0.5, parseFloat(document.getElementById('wb-ex-repsec').value) || 3.5),
+                    restSec: Math.max(0, parseInt(document.getElementById('wb-ex-rest').value) || 60),
+                    loadKg: Math.max(0, parseFloat(document.getElementById('wb-ex-load').value) || 0),
+                    gifUrl: document.getElementById('wb-ex-gif').value.trim(),
+                    notes: document.getElementById('wb-ex-notes').value.trim()
+                };
+            }
 
             if (editId) {
                 const idx = tpl.exercises.findIndex(x => x.id === editId);
                 if (idx >= 0) tpl.exercises[idx] = item;
-                showToast(`Exercício "${item.name}" atualizado!`, 'success');
+                showToast(`"${item.name}" atualizado!`, 'success');
             } else {
                 tpl.exercises.push(item);
                 showToast(`"${item.name}" adicionado ao treino!`, 'success');
@@ -6101,14 +6622,26 @@ service cloud.firestore {
             if (!ex) return;
             document.getElementById('wb-edit-ex-id').value = ex.id;
             document.getElementById('wb-ex-name').value = ex.name;
-            document.getElementById('wb-ex-muscle').value = ex.muscle || 'Peito';
-            document.getElementById('wb-ex-sets').value = ex.sets;
-            document.getElementById('wb-ex-reps').value = ex.reps;
-            document.getElementById('wb-ex-repsec').value = ex.repSec;
-            document.getElementById('wb-ex-rest').value = ex.restSec;
-            document.getElementById('wb-ex-load').value = ex.loadKg || 0;
-            document.getElementById('wb-ex-gif').value = ex.gifUrl || '';
             document.getElementById('wb-ex-notes').value = ex.notes || '';
+            if (ex.blockType === 'cardio') {
+                setBuilderBlockType('cardio');
+                if (document.getElementById('wb-cardio-mod')) document.getElementById('wb-cardio-mod').value = ex.cardioMod || 'corrida';
+                if (document.getElementById('wb-cardio-min')) document.getElementById('wb-cardio-min').value = ex.durationMin || 15;
+                if (document.getElementById('wb-cardio-rounds')) document.getElementById('wb-cardio-rounds').value = ex.rounds || 1;
+                if (document.getElementById('wb-cardio-rest')) document.getElementById('wb-cardio-rest').value = ex.restSec || 0;
+                if (document.getElementById('wb-cardio-dist')) document.getElementById('wb-cardio-dist').value = ex.distanceKm || 0;
+            } else {
+                setBuilderBlockType('sets');
+                document.getElementById('wb-ex-muscle').value = ex.muscle || 'Peito';
+                if (document.getElementById('wb-ex-technique')) document.getElementById('wb-ex-technique').value = ex.technique || 'normal';
+                document.getElementById('wb-ex-sets').value = ex.sets;
+                document.getElementById('wb-ex-reps').value = ex.reps;
+                document.getElementById('wb-ex-repsec').value = ex.repSec;
+                document.getElementById('wb-ex-rest').value = ex.restSec;
+                document.getElementById('wb-ex-load').value = ex.loadKg || 0;
+                document.getElementById('wb-ex-gif').value = ex.gifUrl || '';
+                document.getElementById('wb-gif-linked-pill')?.classList.toggle('hidden', !ex.gifUrl);
+            }
             document.getElementById('wb-form-heading').innerHTML = '<i class="fa-solid fa-pen-to-square text-cyan-400"></i> Editar Exercício';
             document.getElementById('wb-btn-submit').innerHTML = '<i class="fa-solid fa-check"></i> Salvar Alterações';
             document.getElementById('wb-btn-cancel-edit').classList.remove('hidden');
@@ -6121,11 +6654,15 @@ service cloud.firestore {
             if (!form) return;
             form.reset();
             document.getElementById('wb-edit-ex-id').value = '';
+            document.getElementById('wb-ex-gif').value = '';
+            document.getElementById('wb-gif-linked-pill')?.classList.add('hidden');
+            setBuilderBlockType('sets');
             document.getElementById('wb-ex-sets').value = 3;
             document.getElementById('wb-ex-reps').value = 12;
             document.getElementById('wb-ex-repsec').value = 3.5;
             document.getElementById('wb-ex-rest').value = 60;
             document.getElementById('wb-ex-load').value = 0;
+            if (document.getElementById('wb-ex-technique')) document.getElementById('wb-ex-technique').value = 'normal';
             document.getElementById('wb-form-heading').innerHTML = '<i class="fa-solid fa-plus-circle text-amber-400"></i> Adicionar Exercício';
             document.getElementById('wb-btn-submit').innerHTML = '<i class="fa-solid fa-plus"></i> Adicionar ao Treino';
             document.getElementById('wb-btn-cancel-edit').classList.add('hidden');
@@ -6160,8 +6697,14 @@ service cloud.firestore {
             }
             const stats = calcWorkoutTemplateStats(tpl);
             const summaryNotes = tpl.exercises.map(ex => {
-                const loadStr = ex.loadKg > 0 ? ` (${ex.loadKg}kg)` : '';
-                return `${ex.name} ${ex.sets}×${ex.reps}${loadStr}`;
+                if (ex.blockType === 'cardio') {
+                    const dist = ex.distanceKm > 0 ? ` • ${ex.distanceKm}km` : '';
+                    const rnd = (ex.rounds || 1) > 1 ? `${ex.rounds}×` : '';
+                    return `${ex.name} (${rnd}${ex.durationMin}min${dist})`;
+                }
+                const loadStr = ex.loadKg > 0 ? ` ${ex.loadKg}kg` : '';
+                const tech = (ex.technique && ex.technique !== 'normal' && TECHNIQUE_META[ex.technique]) ? ` [${TECHNIQUE_META[ex.technique].label}]` : '';
+                return `${ex.name} ${ex.sets}×${ex.reps}${loadStr}${tech}`;
             }).join(' • ');
 
             const exercise = buildExerciseRecord({
@@ -6171,14 +6714,14 @@ service cloud.firestore {
                 modality: 'strength_vig',
                 title: tpl.name,
                 duration: Number(Math.max(1, stats.durationMin).toFixed(4)),
-                distance: 0,
+                distance: stats.totalDistKm || 0,
                 elevation: 0,
                 sensorMode: 'no_hr',
                 avgHr: 0,
                 maxHr: 0,
                 rpe: 7,
                 includeVo2: false,
-                notes: `${stats.exerciseCount} exercícios • ${stats.totalSets} séries • Vol: ${stats.totalVolumeKg}kg — ${summaryNotes}`
+                notes: `${stats.exerciseCount} blocos • ${stats.totalSets} séries/rounds${stats.totalVolumeKg > 0 ? ` • Vol: ${stats.totalVolumeKg}kg` : ''}${stats.totalDistKm > 0 ? ` • Dist: ${stats.totalDistKm}km` : ''} — ${summaryNotes}`
             });
 
             getDayLog(appState.selectedDate).exercises.push(exercise);
@@ -6196,6 +6739,7 @@ service cloud.firestore {
 
             const tpl = getActiveWorkoutTemplate();
             const stats = calcWorkoutTemplateStats(tpl);
+            renderWeeklyScheduleGrid();
 
             // Render routine selector pills
             pillsEl.innerHTML = appState.workoutTemplates.map(t => {
@@ -6238,35 +6782,52 @@ service cloud.firestore {
 
             listEl.innerHTML = tpl.exercises.map((ex, idx) => {
                 const d = calcExerciseDurationSec(ex);
-                const media = resolveWorkoutMedia(ex.gifUrl);
+                const isCardio = ex.blockType === 'cardio';
+                const media = !isCardio ? resolveWorkoutMedia(ex.gifUrl) : null;
+                const tech = (!isCardio && ex.technique && ex.technique !== 'normal') ? TECHNIQUE_META[ex.technique] : null;
+                const cardioMeta = isCardio ? (CARDIO_BLOCK_META[ex.cardioMod] || CARDIO_BLOCK_META.corrida) : null;
+
                 const thumbHtml = media ? `
                     <button type="button" onclick="openWorkoutGifModal('${ex.id}')" class="relative w-16 h-16 rounded-xl bg-slate-950 border border-slate-700 hover:border-amber-400 overflow-hidden shrink-0 group flex items-center justify-center" title="Clique para ampliar o GIF">
                         <img src="${escapeHtml(media.imgUrl)}" alt="${escapeHtml(ex.name)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
                         <span class="hidden flex-col items-center justify-center text-[10px] text-emerald-400 font-bold p-1 text-center">
-                            <i class="fa-brands fa-google-drive text-base mb-0.5"></i>GIF
+                            <i class="fa-solid fa-play text-base mb-0.5"></i>GIF
                         </span>
                         <span class="absolute bottom-0.5 right-0.5 bg-slate-950/80 text-[9px] text-amber-300 px-1 rounded">GIF</span>
-                    </button>` : `
+                    </button>` : isCardio ? `
+                    <div class="w-12 h-12 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-cyan-300 font-extrabold text-lg shrink-0">
+                        <i class="fa-solid fa-person-running"></i>
+                    </div>` : `
                     <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 font-extrabold text-xs shrink-0">
                         #${idx + 1}
                     </div>`;
 
+                const metricsRow = isCardio
+                    ? `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-300 mt-1">
+                        <span class="font-bold text-cyan-300">${(ex.rounds || 1) > 1 ? `${ex.rounds} × ` : ''}${ex.durationMin} min</span>
+                        ${ex.distanceKm > 0 ? `<span class="text-purple-300 font-semibold">${ex.distanceKm} km</span>` : ''}
+                        ${ex.restSec > 0 ? `<span class="text-slate-400"><i class="fa-solid fa-hourglass-half text-[10px] mr-0.5"></i>Desc: ${ex.restSec}s</span>` : ''}
+                        <span class="text-emerald-400 font-semibold"><i class="fa-regular fa-clock text-[10px] mr-0.5"></i>${formatSecToClock(d.totalSec)}</span>
+                       </div>`
+                    : `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-300 mt-1">
+                        <span class="font-bold text-amber-300">${ex.sets} × ${ex.reps} reps</span>
+                        ${ex.loadKg > 0 ? `<span class="text-purple-300 font-semibold">${ex.loadKg} kg</span>` : ''}
+                        <span class="text-slate-400"><i class="fa-solid fa-hourglass-half text-[10px] mr-0.5"></i>Desc: ${ex.restSec}s</span>
+                        <span class="text-slate-400">${ex.repSec}s/rep</span>
+                        <span class="text-emerald-400 font-semibold"><i class="fa-regular fa-clock text-[10px] mr-0.5"></i>${formatSecToClock(d.totalSec)}</span>
+                       </div>`;
+
                 return `
-                    <div class="bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-xl p-3.5 flex items-center gap-3 transition">
+                    <div class="bg-slate-900/90 border ${isCardio ? 'border-cyan-500/30' : 'border-slate-800'} hover:border-slate-700 rounded-xl p-3.5 flex items-center gap-3 transition">
                         ${thumbHtml}
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="text-sm font-bold text-white truncate">${escapeHtml(ex.name)}</span>
-                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">${escapeHtml(ex.muscle || 'Geral')}</span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">${escapeHtml(isCardio ? cardioMeta.label : (ex.muscle || 'Geral'))}</span>
+                                ${tech ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${tech.badge}">${tech.label}</span>` : ''}
                                 ${media ? `<button type="button" onclick="openWorkoutGifModal('${ex.id}')" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25"><i class="fa-solid fa-play mr-0.5"></i>Ver GIF</button>` : ''}
                             </div>
-                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-300 mt-1">
-                                <span class="font-bold text-amber-300">${ex.sets} × ${ex.reps} reps</span>
-                                ${ex.loadKg > 0 ? `<span class="text-purple-300 font-semibold">${ex.loadKg} kg</span>` : ''}
-                                <span class="text-slate-400"><i class="fa-solid fa-hourglass-half text-[10px] mr-0.5"></i>Desc: ${ex.restSec}s</span>
-                                <span class="text-slate-400">${ex.repSec}s/rep</span>
-                                <span class="text-emerald-400 font-semibold"><i class="fa-regular fa-clock text-[10px] mr-0.5"></i>${formatSecToClock(d.totalSec)}</span>
-                            </div>
+                            ${metricsRow}
                             ${ex.notes ? `<p class="text-[11px] text-slate-500 mt-1 truncate">${escapeHtml(ex.notes)}</p>` : ''}
                         </div>
                         <div class="flex flex-col sm:flex-row items-center gap-1 shrink-0">
