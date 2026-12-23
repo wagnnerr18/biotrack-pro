@@ -7251,7 +7251,8 @@ service cloud.firestore {
                     .wrap { max-width:960px; margin:0 auto; background:#0f172a; border:1px solid #1e293b; border-radius:16px; padding:24px; }
                     table { width:100%; border-collapse:collapse; margin-top:16px; }
                     th { text-align:left; font-size:11px; text-transform:uppercase; color:#94a3b8; padding:10px; border-bottom:2px solid #334155; }
-                    @media print { body { background:#fff; color:#0f172a; padding:0; } .wrap { background:#fff; border:none; } th, td, div { color:#0f172a !important; } }
+                    @page { size: A4; margin: 0; }
+                    @media print { body { background:#fff; color:#0f172a; padding:14mm !important; } .wrap { background:#fff; border:none; padding:0; } th, td, div { color:#0f172a !important; } }
                 </style></head><body>
                 <div class="wrap">
                     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #10b981;padding-bottom:14px;gap:12px;flex-wrap:wrap;">
@@ -7402,7 +7403,8 @@ service cloud.firestore {
                     body { font-family:'Segoe UI',Inter,Arial,sans-serif; background:#090d16; color:#f1f5f9; padding:24px; }
                     .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:16px; }
                     .grid > div { background:#0f172a; border:1px solid #334155; border-radius:12px; padding:12px; }
-                    @media print { body { background:#fff; color:#0f172a; } .grid > div { background:#fff; color:#0f172a; border:1px solid #cbd5e1; } }
+                    @page { size: A4; margin: 0; }
+                    @media print { body { background:#fff; color:#0f172a; padding:14mm !important; } .grid > div { background:#fff; color:#0f172a; border:1px solid #cbd5e1; } }
                 </style></head><body>
                 <h2 style="margin:0;color:#10b981;">BioTrack Pro — Recordes Pessoais (Top 3 • ${modNames[activePrTab] || activePrTab})</h2>
                 <p style="font-size:12px;color:#94a3b8;margin-top:4px;">Emitido em ${formatDateBR(getDateOffsetStr(0))} • ${CREF_SIGNATURE}</p>
