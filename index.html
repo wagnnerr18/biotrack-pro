@@ -989,20 +989,29 @@
 
                     <!-- Student / Client Prescription Profile -->
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-900/80 border border-slate-800 rounded-xl p-3">
-                        <div class="sm:col-span-4">
-                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Aluno / Paciente <span class="text-slate-500 font-normal">(para exportação)</span></label>
-                            <input type="text" id="wb-client-name" placeholder="Ex: Maria Clara (ou deixe vazio p/ seu treino)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500">
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Aluno / Paciente <span class="text-slate-500 font-normal">(exportação)</span></label>
+                            <input type="text" id="wb-client-name" placeholder="Ex: Maria Clara" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500">
                         </div>
-                        <div class="sm:col-span-4">
-                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Sexo & Prioridade Muscular</label>
-                            <select id="wb-client-sex" onchange="onBuilderAgeChange()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500">
-                                <option value="M">♂ Masculino — Treino Completo Equilibrado</option>
-                                <option value="F">♀ Feminino — Prioridade Inferiores & Glúteos</option>
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Sexo & Prioridade</label>
+                            <select id="wb-client-sex" onchange="onBuilderAgeChange()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500">
+                                <option value="M">♂ Masculino — Completo</option>
+                                <option value="F">♀ Feminino — Foco Inferiores</option>
                             </select>
                         </div>
-                        <div class="sm:col-span-2">
-                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Idade (anos)</label>
-                            <input type="number" id="wb-client-age" min="12" max="100" value="30" oninput="onBuilderAgeChange()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white font-bold text-center focus:outline-none focus:border-cyan-500">
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Experiência (Tempo de Treino)</label>
+                            <select id="wb-client-exp" onchange="onBuilderAgeChange()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-amber-200 font-semibold focus:outline-none focus:border-cyan-500">
+                                <option value="iniciante">🌱 Iniciante (&lt; 6 meses)</option>
+                                <option value="intermediario" selected>💪 Intermediário (6m – 2 anos)</option>
+                                <option value="avancado">🔥 Avançado (2 – 5 anos)</option>
+                                <option value="atleta">🏆 Muito Avançado (5+ anos)</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-1">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Idade</label>
+                            <input type="number" id="wb-client-age" min="12" max="100" value="30" oninput="onBuilderAgeChange()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center focus:outline-none focus:border-cyan-500">
                         </div>
                         <div class="sm:col-span-2 flex items-end pb-1">
                             <label class="flex items-center gap-1.5 text-[11px] text-emerald-300 font-semibold cursor-pointer select-none">
@@ -6130,33 +6139,42 @@ service cloud.firestore {
             return true;
         }
 
-        function getAgeTrainingRecommendation(age, sex = 'M') {
+        const EXPERIENCE_META = {
+            iniciante:     { label: 'Iniciante (< 6 meses)', short: 'Iniciante', maxEx: 4, setsDelta: -1, minSets: 2, maxSets: 3, allowTech: false, note: '3–4 exercícios/sessão • 2–3 séries • Foco em adaptação neural e técnica (sem técnicas até falha). Divisão ideal: Full Body ou AB.' },
+            intermediario: { label: 'Intermediário (6m – 2 anos)', short: 'Intermediário', maxEx: 5, setsDelta: 0, minSets: 3, maxSets: 4, allowTech: true, note: '4–5 exercícios/sessão • 3–4 séries • Progressão de carga consistente e técnicas moderadas. Divisão ideal: AB, ABC ou ABCD.' },
+            avancado:      { label: 'Avançado (2 – 5 anos)', short: 'Avançado', maxEx: 6, setsDelta: 0, minSets: 4, maxSets: 5, allowTech: true, note: '5–6 exercícios/sessão • 4 séries • Alto volume controlado e técnicas avançadas (Drop-Set, Rest-Pause, Bi-Set). Divisão ideal: ABC, ABCD ou ABCDE.' },
+            atleta:        { label: 'Muito Avançado (5+ anos)', short: 'Atleta 5+a', maxEx: 7, setsDelta: 1, minSets: 4, maxSets: 5, allowTech: true, note: '6–7 exercícios/sessão • 4–5 séries • Volume e densidade elevados com periodização avançada. Divisão ideal: ABCD, ABCDE ou Híbrido.' }
+        };
+
+        function getAgeTrainingRecommendation(age, sex = 'M', exp = 'intermediario') {
             const a = Number(age) || 30;
+            const em = EXPERIENCE_META[exp] || EXPERIENCE_META.intermediario;
+            const expNote = `<span class="block mt-1 text-amber-200"><strong>Nível ${em.label}:</strong> ${em.note}</span>`;
             const sexNote = sex === 'F'
-                ? '<strong>Prioridade Feminina:</strong> maior volume e frequência semanal em Membros Inferiores (quadríceps, posteriores e glúteos) + estabilidade de core, mantendo superiores equilibrados.'
+                ? '<strong>Prioridade Feminina:</strong> maior volume e frequência semanal em Membros Inferiores (quadríceps, posteriores e glúteos) + estabilidade de core.'
                 : '<strong>Prioridade Masculina:</strong> distribuição completa e equilibrada entre superiores, inferiores e core com base em pesos livres.';
 
             if (a < 18) {
                 return {
-                    title: `Adolescente (${a} anos) — Formação Motora & Técnica`,
-                    text: `Foco em <strong>aprendizagem motora, consciência corporal com pesos livres leves/moderados e peso corporal</strong> (12–15 reps, descanso 60–90s). Evitar cargas máximas (1RM) e técnicas até falha extrema. ${sexNote}`
+                    title: `Adolescente (${a} anos) • ${em.short} — Formação Motora & Técnica`,
+                    text: `Foco em <strong>aprendizagem motora, consciência corporal com pesos livres leves/moderados e peso corporal</strong> (12–15 reps, descanso 60–90s). Evitar cargas máximas (1RM) e falha extrema. ${sexNote}${expNote}`
                 };
             }
             if (a < 40) {
                 return {
-                    title: `Adulto Jovem (${a} anos) — Alta Capacidade Adaptativa`,
-                    text: `Indicado para <strong>Hipertrofia, Força, Híbrido ou Desempenho</strong> com prioridade em <strong>pesos livres</strong>. Descanso científico: <strong>120–180s em multiarticulares</strong> e <strong>60–90s em monoarticulares</strong>. ${sexNote}`
+                    title: `Adulto Jovem (${a} anos) • ${em.short} — Alta Capacidade Adaptativa`,
+                    text: `Indicado para <strong>Hipertrofia, Força, Híbrido ou Desempenho</strong> com prioridade em <strong>pesos livres</strong>. Descanso científico: <strong>120–180s em multiarticulares</strong> e <strong>60–90s em monoarticulares</strong>. ${sexNote}${expNote}`
                 };
             }
             if (a < 60) {
                 return {
-                    title: `Adulto Maduro (${a} anos) — Hipertrofia, Força & Saúde Articular`,
-                    text: `Priorizar <strong>pesos livres com controle excêntrico</strong>, aquecimento articular específico e faixas de 6–15 reps. Descanso de <strong>120–180s em compostos</strong> e <strong>60–90s em isolados</strong> preserva técnica e longevidade. ${sexNote}`
+                    title: `Adulto Maduro (${a} anos) • ${em.short} — Hipertrofia, Força & Saúde Articular`,
+                    text: `Priorizar <strong>pesos livres com controle excêntrico</strong>, aquecimento articular específico e faixas de 6–15 reps. Descanso de <strong>120–180s em compostos</strong> e <strong>60–90s em isolados</strong>. ${sexNote}${expNote}`
                 };
             }
             return {
-                title: `Sênior (${a} anos) — Força Funcional, Equilíbrio & Prevenção de Sarcopenia`,
-                text: `Foco em <strong>força funcional segura, mobilidade, equilíbrio e potência controlada</strong> (10–15 reps, descanso 90–120s). Filtro de idade ativo: removidos exercícios de alto impacto, saltos e sobrecarga axial excessiva. ${sexNote}`
+                title: `Sênior (${a} anos) • ${em.short} — Força Funcional, Equilíbrio & Prevenção de Sarcopenia`,
+                text: `Foco em <strong>força funcional segura, mobilidade, equilíbrio e potência controlada</strong> (10–15 reps, descanso 90–120s). Filtro de idade ativo: removidos alto impacto, saltos e sobrecarga axial excessiva. ${sexNote}${expNote}`
             };
         }
 
@@ -6165,7 +6183,8 @@ service cloud.firestore {
             if (!box) return;
             const age = parseInt(document.getElementById('wb-client-age')?.value) || Number(appState.profile?.age) || 30;
             const sex = document.getElementById('wb-client-sex')?.value || appState.profile?.sex || 'M';
-            const rec = getAgeTrainingRecommendation(age, sex);
+            const exp = document.getElementById('wb-client-exp')?.value || 'intermediario';
+            const rec = getAgeTrainingRecommendation(age, sex, exp);
             box.innerHTML = `<strong class="text-emerald-300 block mb-0.5">${rec.title}</strong><span>${rec.text}</span>`;
         }
 
@@ -6399,12 +6418,15 @@ service cloud.firestore {
             const split = document.getElementById('wb-prog-split')?.value || 'ABC';
             const goal = document.getElementById('wb-prog-goal')?.value || 'hipertrofia';
             const sex = document.getElementById('wb-client-sex')?.value || appState.profile?.sex || 'M';
+            const exp = document.getElementById('wb-client-exp')?.value || 'intermediario';
+            const expMeta = EXPERIENCE_META[exp] || EXPERIENCE_META.intermediario;
             const age = parseInt(document.getElementById('wb-client-age')?.value) || Number(appState.profile?.age) || 30;
             const isFemale = (sex === 'F');
             const isSenior = (age >= 60);
             const isMature = (age >= 40 && age < 60);
             const isTeen = (age < 18);
-            const ageBandTag = isTeen ? 'Adolescente <18' : (isSenior ? 'Sênior 60+' : (isMature ? '40–59 anos' : '18–39 anos'));
+            const isBeginner = (exp === 'iniciante');
+            const ageBandTag = `${isTeen ? '<18' : (isSenior ? '60+' : (isMature ? '40–59' : '18–39'))} • ${expMeta.short}`;
 
             if (split === 'CUSTOM') {
                 if (!silentAuto) createNewWorkoutTemplate();
@@ -6415,13 +6437,16 @@ service cloud.firestore {
                 return;
             }
 
+            const baseSetsCalc = (raw) => Math.max(expMeta.minSets, Math.min(expMeta.maxSets, raw + expMeta.setsDelta));
+            const techAllowed = expMeta.allowTech && !isSenior && !isTeen;
+
             const goalParams = {
-                hipertrofia:   { sets: isSenior ? 3 : (isTeen ? 3 : 4), reps: isSenior ? 12 : (isTeen ? 14 : (isMature ? 10 : 10)), repSec: isMature || isSenior ? 4.0 : 3.5, techLast: (isSenior || isTeen) ? 'normal' : (isMature ? 'restpause' : 'dropset'), label: 'Hipertrofia' },
-                forca:         { sets: isSenior ? 3 : (isMature ? 4 : 5), reps: isSenior ? 8 : (isTeen ? 10 : (isMature ? 6 : 5)), repSec: 3.0, techLast: (isSenior || isTeen) ? 'normal' : 'cluster', label: 'Força' },
-                resistencia:   { sets: 3, reps: isSenior ? 15 : 18, repSec: 2.5, techLast: (isSenior || isTeen) ? 'normal' : 'restpause', label: 'Resistência' },
-                hibrido:       { sets: 3, reps: 10, repSec: 3.0, techLast: 'normal', label: 'Híbrido' },
-                desempenho:    { sets: isSenior ? 3 : 4, reps: isSenior ? 10 : (isMature ? 8 : 6), repSec: 2.5, techLast: (isSenior || isTeen) ? 'normal' : 'emom_amrap', label: 'Desempenho' },
-                emagrecimento: { sets: 3, reps: 14, repSec: 2.5, techLast: (isSenior || isTeen) ? 'normal' : 'biset', label: 'Metabólico' }
+                hipertrofia:   { sets: baseSetsCalc(isSenior || isTeen ? 3 : 4), reps: isBeginner ? 12 : (isSenior ? 12 : (isTeen ? 14 : 10)), repSec: isMature || isSenior ? 4.0 : 3.5, techLast: !techAllowed ? 'normal' : (isMature ? 'restpause' : 'dropset'), label: 'Hipertrofia' },
+                forca:         { sets: baseSetsCalc(isSenior ? 3 : (isMature ? 4 : 5)), reps: isBeginner ? 10 : (isSenior ? 8 : (isTeen ? 10 : (isMature ? 6 : 5))), repSec: 3.0, techLast: !techAllowed ? 'normal' : 'cluster', label: 'Força' },
+                resistencia:   { sets: baseSetsCalc(3), reps: isSenior ? 15 : 18, repSec: 2.5, techLast: !techAllowed ? 'normal' : 'restpause', label: 'Resistência' },
+                hibrido:       { sets: baseSetsCalc(3), reps: 10, repSec: 3.0, techLast: 'normal', label: 'Híbrido' },
+                desempenho:    { sets: baseSetsCalc(isSenior ? 3 : 4), reps: isBeginner ? 10 : (isSenior ? 10 : (isMature ? 8 : 6)), repSec: 2.5, techLast: !techAllowed ? 'normal' : 'emom_amrap', label: 'Desempenho' },
+                emagrecimento: { sets: baseSetsCalc(3), reps: 14, repSec: 2.5, techLast: !techAllowed ? 'normal' : 'biset', label: 'Metabólico' }
             };
             const gp = goalParams[goal] || goalParams.hipertrofia;
 
@@ -6730,9 +6755,25 @@ service cloud.firestore {
                 });
             }
 
+            // Ajusta quantidade de exercícios por ficha e técnicas conforme o nível de experiência
+            templates.forEach(t => {
+                if (isBeginner) {
+                    // Iniciantes: limita a no máximo 4 exercícios essenciais e remove técnicas até a falha
+                    t.exercises = t.exercises.slice(0, expMeta.maxEx).map(ex => ({
+                        ...ex,
+                        technique: (ex.technique === 'isometria' ? 'isometria' : 'normal')
+                    }));
+                } else if (exp === 'intermediario' && t.exercises.length > expMeta.maxEx) {
+                    t.exercises = t.exercises.slice(0, expMeta.maxEx);
+                } else if (exp === 'atleta' && t.exercises.length < 6 && split !== 'HIBRIDO') {
+                    // Muito avançado (5+ anos): adiciona exercício acessório/core extra quando a ficha tem menos de 6 blocos
+                    t.exercises.push(mkEx('Abdominal infra / Core avançado', 'Abdômen / Core', { technique: techAllowed ? 'restpause' : 'normal' }));
+                }
+            });
+
             appState.workoutTemplates = templates;
             appState.weeklySchedule = week;
-            appState.lastPresetConfig = { split, goal, sex, age };
+            appState.lastPresetConfig = { split, goal, sex, age, exp };
             activeWorkoutTemplateId = templates[0].id;
             cancelBuilderExerciseEdit();
             saveState();
@@ -7388,11 +7429,13 @@ service cloud.firestore {
         function getPrescriptionHeaderMeta() {
             const clientName = (document.getElementById('wb-client-name')?.value || '').trim() || unlockedVaultUser || 'Aluno';
             const sex = document.getElementById('wb-client-sex')?.value || appState.profile?.sex || 'M';
+            const exp = document.getElementById('wb-client-exp')?.value || 'intermediario';
+            const expLabel = (EXPERIENCE_META[exp] || EXPERIENCE_META.intermediario).label;
             const age = parseInt(document.getElementById('wb-client-age')?.value) || Number(appState.profile?.age) || 30;
             const goalSel = document.getElementById('wb-prog-goal');
             const goalLabel = goalSel ? goalSel.options[goalSel.selectedIndex].text.replace(/^[^\wÀ-ÿ]+\s*/, '') : 'Hipertrofia';
             const todayBr = formatDateBR(getDateOffsetStr(0));
-            return { clientName, sexLabel: sex === 'F' ? 'Feminino' : 'Masculino', age, goalLabel, todayBr };
+            return { clientName, sexLabel: sex === 'F' ? 'Feminino' : 'Masculino', age, expLabel, goalLabel, todayBr };
         }
 
         function buildPrintableWorkoutHTML(includeAnimatedGifs = false) {
@@ -7457,7 +7500,7 @@ service cloud.firestore {
                             <div style="font-size:15px;font-weight:700;color:#f8fafc;margin-top:4px;">${escapeHtml(tpl.name)}</div>
                         </div>
                         <div style="text-align:right;font-size:11px;color:#cbd5e1;">
-                            <div><strong>Aluno:</strong> ${escapeHtml(meta.clientName)} (${meta.sexLabel}, ${meta.age} anos)</div>
+                            <div><strong>Aluno:</strong> ${escapeHtml(meta.clientName)} (${meta.sexLabel}, ${meta.age} anos • ${escapeHtml(meta.expLabel)})</div>
                             <div><strong>Objetivo:</strong> ${escapeHtml(meta.goalLabel)} • <strong>Data:</strong> ${meta.todayBr}</div>
                             <div style="color:#34d399;font-weight:700;margin-top:2px;">Tempo Estimado: ${formatSecToClock(stats.totalSec)} • ${stats.totalSets} séries • ~${stats.kcal} kcal</div>
                         </div>
