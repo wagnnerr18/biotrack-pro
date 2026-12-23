@@ -995,7 +995,7 @@
                         </div>
                         <div class="sm:col-span-4">
                             <label class="block text-[11px] font-semibold text-slate-300 mb-1">Sexo & Prioridade Muscular</label>
-                            <select id="wb-client-sex" onchange="updateAgePrescriptionGuidance()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500">
+                            <select id="wb-client-sex" onchange="onBuilderAgeChange()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500">
                                 <option value="M">♂ Masculino — Treino Completo Equilibrado</option>
                                 <option value="F">♀ Feminino — Prioridade Inferiores & Glúteos</option>
                             </select>
@@ -1052,6 +1052,13 @@
 
                     <!-- 7-Day Weekly Calendar -->
                     <div id="wb-weekly-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 pt-3 border-t border-slate-800"></div>
+                    <!-- Consecutive-Day Muscle Conflict Alert -->
+                    <div id="wb-weekly-conflict-box" class="hidden bg-rose-500/10 border border-rose-500/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs text-rose-200">
+                        <div id="wb-weekly-conflict-text" class="flex-1 leading-relaxed"></div>
+                        <button type="button" onclick="autoResolveWeeklyConflicts()" class="px-3 py-1.5 bg-rose-500 hover:bg-rose-400 text-slate-950 font-bold rounded-lg text-[11px] transition shrink-0">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Reorganizar Semana Sem Conflitos
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Top Routine Bar -->
@@ -6124,6 +6131,10 @@ service cloud.firestore {
         function onBuilderAgeChange() {
             updateAgePrescriptionGuidance();
             filterWorkoutGifLibrary();
+            // Se o usuário já aplicou um modelo pronto, atualiza automaticamente para a nova faixa etária/sexo
+            if (appState.lastPresetConfig && appState.lastPresetConfig.split && appState.lastPresetConfig.split !== 'CUSTOM') {
+                applyWeeklyProgramPreset(true);
+            }
         }
 
         function onBuilderJointTypeChange() {
@@ -6195,17 +6206,128 @@ service cloud.firestore {
             document.getElementById('wb-gif-linked-pill')?.classList.add('hidden');
         }
 
+        function getTemplatePrimaryMuscleGroups(tpl) {
+            if (!tpl || !Array.isArray(tpl.exercises)) return [];
+            const groups = new Set();
+            tpl.exercises.forEach(ex => {
+                if (ex.blockType === 'cardio') return;
+                const m = normalizeSearchText(ex.muscle || '');
+                if (m.includes('perna') || m.includes('gluteo') || m.includes('inferior')) groups.add('Inferiores / Glúteos');
+                else if (m.includes('peito')) groups.add('Peito');
+                else if (m.includes('costa') || m.includes('lombar')) groups.add('Costas');
+                else if (m.includes('ombro')) groups.add('Ombros');
+                else if (m.includes('biceps')) groups.add('Bíceps');
+                else if (m.includes('triceps')) groups.add('Tríceps');
+                else if (m.includes('calistenia') || m.includes('corpo inteiro')) {
+                    const n = normalizeSearchText(ex.name || '');
+                    if (/(agach|afundo|stiff|perna|gluteo)/.test(n)) groups.add('Inferiores / Glúteos');
+                    else if (/(flexao|supino|mergulho|paralela)/.test(n)) groups.add('Peito');
+                    else if (/(barra fixa|remada|puxada)/.test(n)) groups.add('Costas');
+                }
+            });
+            return Array.from(groups);
+        }
+
+        function detectWeeklyMuscleConflicts() {
+            const sched = appState.weeklySchedule || {};
+            const tpls = appState.workoutTemplates || [];
+            const conflicts = [];
+            for (let i = 0; i < WEEKDAYS_META.length; i++) {
+                const curDay = WEEKDAYS_META[i];
+                const nextDay = WEEKDAYS_META[(i + 1) % WEEKDAYS_META.length];
+                const t1 = tpls.find(t => t.id === sched[curDay.key]);
+                const t2 = tpls.find(t => t.id === sched[nextDay.key]);
+                if (!t1 || !t2) continue;
+                const g1 = getTemplatePrimaryMuscleGroups(t1);
+                const g2 = getTemplatePrimaryMuscleGroups(t2);
+                const overlap = g1.filter(g => g2.includes(g));
+                if (overlap.length > 0) {
+                    conflicts.push({ day1: curDay.label, day2: nextDay.label, day1Key: curDay.key, day2Key: nextDay.key, muscles: overlap });
+                }
+            }
+            return conflicts;
+        }
+
+        function autoResolveWeeklyConflicts() {
+            const sched = appState.weeklySchedule || {};
+            const tpls = appState.workoutTemplates || [];
+            const assignedIds = WEEKDAYS_META.map(d => sched[d.key]).filter(Boolean);
+            if (assignedIds.length === 0) return;
+
+            // Tenta encontrar uma permutação / reposicionamento nos 7 dias sem conflitos adjacentes (incluindo Dom->Seg)
+            const hasConflictBetween = (idA, idB) => {
+                if (!idA || !idB) return false;
+                const tA = tpls.find(t => t.id === idA);
+                const tB = tpls.find(t => t.id === idB);
+                const gA = getTemplatePrimaryMuscleGroups(tA);
+                const gB = getTemplatePrimaryMuscleGroups(tB);
+                return gA.some(g => gB.includes(g));
+            };
+
+            const newSlots = ['', '', '', '', '', '', ''];
+            const pool = assignedIds.slice();
+            let cursor = 0;
+
+            for (let pass = 0; pass < 7 && pool.length > 0; pass++) {
+                // Escolhe o próximo treino do pool que não conflite com o dia anterior
+                const prevId = cursor > 0 ? newSlots[cursor - 1] : '';
+                let pickIdx = pool.findIndex(id => !hasConflictBetween(prevId, id));
+                if (pickIdx === -1) {
+                    // Precisa de 1 dia de descanso antes!
+                    newSlots[cursor] = '';
+                    cursor++;
+                    if (cursor >= 7) break;
+                    continue;
+                }
+                // Verifica wrap-around se for o último dia (Dom -> Seg)
+                if (cursor === 6 && hasConflictBetween(pool[pickIdx], newSlots[0])) {
+                    newSlots[6] = '';
+                    break;
+                }
+                newSlots[cursor] = pool.splice(pickIdx, 1)[0];
+                cursor++;
+                if (cursor >= 7) break;
+            }
+
+            WEEKDAYS_META.forEach((d, idx) => { appState.weeklySchedule[d.key] = newSlots[idx] || ''; });
+            saveState();
+            renderWeeklyScheduleGrid();
+            showToast('Programação semanal reorganizada com descanso mínimo de 48h entre mesmos grupos musculares!', 'success');
+        }
+
         function updateWeeklyDayAssignment(dayKey, tplId) {
             if (!appState.weeklySchedule || typeof appState.weeklySchedule !== 'object') appState.weeklySchedule = {};
             appState.weeklySchedule[dayKey] = tplId;
             saveState();
             renderWeeklyScheduleGrid();
+            const conflicts = detectWeeklyMuscleConflicts();
+            if (conflicts.length > 0) {
+                const c = conflicts[0];
+                showToast(`⚠️ Conflito entre ${c.day1} e ${c.day2} (${c.muscles.join(', ')}). Use "Reorganizar Semana" ou deixe 1 dia de descanso!`, 'error');
+            }
         }
 
         function renderWeeklyScheduleGrid() {
             const grid = document.getElementById('wb-weekly-grid');
             if (!grid) return;
             if (!appState.weeklySchedule || typeof appState.weeklySchedule !== 'object') appState.weeklySchedule = {};
+
+            const conflicts = detectWeeklyMuscleConflicts();
+            const conflictDayKeys = new Set();
+            conflicts.forEach(c => { conflictDayKeys.add(c.day1Key); conflictDayKeys.add(c.day2Key); });
+
+            const conflictBox = document.getElementById('wb-weekly-conflict-box');
+            const conflictText = document.getElementById('wb-weekly-conflict-text');
+            if (conflictBox && conflictText) {
+                if (conflicts.length > 0) {
+                    conflictText.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-rose-400 mr-1.5"></i><strong>Conflito de recuperação muscular:</strong> ` +
+                        conflicts.map(c => `${c.day1} → ${c.day2} (<em>${c.muscles.join(', ')}</em>)`).join(' • ') +
+                        `. Não treine o mesmo grupo muscular em dias seguidos (mínimo 1 dia de descanso).`;
+                    conflictBox.classList.remove('hidden');
+                } else {
+                    conflictBox.classList.add('hidden');
+                }
+            }
 
             const optsHtml = `<option value="">😴 Descanso / Livre</option>` +
                 (appState.workoutTemplates || []).map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
@@ -6215,10 +6337,12 @@ service cloud.firestore {
                 const assignedTpl = (appState.workoutTemplates || []).find(t => t.id === assignedId);
                 const durBadge = assignedTpl ? formatSecToClock(calcWorkoutTemplateStats(assignedTpl).totalSec) : 'Off';
                 const isSelected = assignedTpl && assignedTpl.id === activeWorkoutTemplateId;
+                const hasConf = conflictDayKeys.has(d.key);
+                const borderCls = hasConf ? 'border-rose-500/70' : (isSelected ? 'border-amber-500/60' : (assignedTpl ? 'border-cyan-500/30' : 'border-slate-800'));
                 return `
-                    <div class="bg-slate-900/90 border ${isSelected ? 'border-amber-500/60' : (assignedTpl ? 'border-cyan-500/30' : 'border-slate-800')} rounded-xl p-2.5 flex flex-col gap-1.5">
+                    <div class="bg-slate-900/90 border ${borderCls} rounded-xl p-2.5 flex flex-col gap-1.5">
                         <div class="flex items-center justify-between">
-                            <button type="button" onclick="${assignedTpl ? `selectWorkoutTemplate('${assignedTpl.id}')` : ''}" class="text-[11px] font-extrabold uppercase tracking-wider ${assignedTpl ? 'text-cyan-300 hover:underline cursor-pointer' : 'text-slate-500 cursor-default'}">${d.label}</button>
+                            <button type="button" onclick="${assignedTpl ? `selectWorkoutTemplate('${assignedTpl.id}')` : ''}" class="text-[11px] font-extrabold uppercase tracking-wider ${hasConf ? 'text-rose-400' : (assignedTpl ? 'text-cyan-300 hover:underline cursor-pointer' : 'text-slate-500 cursor-default')}">${d.label}${hasConf ? ' ⚠️' : ''}</button>
                             <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${assignedTpl ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-950 text-slate-500'}">${durBadge}</span>
                         </div>
                         <select onchange="updateWeeklyDayAssignment('${d.key}', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-slate-200 focus:outline-none focus:border-cyan-500">
@@ -6228,37 +6352,41 @@ service cloud.firestore {
             }).join('');
         }
 
-        function applyWeeklyProgramPreset() {
+        function applyWeeklyProgramPreset(silentAuto = false) {
             const split = document.getElementById('wb-prog-split')?.value || 'ABC';
             const goal = document.getElementById('wb-prog-goal')?.value || 'hipertrofia';
             const sex = document.getElementById('wb-client-sex')?.value || appState.profile?.sex || 'M';
             const age = parseInt(document.getElementById('wb-client-age')?.value) || Number(appState.profile?.age) || 30;
             const isFemale = (sex === 'F');
             const isSenior = (age >= 60);
+            const isMature = (age >= 40 && age < 60);
             const isTeen = (age < 18);
+            const ageBandTag = isTeen ? 'Adolescente <18' : (isSenior ? 'Sênior 60+' : (isMature ? '40–59 anos' : '18–39 anos'));
 
             if (split === 'CUSTOM') {
-                createNewWorkoutTemplate();
+                if (!silentAuto) createNewWorkoutTemplate();
                 return;
             }
             const sexLabel = isFemale ? 'Feminino — Foco Inferiores' : 'Masculino — Completo';
-            if (appState.workoutTemplates.length > 0 && !confirm(`Aplicar o modelo ${split} (${goal.toUpperCase()} • ${sexLabel} • ${age} anos)? Suas fichas atuais serão substituídas pelo novo plano semanal (editável).`)) {
+            if (!silentAuto && appState.workoutTemplates.length > 0 && !confirm(`Aplicar o modelo ${split} (${goal.toUpperCase()} • ${sexLabel} • ${ageBandTag})? Suas fichas atuais serão substituídas pelo novo plano semanal (editável).`)) {
                 return;
             }
 
             const goalParams = {
-                hipertrofia:   { sets: isSenior ? 3 : 4, reps: isTeen ? 12 : 10, repSec: 3.5, techLast: (isSenior || isTeen) ? 'normal' : 'dropset', label: 'Hipertrofia' },
-                forca:         { sets: isSenior ? 3 : 5, reps: isSenior ? 8 : (isTeen ? 10 : 5), repSec: 3.0, techLast: (isSenior || isTeen) ? 'normal' : 'cluster', label: 'Força' },
-                resistencia:   { sets: 3, reps: 16, repSec: 2.5, techLast: (isSenior || isTeen) ? 'normal' : 'restpause', label: 'Resistência' },
+                hipertrofia:   { sets: isSenior ? 3 : (isTeen ? 3 : 4), reps: isSenior ? 12 : (isTeen ? 14 : (isMature ? 10 : 10)), repSec: isMature || isSenior ? 4.0 : 3.5, techLast: (isSenior || isTeen) ? 'normal' : (isMature ? 'restpause' : 'dropset'), label: 'Hipertrofia' },
+                forca:         { sets: isSenior ? 3 : (isMature ? 4 : 5), reps: isSenior ? 8 : (isTeen ? 10 : (isMature ? 6 : 5)), repSec: 3.0, techLast: (isSenior || isTeen) ? 'normal' : 'cluster', label: 'Força' },
+                resistencia:   { sets: 3, reps: isSenior ? 15 : 18, repSec: 2.5, techLast: (isSenior || isTeen) ? 'normal' : 'restpause', label: 'Resistência' },
                 hibrido:       { sets: 3, reps: 10, repSec: 3.0, techLast: 'normal', label: 'Híbrido' },
-                desempenho:    { sets: isSenior ? 3 : 4, reps: isSenior ? 10 : 6, repSec: 2.5, techLast: (isSenior || isTeen) ? 'normal' : 'emom_amrap', label: 'Desempenho' },
+                desempenho:    { sets: isSenior ? 3 : 4, reps: isSenior ? 10 : (isMature ? 8 : 6), repSec: 2.5, techLast: (isSenior || isTeen) ? 'normal' : 'emom_amrap', label: 'Desempenho' },
                 emagrecimento: { sets: 3, reps: 14, repSec: 2.5, techLast: (isSenior || isTeen) ? 'normal' : 'biset', label: 'Metabólico' }
             };
             const gp = goalParams[goal] || goalParams.hipertrofia;
 
             const mkEx = (name, muscle, extra = {}) => {
                 const jointType = extra.jointType || classifyJointType(name, muscle);
-                const autoRest = getRecommendedRestSec(jointType, goal, muscle, name);
+                let autoRest = getRecommendedRestSec(jointType, goal, muscle, name);
+                if (isSenior && autoRest < 90) autoRest = 90;
+                if (isMature && jointType === 'multi' && autoRest < 120) autoRest = 120;
                 return {
                     id: 'wex_' + Math.random().toString(36).slice(2, 9),
                     blockType: 'sets',
@@ -6272,7 +6400,7 @@ service cloud.firestore {
                     loadKg: extra.loadKg ?? 0,
                     technique: extra.technique || 'normal',
                     gifUrl: findBestLibraryGifUrl(name),
-                    notes: extra.notes || (jointType === 'multi' ? 'Peso livre • Foco em consciência corporal e controle' : '')
+                    notes: extra.notes || (isSenior ? 'Amplitude segura e controlada' : (isTeen ? 'Foco total na técnica' : (isMature ? 'Controle excêntrico e proteção articular' : (jointType === 'multi' ? 'Peso livre • Consciência corporal' : ''))))
                 };
             };
 
@@ -6296,13 +6424,15 @@ service cloud.firestore {
                 notes
             });
 
-            // Adapta exercícios de alto risco para 60+ mantendo pesos livres e segurança articular
-            const sqMain = isSenior ? 'Agachamento Goblet com halter (ou caixa)' : 'Agachamento livre com barra';
-            const hingeMain = isSenior ? 'Levantamento terra romeno com halteres' : 'Stiff com barra livre';
-            const lungeMain = isSenior ? 'Afundo estático com halteres (apoio)' : 'Agachamento búlgaro com halteres';
-            const benchMain = isSenior ? 'Supino reto com halteres' : 'Supino reto com barra';
-            const rowMain = isSenior ? 'Remada unilateral com halter (serrote)' : 'Remada curvada com barra';
-            const pullMain = isSenior ? 'Puxada frontal neutra' : 'Barra fixa (ou puxada frontal)';
+            // Seleção de exercícios adaptada por faixa etária (<18, 18-39, 40-59, 60+) priorizando pesos livres
+            const sqMain = isSenior ? 'Agachamento Goblet na caixa com halter' : (isTeen ? 'Agachamento Goblet com halter' : (isMature ? 'Agachamento livre com barra (amplitude controlada)' : 'Agachamento livre com barra'));
+            const hingeMain = isSenior ? 'Levantamento terra romeno com halteres (leve)' : (isTeen ? 'Stiff com halteres (foco postural)' : (isMature ? 'Levantamento terra romeno com halteres' : 'Stiff com barra livre'));
+            const lungeMain = isSenior ? 'Afundo estático com apoio e halteres' : (isTeen ? 'Afundo livre com peso corporal' : (isMature ? 'Afundo com halteres' : 'Agachamento búlgaro com halteres'));
+            const benchMain = isSenior ? 'Supino inclinado com halteres (pegada neutra)' : (isTeen ? 'Flexão de braço ou Supino com halteres' : (isMature ? 'Supino reto com halteres (pegada neutra)' : 'Supino reto com barra'));
+            const rowMain = isSenior ? 'Remada unilateral apoiada no banco (halter)' : (isTeen ? 'Remada australiana ou halteres' : (isMature ? 'Remada unilateral com halter (serrote)' : 'Remada curvada com barra'));
+            const pullMain = isSenior ? 'Puxada frontal pegada neutra' : (isTeen ? 'Barra fixa assistida / Puxada frontal' : (isMature ? 'Puxada frontal neutra ou Barra fixa' : 'Barra fixa (ou puxada frontal)'));
+            const shoulderMain = isSenior ? 'Desenvolvimento sentado com halteres (neutro)' : (isMature ? 'Desenvolvimento neutro com halteres' : 'Desenvolvimento militar com barra/halteres');
+            const tricepsMain = isSenior ? 'Tríceps Francês Unilateral na polia' : 'Tríceps Francês Unilateral com halteres';
 
             const ts = Date.now();
             let templates = [];
@@ -6310,7 +6440,7 @@ service cloud.firestore {
 
             if (split === 'AB') {
                 if (isFemale) {
-                    const a = { id: `wt_${ts}_a`, name: `Treino A — Inferiores & Glúteos (${gp.label})`, transitionSec: 60, exercises: [
+                    const a = { id: `wt_${ts}_a`, name: `Treino A — Inferiores & Glúteos (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
                         mkEx(sqMain, 'Pernas / Inferiores'),
                         mkEx('Elevação pélvica com barra', 'Glúteos'),
                         mkEx(hingeMain, 'Pernas / Inferiores'),
@@ -6318,76 +6448,76 @@ service cloud.firestore {
                         mkEx('Cadeira extensora', 'Pernas / Inferiores', { technique: gp.techLast }),
                         mkEx('Panturrilha em pé com halter', 'Panturrilha')
                     ]};
-                    const b = { id: `wt_${ts}_b`, name: `Treino B — Superiores Completo & Core (${gp.label})`, transitionSec: 60, exercises: [
+                    const b = { id: `wt_${ts}_b`, name: `Treino B — Superiores & Core (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
                         mkEx(benchMain, 'Peito'),
                         mkEx(rowMain, 'Costas'),
-                        mkEx('Desenvolvimento com halteres', 'Ombros'),
+                        mkEx(shoulderMain, 'Ombros'),
                         mkEx('Elevação lateral com halteres', 'Ombros'),
                         mkEx('Rosca alternada com halteres', 'Bíceps'),
-                        mkEx('Tríceps francês com halter', 'Tríceps'),
-                        mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                        mkEx(tricepsMain, 'Tríceps'),
+                        mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: isSenior ? 30 : 45, restSec: 45, technique: 'isometria' })
                     ]};
                     templates = [a, b];
-                    week = { seg: a.id, ter: b.id, qua: '', qui: a.id, sex: b.id, sab: a.id, dom: '' };
+                    // Seg: A, Ter: B, Qua: Descanso, Qui: A, Sex: B, Sáb: Descanso, Dom: Descanso (0 conflitos!)
+                    week = { seg: a.id, ter: b.id, qua: '', qui: a.id, sex: b.id, sab: '', dom: '' };
                 } else {
-                    const a = { id: `wt_${ts}_a`, name: `Treino A — Superior Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                    const a = { id: `wt_${ts}_a`, name: `Treino A — Superior Pesos Livres (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
                         mkEx(benchMain, 'Peito'),
                         mkEx(rowMain, 'Costas'),
-                        mkEx('Desenvolvimento militar com halteres', 'Ombros'),
+                        mkEx(shoulderMain, 'Ombros'),
                         mkEx(pullMain, 'Costas'),
                         mkEx('Rosca direta com barra', 'Bíceps', { technique: gp.techLast }),
-                        mkEx('Tríceps testa com barra W', 'Tríceps', { technique: gp.techLast })
+                        mkEx(tricepsMain, 'Tríceps', { technique: gp.techLast })
                     ]};
-                    const b = { id: `wt_${ts}_b`, name: `Treino B — Inferior & Core (${gp.label})`, transitionSec: 60, exercises: [
+                    const b = { id: `wt_${ts}_b`, name: `Treino B — Inferior & Core (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
                         mkEx(sqMain, 'Pernas / Inferiores'),
                         mkEx(hingeMain, 'Pernas / Inferiores'),
                         mkEx(lungeMain, 'Pernas / Inferiores'),
                         mkEx('Elevação pélvica com barra', 'Glúteos'),
                         mkEx('Panturrilha em pé com halter', 'Panturrilha'),
-                        mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                        mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: isSenior ? 30 : 45, restSec: 45, technique: 'isometria' })
                     ]};
                     templates = [a, b];
                     week = { seg: a.id, ter: b.id, qua: '', qui: a.id, sex: b.id, sab: '', dom: '' };
                 }
             } else if (split === 'ABC') {
                 if (isFemale) {
-                    const a = { id: `wt_${ts}_a`, name: `Treino A — Quadríceps & Glúteos (${gp.label})`, transitionSec: 60, exercises: [
+                    const a = { id: `wt_${ts}_a`, name: `Treino A — Quadríceps & Glúteos (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
                         mkEx(sqMain, 'Pernas / Inferiores'),
                         mkEx(lungeMain, 'Pernas / Inferiores'),
                         mkEx('Elevação pélvica com barra', 'Glúteos'),
-                        mkEx('Passada com halteres', 'Glúteos'),
                         mkEx('Cadeira extensora', 'Pernas / Inferiores', { technique: gp.techLast }),
                         mkEx('Panturrilha em pé com halter', 'Panturrilha')
                     ]};
-                    const b = { id: `wt_${ts}_b`, name: `Treino B — Superiores Completo & Core (${gp.label})`, transitionSec: 60, exercises: [
-                        mkEx('Supino inclinado com halteres', 'Peito'),
+                    const b = { id: `wt_${ts}_b`, name: `Treino B — Superiores & Core (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
+                        mkEx(benchMain, 'Peito'),
                         mkEx(rowMain, 'Costas'),
-                        mkEx('Desenvolvimento com halteres', 'Ombros'),
+                        mkEx(shoulderMain, 'Ombros'),
                         mkEx('Elevação lateral com halteres', 'Ombros'),
                         mkEx('Rosca alternada com halteres', 'Bíceps'),
-                        mkEx('Tríceps testa com halteres', 'Tríceps'),
-                        mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                        mkEx(tricepsMain, 'Tríceps'),
+                        mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: isSenior ? 30 : 45, restSec: 45, technique: 'isometria' })
                     ]};
-                    const c = { id: `wt_${ts}_c`, name: `Treino C — Posterior & Glúteos (${gp.label})`, transitionSec: 60, exercises: [
+                    const c = { id: `wt_${ts}_c`, name: `Treino C — Posterior & Glúteos (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
                         mkEx(hingeMain, 'Pernas / Inferiores'),
                         mkEx('Elevação pélvica com barra', 'Glúteos', { technique: gp.techLast }),
                         mkEx('Agachamento sumô com halter', 'Glúteos'),
                         mkEx('Mesa flexora', 'Pernas / Inferiores'),
-                        mkEx('Glúteo coice polia / caneleira', 'Glúteos'),
                         mkEx('Abdominal infra', 'Abdômen / Core')
                     ]};
                     templates = [a, b, c];
-                    week = { seg: a.id, ter: b.id, qua: c.id, qui: '', sex: a.id, sab: c.id, dom: '' };
+                    // Seg: A (Inf), Ter: B (Sup), Qua: C (Inf), Qui: Descanso, Sex: B (Sup), Sáb: A (Inf), Dom: Descanso -> ZERO conflitos!
+                    week = { seg: a.id, ter: b.id, qua: c.id, qui: '', sex: b.id, sab: a.id, dom: '' };
                 } else {
-                    const a = { id: `wt_${ts}_a`, name: `Treino A — Push Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                    const a = { id: `wt_${ts}_a`, name: `Treino A — Push Pesos Livres (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
                         mkEx(benchMain, 'Peito'),
                         mkEx('Supino inclinado com halteres', 'Peito'),
                         mkEx('Crucifixo com halteres', 'Peito', { technique: gp.techLast }),
-                        mkEx('Desenvolvimento com halteres', 'Ombros'),
+                        mkEx(shoulderMain, 'Ombros'),
                         mkEx('Elevação lateral com halteres', 'Ombros'),
-                        mkEx('Tríceps testa com barra W', 'Tríceps')
+                        mkEx(tricepsMain, 'Tríceps')
                     ]};
-                    const b = { id: `wt_${ts}_b`, name: `Treino B — Pull Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                    const b = { id: `wt_${ts}_b`, name: `Treino B — Pull Pesos Livres (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
                         mkEx(pullMain, 'Costas'),
                         mkEx(rowMain, 'Costas'),
                         mkEx('Remada unilateral com halter (serrote)', 'Costas'),
@@ -6395,53 +6525,52 @@ service cloud.firestore {
                         mkEx('Rosca direta com barra', 'Bíceps', { technique: gp.techLast }),
                         mkEx('Rosca martelo com halteres', 'Bíceps')
                     ]};
-                    const c = { id: `wt_${ts}_c`, name: `Treino C — Legs & Core Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                    const c = { id: `wt_${ts}_c`, name: `Treino C — Legs & Core (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
                         mkEx(sqMain, 'Pernas / Inferiores'),
                         mkEx(hingeMain, 'Pernas / Inferiores'),
                         mkEx(lungeMain, 'Pernas / Inferiores'),
                         mkEx('Elevação pélvica com barra', 'Glúteos'),
                         mkEx('Panturrilha em pé com halter', 'Panturrilha'),
-                        mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                        mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: isSenior ? 30 : 45, restSec: 45, technique: 'isometria' })
                     ]};
                     templates = [a, b, c];
+                    // Seg: A (Push), Ter: B (Pull), Qua: C (Legs), Qui: Descanso, Sex: A, Sáb: B, Dom: Descanso (0 conflitos!)
                     week = { seg: a.id, ter: b.id, qua: c.id, qui: '', sex: a.id, sab: b.id, dom: '' };
                 }
             } else if (split === 'ABCD') {
                 if (isFemale) {
-                    const a = { id: `wt_${ts}_a`, name: `A — Quadríceps & Core (${gp.label})`, transitionSec: 60, exercises: [
-                        mkEx(sqMain, 'Pernas / Inferiores'), mkEx(lungeMain, 'Pernas / Inferiores'), mkEx('Agachamento Goblet com halter', 'Pernas / Inferiores'),
-                        mkEx('Cadeira extensora', 'Pernas / Inferiores', { technique: gp.techLast }), mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                    const a = { id: `wt_${ts}_a`, name: `A — Quadríceps & Core (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
+                        mkEx(sqMain, 'Pernas / Inferiores'), mkEx(lungeMain, 'Pernas / Inferiores'), mkEx('Cadeira extensora', 'Pernas / Inferiores', { technique: gp.techLast }),
+                        mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: isSenior ? 30 : 45, restSec: 45, technique: 'isometria' })
                     ]};
-                    const b = { id: `wt_${ts}_b`, name: `B — Superiores Push/Pull (${gp.label})`, transitionSec: 60, exercises: [
-                        mkEx('Supino inclinado com halteres', 'Peito'), mkEx(rowMain, 'Costas'), mkEx('Desenvolvimento com halteres', 'Ombros'),
-                        mkEx('Elevação lateral com halteres', 'Ombros'), mkEx('Tríceps francês com halter', 'Tríceps')
+                    const b = { id: `wt_${ts}_b`, name: `B — Superiores Push (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
+                        mkEx(benchMain, 'Peito'), mkEx(shoulderMain, 'Ombros'), mkEx('Elevação lateral com halteres', 'Ombros'), mkEx(tricepsMain, 'Tríceps')
                     ]};
-                    const c = { id: `wt_${ts}_c`, name: `C — Glúteos & Posterior (${gp.label})`, transitionSec: 60, exercises: [
-                        mkEx('Elevação pélvica com barra', 'Glúteos'), mkEx(hingeMain, 'Pernas / Inferiores'), mkEx('Agachamento sumô com halter', 'Glúteos'),
-                        mkEx('Mesa flexora', 'Pernas / Inferiores', { technique: gp.techLast }), mkEx('Panturrilha em pé com halter', 'Panturrilha')
+                    const c = { id: `wt_${ts}_c`, name: `C — Glúteos & Posterior (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
+                        mkEx('Elevação pélvica com barra', 'Glúteos'), mkEx(hingeMain, 'Pernas / Inferiores'), mkEx('Mesa flexora', 'Pernas / Inferiores', { technique: gp.techLast }), mkEx('Panturrilha em pé com halter', 'Panturrilha')
                     ]};
-                    const d = { id: `wt_${ts}_d`, name: `D — Inferiores Metabólico & Braços (${gp.label})`, transitionSec: 60, exercises: [
-                        mkEx('Passada com halteres', 'Glúteos'), mkEx('Elevação pélvica unilateral', 'Glúteos'),
-                        mkEx('Remada unilateral com halter', 'Costas'), mkEx('Rosca alternada com halteres', 'Bíceps'), mkEx('Abdominal supra', 'Abdômen / Core')
+                    const d = { id: `wt_${ts}_d`, name: `D — Costas, Bíceps & Core (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
+                        mkEx(pullMain, 'Costas'), mkEx(rowMain, 'Costas'), mkEx('Rosca alternada com halteres', 'Bíceps'), mkEx('Abdominal supra', 'Abdômen / Core')
                     ]};
                     templates = [a, b, c, d];
+                    // Seg: A (Inf), Ter: B (Push), Qua: Descanso, Qui: C (Inf), Sex: D (Pull), Sáb/Dom: Descanso -> 0 conflitos!
                     week = { seg: a.id, ter: b.id, qua: '', qui: c.id, sex: d.id, sab: '', dom: '' };
                 } else {
-                    const a = { id: `wt_${ts}_a`, name: `A — Peito & Tríceps Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                    const a = { id: `wt_${ts}_a`, name: `A — Peito & Tríceps (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
                         mkEx(benchMain, 'Peito'), mkEx('Supino inclinado com halteres', 'Peito'), mkEx('Crucifixo com halteres', 'Peito', { technique: gp.techLast }),
-                        mkEx('Tríceps testa com barra W', 'Tríceps'), mkEx('Tríceps francês com halter', 'Tríceps')
+                        mkEx('Tríceps testa com barra W', 'Tríceps'), mkEx(tricepsMain, 'Tríceps')
                     ]};
-                    const b = { id: `wt_${ts}_b`, name: `B — Costas & Bíceps Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                    const b = { id: `wt_${ts}_b`, name: `B — Costas & Bíceps (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
                         mkEx(pullMain, 'Costas'), mkEx(rowMain, 'Costas'), mkEx('Remada unilateral com halter', 'Costas'),
                         mkEx('Rosca direta com barra', 'Bíceps'), mkEx('Rosca martelo com halteres', 'Bíceps', { technique: gp.techLast })
                     ]};
-                    const c = { id: `wt_${ts}_c`, name: `C — Pernas Completo Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                    const c = { id: `wt_${ts}_c`, name: `C — Pernas Completo (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
                         mkEx(sqMain, 'Pernas / Inferiores'), mkEx(hingeMain, 'Pernas / Inferiores'),
                         mkEx(lungeMain, 'Pernas / Inferiores'), mkEx('Elevação pélvica com barra', 'Glúteos'),
                         mkEx('Panturrilha em pé com halter', 'Panturrilha')
                     ]};
-                    const d = { id: `wt_${ts}_d`, name: `D — Ombros, Trapézio & Core (${gp.label})`, transitionSec: 60, exercises: [
-                        mkEx('Desenvolvimento militar com barra', 'Ombros'), mkEx('Elevação lateral com halteres', 'Ombros', { technique: gp.techLast }),
+                    const d = { id: `wt_${ts}_d`, name: `D — Ombros, Trapézio & Core (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
+                        mkEx(shoulderMain, 'Ombros'), mkEx('Elevação lateral com halteres', 'Ombros', { technique: gp.techLast }),
                         mkEx('Crucifixo inverso com halteres', 'Ombros'), mkEx('Encolhimento com halteres', 'Trapézio'), mkEx('Abdominal supra', 'Abdômen / Core')
                     ]};
                     templates = [a, b, c, d];
@@ -6449,59 +6578,60 @@ service cloud.firestore {
                 }
             } else if (split === 'ABCDE') {
                 if (isFemale) {
-                    const a = { id: `wt_${ts}_a`, name: `A — Quadríceps Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
-                        mkEx(sqMain, 'Pernas / Inferiores'), mkEx(lungeMain, 'Pernas / Inferiores'), mkEx('Agachamento Goblet com halter', 'Pernas / Inferiores'), mkEx('Cadeira extensora', 'Pernas / Inferiores', { technique: gp.techLast })
+                    const a = { id: `wt_${ts}_a`, name: `A — Quadríceps (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
+                        mkEx(sqMain, 'Pernas / Inferiores'), mkEx(lungeMain, 'Pernas / Inferiores'), mkEx('Cadeira extensora', 'Pernas / Inferiores', { technique: gp.techLast })
                     ]};
-                    const b = { id: `wt_${ts}_b`, name: `B — Costas, Ombros & Bíceps (${gp.label})`, transitionSec: 60, exercises: [
-                        mkEx(rowMain, 'Costas'), mkEx(pullMain, 'Costas'), mkEx('Desenvolvimento com halteres', 'Ombros'), mkEx('Elevação lateral com halteres', 'Ombros'), mkEx('Rosca alternada com halteres', 'Bíceps')
+                    const b = { id: `wt_${ts}_b`, name: `B — Costas, Ombros & Bíceps (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
+                        mkEx(rowMain, 'Costas'), mkEx(pullMain, 'Costas'), mkEx(shoulderMain, 'Ombros'), mkEx('Rosca alternada com halteres', 'Bíceps')
                     ]};
-                    const c = { id: `wt_${ts}_c`, name: `C — Glúteos Foco Total (${gp.label})`, transitionSec: 60, exercises: [
-                        mkEx('Elevação pélvica com barra', 'Glúteos'), mkEx('Agachamento sumô com halter', 'Glúteos'), mkEx('Passada com halteres', 'Glúteos'), mkEx('Glúteo coice polia', 'Glúteos', { technique: gp.techLast })
+                    const c = { id: `wt_${ts}_c`, name: `C — Glúteos Foco Total (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
+                        mkEx('Elevação pélvica com barra', 'Glúteos'), mkEx('Agachamento sumô com halter', 'Glúteos'), mkEx('Glúteo coice polia', 'Glúteos', { technique: gp.techLast })
                     ]};
-                    const d = { id: `wt_${ts}_d`, name: `D — Peito, Tríceps & Core (${gp.label})`, transitionSec: 60, exercises: [
-                        mkEx('Supino inclinado com halteres', 'Peito'), mkEx('Crucifixo com halteres', 'Peito'), mkEx('Tríceps francês com halter', 'Tríceps'), mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                    const d = { id: `wt_${ts}_d`, name: `D — Peito, Tríceps & Core (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
+                        mkEx(benchMain, 'Peito'), mkEx('Crucifixo com halteres', 'Peito'), mkEx(tricepsMain, 'Tríceps'), mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: isSenior ? 30 : 45, restSec: 45, technique: 'isometria' })
                     ]};
-                    const e = { id: `wt_${ts}_e`, name: `E — Posteriores & Panturrilha (${gp.label})`, transitionSec: 60, exercises: [
-                        mkEx(hingeMain, 'Pernas / Inferiores'), mkEx('Mesa flexora', 'Pernas / Inferiores', { technique: gp.techLast }), mkEx('Elevação pélvica unilateral', 'Glúteos'), mkEx('Panturrilha em pé com halter', 'Panturrilha')
+                    const e = { id: `wt_${ts}_e`, name: `E — Posteriores & Panturrilha (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
+                        mkEx(hingeMain, 'Pernas / Inferiores'), mkEx('Mesa flexora', 'Pernas / Inferiores', { technique: gp.techLast }), mkEx('Panturrilha em pé com halter', 'Panturrilha')
                     ]};
                     templates = [a, b, c, d, e];
+                    // Alternando Inf (A) -> Sup (B) -> Inf (C) -> Sup (D) -> Inf (E) -> Off (Sáb/Dom): 48h entre TODOS os dias de inferiores!
                     week = { seg: a.id, ter: b.id, qua: c.id, qui: d.id, sex: e.id, sab: '', dom: '' };
                 } else {
-                    const a = { id: `wt_${ts}_a`, name: `A — Peito Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
-                        mkEx(benchMain, 'Peito'), mkEx('Supino inclinado com halteres', 'Peito'), mkEx('Crucifixo com halteres', 'Peito'), mkEx('Flexão de braço', 'Peito', { technique: gp.techLast })
+                    const a = { id: `wt_${ts}_a`, name: `A — Peito (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
+                        mkEx(benchMain, 'Peito'), mkEx('Supino inclinado com halteres', 'Peito'), mkEx('Crucifixo com halteres', 'Peito', { technique: gp.techLast })
                     ]};
-                    const b = { id: `wt_${ts}_b`, name: `B — Costas Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
-                        mkEx(pullMain, 'Costas'), mkEx(rowMain, 'Costas'), mkEx('Remada unilateral com halter (serrote)', 'Costas'), mkEx('Pullover com halter', 'Costas', { technique: gp.techLast })
+                    const b = { id: `wt_${ts}_b`, name: `B — Costas (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
+                        mkEx(pullMain, 'Costas'), mkEx(rowMain, 'Costas'), mkEx('Remada unilateral com halter (serrote)', 'Costas', { technique: gp.techLast })
                     ]};
-                    const c = { id: `wt_${ts}_c`, name: `C — Pernas Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                    const c = { id: `wt_${ts}_c`, name: `C — Pernas (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
                         mkEx(sqMain, 'Pernas / Inferiores'), mkEx(hingeMain, 'Pernas / Inferiores'), mkEx(lungeMain, 'Pernas / Inferiores'), mkEx('Panturrilha em pé com halter', 'Panturrilha')
                     ]};
-                    const d = { id: `wt_${ts}_d`, name: `D — Ombros & Trapézio (${gp.label})`, transitionSec: 60, exercises: [
-                        mkEx('Desenvolvimento militar com barra', 'Ombros'), mkEx('Elevação lateral com halteres', 'Ombros', { technique: gp.techLast }), mkEx('Crucifixo inverso com halteres', 'Ombros'), mkEx('Encolhimento com halteres', 'Trapézio')
+                    const d = { id: `wt_${ts}_d`, name: `D — Ombros & Trapézio (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
+                        mkEx(shoulderMain, 'Ombros'), mkEx('Elevação lateral com halteres', 'Ombros', { technique: gp.techLast }), mkEx('Crucifixo inverso com halteres', 'Ombros'), mkEx('Encolhimento com halteres', 'Trapézio')
                     ]};
-                    const e = { id: `wt_${ts}_e`, name: `E — Braços & Core (${gp.label})`, transitionSec: 60, exercises: [
-                        mkEx('Rosca direta com barra', 'Bíceps', { technique: isSenior ? 'normal' : 'biset' }), mkEx('Tríceps testa com barra W', 'Tríceps'),
-                        mkEx('Rosca martelo com halteres', 'Bíceps', { technique: isSenior ? 'normal' : 'biset' }), mkEx('Tríceps francês com halter', 'Tríceps'),
-                        mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                    const e = { id: `wt_${ts}_e`, name: `E — Braços & Core (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: [
+                        mkEx('Rosca direta com barra', 'Bíceps', { technique: (isSenior || isTeen) ? 'normal' : 'biset' }), mkEx(tricepsMain, 'Tríceps'),
+                        mkEx('Rosca martelo com halteres', 'Bíceps', { technique: (isSenior || isTeen) ? 'normal' : 'biset' }), mkEx('Tríceps testa com barra W', 'Tríceps'),
+                        mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: isSenior ? 30 : 45, restSec: 45, technique: 'isometria' })
                     ]};
                     templates = [a, b, c, d, e];
                     week = { seg: a.id, ter: b.id, qua: c.id, qui: d.id, sex: e.id, sab: '', dom: '' };
                 }
             } else if (split === 'FULLBODY') {
-                const fb = { id: `wt_${ts}_fb`, name: `Full Body Pesos Livres (${gp.label}${isFemale ? ' • Foco Inferiores' : ''})`, transitionSec: 60, exercises: isFemale ? [
+                const fb = { id: `wt_${ts}_fb`, name: `Full Body Pesos Livres (${gp.label} • ${ageBandTag})`, transitionSec: 60, exercises: isFemale ? [
                     mkEx(sqMain, 'Pernas / Inferiores'),
                     mkEx('Elevação pélvica com barra', 'Glúteos'),
                     mkEx(hingeMain, 'Pernas / Inferiores'),
-                    mkEx('Supino inclinado com halteres', 'Peito'),
+                    mkEx(benchMain, 'Peito'),
                     mkEx(rowMain, 'Costas'),
-                    mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                    mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: isSenior ? 30 : 45, restSec: 45, technique: 'isometria' })
                 ] : [
                     mkEx(sqMain, 'Pernas / Inferiores'),
                     mkEx(benchMain, 'Peito'),
                     mkEx(rowMain, 'Costas'),
                     mkEx(hingeMain, 'Pernas / Inferiores'),
-                    mkEx('Desenvolvimento com halteres', 'Ombros'),
-                    mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                    mkEx(shoulderMain, 'Ombros'),
+                    mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: isSenior ? 30 : 45, restSec: 45, technique: 'isometria' })
                 ]};
                 templates = [fb];
                 week = { seg: fb.id, ter: '', qua: fb.id, qui: '', sex: fb.id, sab: '', dom: '' };
@@ -6509,39 +6639,39 @@ service cloud.firestore {
                 const warmCardio = isSenior
                     ? mkCardio('caminhada', 'Aquecimento Caminhada Inclinada', 8, 0.7, 1, 0, 'Mobilidade e aquecimento articular')
                     : mkCardio('corda', 'Aquecimento Pular Corda', 5, 0, 1, 0, 'Ritmo leve p/ coordenação e FC');
-                const h1 = { id: `wt_${ts}_h1`, name: `Híbrido A — Força Pesos Livres + Corrida`, transitionSec: 60, exercises: [
+                const h1 = { id: `wt_${ts}_h1`, name: `Híbrido A — Superior + Corrida (${ageBandTag})`, transitionSec: 60, exercises: [
                     warmCardio,
                     mkEx(benchMain, 'Peito'),
                     mkEx(rowMain, 'Costas'),
-                    mkEx('Desenvolvimento com halteres', 'Ombros'),
+                    mkEx(shoulderMain, 'Ombros'),
                     mkCardio(isSenior ? 'caminhada' : 'corrida', isSenior ? 'Caminhada Rápida Zona 2' : 'Corrida Contínua Zona 2', 20, isSenior ? 2.0 : 3.5, 1, 0, 'Ritmo aeróbico sustentável')
                 ]};
-                const h2 = { id: `wt_${ts}_h2`, name: `Híbrido B — Inferiores Pesos Livres + Bike`, transitionSec: 60, exercises: [
+                const h2 = { id: `wt_${ts}_h2`, name: `Híbrido B — Inferiores + Bike (${ageBandTag})`, transitionSec: 60, exercises: [
                     mkEx(sqMain, 'Pernas / Inferiores'),
                     mkEx(hingeMain, 'Pernas / Inferiores'),
                     mkEx(isFemale ? 'Elevação pélvica com barra' : lungeMain, isFemale ? 'Glúteos' : 'Pernas / Inferiores'),
                     mkCardio('bicicleta', 'Bicicleta / Spinning', 25, 10, 1, 0, 'Cadência constante 80–95 rpm')
                 ]};
-                const h3 = { id: `wt_${ts}_h3`, name: `Híbrido C — Natação + Core`, transitionSec: 45, exercises: [
+                const h3 = { id: `wt_${ts}_h3`, name: `Híbrido C — Natação + Core (${ageBandTag})`, transitionSec: 45, exercises: [
                     mkCardio('natacao', 'Natação Contínua ou Séries 100m', 30, 1.0, 1, 0, 'Crawl / baixo impacto articular'),
-                    mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                    mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: isSenior ? 30 : 45, restSec: 45, technique: 'isometria' })
                 ]};
-                const h4 = { id: `wt_${ts}_h4`, name: `Híbrido D — Endurance / Longão`, transitionSec: 30, exercises: [
+                const h4 = { id: `wt_${ts}_h4`, name: `Híbrido D — Endurance / Longão (${ageBandTag})`, transitionSec: 30, exercises: [
                     mkCardio(isSenior ? 'bicicleta' : 'corrida', isSenior ? 'Pedalada Leve Contínua' : 'Corrida 5km–10km', 40, isSenior ? 14 : 7.0, 1, 0, 'Ritmo progressivo')
                 ]};
                 templates = [h1, h2, h3, h4];
                 week = { seg: h1.id, ter: h2.id, qua: h3.id, qui: h1.id, sex: h2.id, sab: h4.id, dom: '' };
             } else if (split === 'CROSS_CALI') {
-                const c1 = { id: `wt_${ts}_c1`, name: `Calistenia & Funcional A — Upper + Cardio`, transitionSec: 45, exercises: [
+                const c1 = { id: `wt_${ts}_c1`, name: `Calistenia & Funcional A — Upper + Cardio (${ageBandTag})`, transitionSec: 45, exercises: [
                     isSenior
                         ? mkCardio('remo', 'Remo / Elíptico Aquecimento', 8, 0, 1, 0, 'Ritmo controlado')
                         : mkCardio('corda', 'Pular Corda (3 rounds)', 3, 0, 3, 60, '3x3 min com 60s pausa'),
                     mkEx('Flexão de braço', 'Calistenia', { technique: (isSenior || isTeen) ? 'normal' : 'restpause' }),
                     mkEx(pullMain, 'Calistenia'),
-                    mkEx('Remada com halteres', 'Costas'),
+                    mkEx(rowMain, 'Costas'),
                     mkCardio('crossfit_wod', isSenior ? 'Circuito Funcional Controlado 10 min' : 'WOD AMRAP 12 min (Kettlebell + Core)', 12, 0, 1, 0, 'Priorizar técnica perfeita')
                 ]};
-                const c2 = { id: `wt_${ts}_c2`, name: `Calistenia & Funcional B — Lower + Corrida`, transitionSec: 45, exercises: [
+                const c2 = { id: `wt_${ts}_c2`, name: `Calistenia & Funcional B — Lower + Corrida (${ageBandTag})`, transitionSec: 45, exercises: [
                     mkEx(sqMain, 'Calistenia'),
                     mkEx(lungeMain, 'Pernas / Inferiores'),
                     mkEx('Elevação pélvica com barra', 'Glúteos'),
@@ -6559,11 +6689,12 @@ service cloud.firestore {
 
             appState.workoutTemplates = templates;
             appState.weeklySchedule = week;
+            appState.lastPresetConfig = { split, goal, sex, age };
             activeWorkoutTemplateId = templates[0].id;
             cancelBuilderExerciseEdit();
             saveState();
             renderWorkoutBuilder();
-            showToast(`Modelo ${split} (${gp.label} • ${sexLabel} • ${age} anos) aplicado!`, 'success');
+            showToast(`Modelo ${split} (${gp.label} • ${sexLabel} • ${ageBandTag}) aplicado sem conflitos musculares!`, 'success');
         }
 
         function calcExerciseDurationSec(ex) {
