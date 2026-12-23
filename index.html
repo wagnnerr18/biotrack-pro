@@ -1936,8 +1936,16 @@ service cloud.firestore {
         // =========================================================================
         const FIREBASE_CONFIG_STORAGE_KEY = 'biotrack_pro_firebase_config_v1';
         const LOCAL_ACCOUNTS_KEY = 'biotrack_pro_local_accounts_v1';
-        // Cole seu firebaseConfig aqui (ou configure na aba Perfil & Dados) para ativar nuvem para todos:
-        const DEFAULT_FIREBASE_CONFIG = null;
+        // Configuração pública Web do Firebase (protegida pelas Regras de Segurança do Firestore por UID):
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyA-mzjvsPtyPS2x9paCo95IDBHn7yKTnIc",
+            authDomain: "biotrack-pro-b8f65.firebaseapp.com",
+            projectId: "biotrack-pro-b8f65",
+            storageBucket: "biotrack-pro-b8f65.firebasestorage.app",
+            messagingSenderId: "460993783150",
+            appId: "1:460993783150:web:470ccffda2a88d48d84d7f",
+            measurementId: "G-9YPPVZPHL5"
+        };
 
         let firebaseApp = null;
         let firebaseAuth = null;
