@@ -6,6 +6,7 @@
     <title>BioTrack Pro v2.0 - Nutrição, Fisiologia & VO2 máx</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -180,7 +181,8 @@
 
             <p class="text-[11px] text-slate-500 text-center leading-relaxed pt-1 border-t border-slate-800/80">
                 <i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i>
-                Dados individuais isolados por conta. Criptografia AES-256 + suporte a sincronização em nuvem Firebase.
+                Dados individuais isolados por conta. Criptografia AES-256 + suporte a sincronização em nuvem Firebase.<br>
+                <span class="text-slate-400 font-semibold">Desenvolvido por Wagner Oliveira • Bacharel em Educação Física • CREF 5728-G/AL</span>
             </p>
         </div>
     </div>
@@ -903,7 +905,7 @@
                     </div>
 
                     <!-- Personal Records (Top 3 Medals: Corrida, Pedalada & Natação) -->
-                    <div class="glass-card rounded-2xl p-6 border-amber-500/25">
+                    <div id="personal-records-card" class="glass-card rounded-2xl p-6 border-amber-500/25">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                             <div>
                                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -911,10 +913,20 @@
                                 </h3>
                                 <p class="text-[11px] text-slate-400">🥇 1º, 🥈 2º e 🥉 3º melhores tempos de Corrida, Pedalada e Natação (clique para abrir)</p>
                             </div>
-                            <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 text-[11px]">
-                                <button type="button" onclick="switchPrTab('running')" data-pr-tab="running" class="pr-tab-btn px-2.5 py-1 rounded-md font-semibold bg-amber-500 text-slate-950 transition">🏃 Corrida</button>
-                                <button type="button" onclick="switchPrTab('cycling')" data-pr-tab="cycling" class="pr-tab-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">🚴 Pedalada</button>
-                                <button type="button" onclick="switchPrTab('swimming')" data-pr-tab="swimming" class="pr-tab-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">🏊 Natação</button>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 text-[11px]">
+                                    <button type="button" onclick="switchPrTab('running')" data-pr-tab="running" class="pr-tab-btn px-2.5 py-1 rounded-md font-semibold bg-amber-500 text-slate-950 transition">🏃 Corrida</button>
+                                    <button type="button" onclick="switchPrTab('cycling')" data-pr-tab="cycling" class="pr-tab-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">🚴 Pedalada</button>
+                                    <button type="button" onclick="switchPrTab('swimming')" data-pr-tab="swimming" class="pr-tab-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">🏊 Natação</button>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" onclick="exportRecordsPDF()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 rounded-lg text-[11px] font-semibold transition" title="Exportar Recordes em PDF">
+                                        <i class="fa-solid fa-file-pdf mr-1"></i>PDF
+                                    </button>
+                                    <button type="button" onclick="exportRecordsPNG()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 rounded-lg text-[11px] font-semibold transition" title="Exportar Recordes como Imagem PNG">
+                                        <i class="fa-solid fa-image mr-1"></i>PNG
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         <div id="personal-records-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
@@ -963,37 +975,71 @@
 
             <!-- SUB-VIEW B: MONTADOR DE TREINO & PROGRAMAÇÃO SEMANAL -->
             <div id="exercises-sub-builder" class="hidden space-y-6">
-                <!-- Weekly Program & Goal Templates Card -->
+                <!-- Weekly Program & Professional Prescription Card -->
                 <div class="glass-card rounded-2xl p-5 border-cyan-500/30 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 class="text-base font-bold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-calendar-week text-cyan-400"></i> Programação Semanal & Modelos por Objetivo
+                                <i class="fa-solid fa-calendar-week text-cyan-400"></i> Programação Semanal & Prescrição Profissional
                             </h2>
-                            <p class="text-xs text-slate-400">Escolha um modelo pronto (AB, ABC, ABCD, ABCDE, Híbrido, Crossfit/Calistenia) ou personalize cada dia da semana.</p>
+                            <p class="text-xs text-slate-400">Prioriza <strong>pesos livres</strong> (consciência corporal e controle), descanso científico <strong>multi vs. monoarticular</strong>, foco por sexo e filtro de segurança por idade.</p>
                         </div>
+                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            <i class="fa-solid fa-id-badge mr-1"></i>Wagner Oliveira • CREF 5728-G/AL
+                        </span>
+                    </div>
+
+                    <!-- Student / Client Prescription Profile -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+                        <div class="sm:col-span-4">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Aluno / Paciente <span class="text-slate-500 font-normal">(para exportação)</span></label>
+                            <input type="text" id="wb-client-name" placeholder="Ex: Maria Clara (ou deixe vazio p/ seu treino)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Sexo & Prioridade Muscular</label>
+                            <select id="wb-client-sex" onchange="updateAgePrescriptionGuidance()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500">
+                                <option value="M">♂ Masculino — Treino Completo Equilibrado</option>
+                                <option value="F">♀ Feminino — Prioridade Inferiores & Glúteos</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Idade (anos)</label>
+                            <input type="number" id="wb-client-age" min="12" max="100" value="30" oninput="onBuilderAgeChange()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white font-bold text-center focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div class="sm:col-span-2 flex items-end pb-1">
+                            <label class="flex items-center gap-1.5 text-[11px] text-emerald-300 font-semibold cursor-pointer select-none">
+                                <input type="checkbox" id="wb-age-filter-enabled" checked onchange="onBuilderAgeChange()" class="rounded bg-slate-950 border-slate-700 text-emerald-500">
+                                <span>Filtrar p/ idade</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Age-Based Scientific Guidance Banner -->
+                    <div id="wb-age-guidance-box" class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3.5 py-2.5 text-xs text-emerald-200 flex items-start gap-2.5">
+                        <i class="fa-solid fa-user-doctor text-emerald-400 mt-0.5"></i>
+                        <div id="wb-age-guidance-text" class="leading-relaxed"></div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                         <div class="sm:col-span-5">
                             <label class="block text-[11px] font-semibold text-slate-300 mb-1">Divisão / Modelo Semanal</label>
                             <select id="wb-prog-split" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
-                                <option value="ABC">ABC — Push / Pull / Legs (3x ou 6x/sem)</option>
+                                <option value="ABC">ABC — 3x ou 6x/semana</option>
                                 <option value="AB">AB — Superior / Inferior (4x/sem)</option>
                                 <option value="ABCD">ABCD — 4 Divisões (4x/sem)</option>
                                 <option value="ABCDE">ABCDE — 5 Divisões Avançado (5x/sem)</option>
                                 <option value="FULLBODY">Full Body — Corpo Inteiro (3x/sem)</option>
-                                <option value="HIBRIDO">Híbrido — Musculação + Corrida / Bike / Natação / Corda</option>
+                                <option value="HIBRIDO">Híbrido — Pesos Livres + Corrida / Bike / Natação / Corda</option>
                                 <option value="CROSS_CALI">Crossfit / Calistenia + Cardio</option>
                                 <option value="CUSTOM">Personalizado (montar do zero)</option>
                             </select>
                         </div>
                         <div class="sm:col-span-4">
                             <label class="block text-[11px] font-semibold text-slate-300 mb-1">Objetivo / Foco</label>
-                            <select id="wb-prog-goal" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
-                                <option value="hipertrofia">💪 Hipertrofia (8–12 reps • 60–90s)</option>
-                                <option value="forca">🏋️ Força Máxima (3–6 reps • 120–180s)</option>
-                                <option value="resistencia">🔥 Resistência Muscular (15–20 reps • 35–45s)</option>
+                            <select id="wb-prog-goal" onchange="updateAgePrescriptionGuidance()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                                <option value="hipertrofia">💪 Hipertrofia (Multi 120–180s • Mono 60–90s)</option>
+                                <option value="forca">🏋️ Força Máxima (Multi 180s • Mono 90–120s)</option>
+                                <option value="resistencia">🔥 Resistência Muscular (Multi 60s • Mono 45s)</option>
                                 <option value="hibrido">⚡ Híbrido (Força + Endurance)</option>
                                 <option value="desempenho">🚀 Desempenho & Potência</option>
                                 <option value="emagrecimento">🏃 Emagrecimento / Metabólico</option>
@@ -1017,17 +1063,26 @@
                             <h2 class="text-base font-bold text-white flex items-center gap-2">
                                 <i class="fa-solid fa-dumbbell text-amber-400"></i> Fichas de Treino (Musculação & Híbrido)
                             </h2>
-                            <p class="text-xs text-slate-400">Misture musculação, calistenia, crossfit, corrida, bike, natação e corda com técnicas avançadas e cálculo exato de tempo.</p>
+                            <p class="text-xs text-slate-400">Exporte a prescrição pronta para seus alunos em <strong>PDF</strong>, <strong>Imagem PNG</strong> ou <strong>Ficha Interativa com GIFs animados</strong>.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="exportWorkoutPDF()" class="px-3 py-2 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 font-bold rounded-xl text-xs transition flex items-center gap-1.5" title="Exportar Ficha em PDF (impressão limpa)">
+                                <i class="fa-solid fa-file-pdf"></i> PDF
+                            </button>
+                            <button type="button" onclick="exportWorkoutPNG()" class="px-3 py-2 bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 font-bold rounded-xl text-xs transition flex items-center gap-1.5" title="Exportar Ficha como Imagem PNG">
+                                <i class="fa-solid fa-image"></i> PNG
+                            </button>
+                            <button type="button" onclick="exportWorkoutAnimatedHTML()" class="px-3 py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold rounded-xl text-xs transition flex items-center gap-1.5" title="Baixar Ficha Interativa com GIFs Animados para enviar ao aluno">
+                                <i class="fa-solid fa-film"></i> Ficha c/ GIFs
+                            </button>
                             <button type="button" onclick="createNewWorkoutTemplate()" class="px-3 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition flex items-center gap-1.5">
-                                <i class="fa-solid fa-plus"></i> Novo Treino
+                                <i class="fa-solid fa-plus"></i> Novo
                             </button>
-                            <button type="button" onclick="duplicateWorkoutTemplate()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold rounded-xl text-xs transition flex items-center gap-1.5" title="Duplicar ficha atual">
-                                <i class="fa-regular fa-copy"></i> Duplicar
+                            <button type="button" onclick="duplicateWorkoutTemplate()" class="px-2.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold rounded-xl text-xs transition" title="Duplicar ficha atual">
+                                <i class="fa-regular fa-copy"></i>
                             </button>
-                            <button type="button" onclick="deleteWorkoutTemplate()" class="px-3 py-2 bg-slate-900 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 font-semibold rounded-xl text-xs transition flex items-center gap-1.5" title="Excluir ficha atual">
-                                <i class="fa-solid fa-trash-can"></i> Excluir
+                            <button type="button" onclick="deleteWorkoutTemplate()" class="px-2.5 py-2 bg-slate-900 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 font-semibold rounded-xl text-xs transition" title="Excluir ficha atual">
+                                <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
                     </div>
@@ -1211,24 +1266,33 @@
                                     </div>
                                 </div>
 
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-300 mb-1">
-                                        <i class="fa-solid fa-bolt text-amber-400 mr-1"></i> Técnica de Treino
-                                    </label>
-                                    <select id="wb-ex-technique" onchange="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-amber-200 font-semibold focus:outline-none focus:border-amber-500">
-                                        <option value="normal">Tradicional (Série Reta)</option>
-                                        <option value="dropset">⚡ Drop-Set (redução de carga até a falha)</option>
-                                        <option value="restpause">⏸️ Rest-Pause (pausa 15-20s + reps extras)</option>
-                                        <option value="biset">🔥 Bi-Set / Super-Série (emendar com próximo)</option>
-                                        <option value="triset">💥 Tri-Set / Giant-Set (3+ em sequência)</option>
-                                        <option value="cluster">🧩 Cluster Set (micro-pausas intra-série)</option>
-                                        <option value="pyramid">🔺 Pirâmide (Crescente / Decrescente)</option>
-                                        <option value="fst7">💣 FST-7 (7 séries • descanso curto 30-45s)</option>
-                                        <option value="myoreps">⚡ Myo-Reps (ativação + mini-séries)</option>
-                                        <option value="isometria">⏱️ Isometria / Pico de Contração</option>
-                                        <option value="excentrica">🐢 Excêntrica Lenta (Negativa controlada)</option>
-                                        <option value="emom_amrap">🔥 EMOM / AMRAP (Crossfit)</option>
-                                    </select>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 mb-1">Tipo Biomecânico</label>
+                                        <select id="wb-ex-joint" onchange="onBuilderJointTypeChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-emerald-200 font-semibold focus:outline-none focus:border-amber-500">
+                                            <option value="multi">Multiarticular (120–180s)</option>
+                                            <option value="mono">Monoarticular (60–90s)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 mb-1">
+                                            <i class="fa-solid fa-bolt text-amber-400 mr-1"></i> Técnica de Treino
+                                        </label>
+                                        <select id="wb-ex-technique" onchange="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-amber-200 font-semibold focus:outline-none focus:border-amber-500">
+                                            <option value="normal">Tradicional (Série Reta)</option>
+                                            <option value="dropset">⚡ Drop-Set (redução de carga até a falha)</option>
+                                            <option value="restpause">⏸️ Rest-Pause (pausa 15-20s + reps extras)</option>
+                                            <option value="biset">🔥 Bi-Set / Super-Série (emendar com próximo)</option>
+                                            <option value="triset">💥 Tri-Set / Giant-Set (3+ em sequência)</option>
+                                            <option value="cluster">🧩 Cluster Set (micro-pausas intra-série)</option>
+                                            <option value="pyramid">🔺 Pirâmide (Crescente / Decrescente)</option>
+                                            <option value="fst7">💣 FST-7 (7 séries • descanso curto 30-45s)</option>
+                                            <option value="myoreps">⚡ Myo-Reps (ativação + mini-séries)</option>
+                                            <option value="isometria">⏱️ Isometria / Pico de Contração</option>
+                                            <option value="excentrica">🐢 Excêntrica Lenta (Negativa controlada)</option>
+                                            <option value="emom_amrap">🔥 EMOM / AMRAP (Crossfit)</option>
+                                        </select>
+                                    </div>
                                 </div>
 
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -1303,7 +1367,7 @@
                     </div>
 
                     <!-- Right: Exercises List -->
-                    <div class="lg:col-span-7 glass-card rounded-2xl p-6">
+                    <div id="wb-export-sheet-card" class="lg:col-span-7 glass-card rounded-2xl p-6">
                         <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
                             <div>
                                 <h3 id="wb-list-title" class="text-base font-bold text-white">Exercícios da Ficha</h3>
@@ -1979,6 +2043,12 @@ service cloud.firestore {
             </div>
         </section>
 
+        <footer class="mt-10 pt-5 pb-6 border-t border-slate-800/80 text-center space-y-1">
+            <p class="text-xs font-semibold text-slate-300">
+                BioTrack Pro — Desenvolvido por <span class="text-emerald-400 font-bold">Wagner Oliveira</span> • Bacharel em Educação Física • <span class="text-cyan-400 font-bold">CREF 5728-G/AL</span>
+            </p>
+            <p class="text-[11px] text-slate-500">Prescrição baseada em evidências científicas • Tabela TACO 2011 (UNICAMP) • Fisiologia do Exercício</p>
+        </footer>
     </main>
 
     <!-- Workout GIF Preview Modal -->
@@ -5941,22 +6011,133 @@ service cloud.firestore {
             { key: 'dom', label: 'Dom' }
         ];
 
+        function classifyJointType(exName, muscle = '') {
+            const n = normalizeSearchText(exName);
+            const m = normalizeSearchText(muscle);
+            const monoRe = /(rosca|triceps|elevacao lateral|elevacao frontal|crucifixo|peck|voador|extensora|flexora|panturrilha|gemeos|abdutor|adutor|coice|abdominal|prancha|encolhimento|antebraco|punho|pulldown|pullover)/;
+            const multiRe = /(agachamento|terra|stiff|supino|remada|puxada|barra fixa|desenvolvimento|militar|afundo|bulgaro|passada|leg press|mergulho|paralela|flexao de braco|elevacao pelvica|hip thrust|levantamento|thruster|clean|snatch|burpee|avanco)/;
+            if (multiRe.test(n)) return 'multi';
+            if (monoRe.test(n)) return 'mono';
+            if (['biceps', 'triceps', 'antebraco', 'panturrilha', 'abdomen / core', 'trapezio'].includes(m)) return 'mono';
+            return 'multi';
+        }
+
+        function getRecommendedRestSec(jointType, goal = 'hipertrofia', muscle = '', exName = '') {
+            const isMulti = (jointType === 'multi');
+            const n = normalizeSearchText(exName);
+            const m = normalizeSearchText(muscle);
+            const isHeavyCompound = isMulti && (m.includes('perna') || m.includes('gluteo') || m.includes('costa') || /(agachamento|terra|stiff|leg press|barra fixa|supino reto)/.test(n));
+
+            switch (goal) {
+                case 'forca':
+                    return isHeavyCompound ? 180 : (isMulti ? 150 : 105);
+                case 'resistencia':
+                    return isMulti ? 60 : 45;
+                case 'hibrido':
+                    return isHeavyCompound ? 150 : (isMulti ? 120 : 75);
+                case 'desempenho':
+                    return isHeavyCompound ? 180 : (isMulti ? 135 : 90);
+                case 'emagrecimento':
+                    return isMulti ? 90 : 50;
+                case 'hipertrofia':
+                default:
+                    // Evidência atual (90–180s compostos/multiarticulares; 60–90s monoarticulares)
+                    return isHeavyCompound ? 150 : (isMulti ? 120 : 75);
+            }
+        }
+
+        function isExerciseSuitableForAge(name, cat, age) {
+            const a = Number(age) || 30;
+            const n = normalizeSearchText(name);
+            const c = normalizeSearchText(cat);
+            if (a >= 60) {
+                // Evita alto impacto, pliometria explosiva, LPO olímpico e sobrecarga axial extrema
+                if (/(salto|jump|box|burpee|snatch|clean|arranco|arremesso|pliometr|muscle up|handstand|parada de mao|dragon flag|pistol|corda naval|sprints?)/.test(n)) return false;
+                if (c.includes('crossfit') && /(jump|burpee|snatch|clean|thruster)/.test(n)) return false;
+                return true;
+            }
+            if (a < 18) {
+                // Adolescentes: evita LPO pesado e sobrecarga máxima de coluna
+                if (/(snatch|clean|arranco|arremesso|good morning|bom dia|1rm|dragon flag)/.test(n)) return false;
+                return true;
+            }
+            return true;
+        }
+
+        function getAgeTrainingRecommendation(age, sex = 'M') {
+            const a = Number(age) || 30;
+            const sexNote = sex === 'F'
+                ? '<strong>Prioridade Feminina:</strong> maior volume e frequência semanal em Membros Inferiores (quadríceps, posteriores e glúteos) + estabilidade de core, mantendo superiores equilibrados.'
+                : '<strong>Prioridade Masculina:</strong> distribuição completa e equilibrada entre superiores, inferiores e core com base em pesos livres.';
+
+            if (a < 18) {
+                return {
+                    title: `Adolescente (${a} anos) — Formação Motora & Técnica`,
+                    text: `Foco em <strong>aprendizagem motora, consciência corporal com pesos livres leves/moderados e peso corporal</strong> (12–15 reps, descanso 60–90s). Evitar cargas máximas (1RM) e técnicas até falha extrema. ${sexNote}`
+                };
+            }
+            if (a < 40) {
+                return {
+                    title: `Adulto Jovem (${a} anos) — Alta Capacidade Adaptativa`,
+                    text: `Indicado para <strong>Hipertrofia, Força, Híbrido ou Desempenho</strong> com prioridade em <strong>pesos livres</strong>. Descanso científico: <strong>120–180s em multiarticulares</strong> e <strong>60–90s em monoarticulares</strong>. ${sexNote}`
+                };
+            }
+            if (a < 60) {
+                return {
+                    title: `Adulto Maduro (${a} anos) — Hipertrofia, Força & Saúde Articular`,
+                    text: `Priorizar <strong>pesos livres com controle excêntrico</strong>, aquecimento articular específico e faixas de 6–15 reps. Descanso de <strong>120–180s em compostos</strong> e <strong>60–90s em isolados</strong> preserva técnica e longevidade. ${sexNote}`
+                };
+            }
+            return {
+                title: `Sênior (${a} anos) — Força Funcional, Equilíbrio & Prevenção de Sarcopenia`,
+                text: `Foco em <strong>força funcional segura, mobilidade, equilíbrio e potência controlada</strong> (10–15 reps, descanso 90–120s). Filtro de idade ativo: removidos exercícios de alto impacto, saltos e sobrecarga axial excessiva. ${sexNote}`
+            };
+        }
+
+        function updateAgePrescriptionGuidance() {
+            const box = document.getElementById('wb-age-guidance-text');
+            if (!box) return;
+            const age = parseInt(document.getElementById('wb-client-age')?.value) || Number(appState.profile?.age) || 30;
+            const sex = document.getElementById('wb-client-sex')?.value || appState.profile?.sex || 'M';
+            const rec = getAgeTrainingRecommendation(age, sex);
+            box.innerHTML = `<strong class="text-emerald-300 block mb-0.5">${rec.title}</strong><span>${rec.text}</span>`;
+        }
+
+        function onBuilderAgeChange() {
+            updateAgePrescriptionGuidance();
+            filterWorkoutGifLibrary();
+        }
+
+        function onBuilderJointTypeChange() {
+            const joint = document.getElementById('wb-ex-joint')?.value || 'multi';
+            const goal = document.getElementById('wb-prog-goal')?.value || 'hipertrofia';
+            const muscle = document.getElementById('wb-ex-muscle')?.value || '';
+            const name = document.getElementById('wb-ex-name')?.value || '';
+            const restEl = document.getElementById('wb-ex-rest');
+            if (restEl) restEl.value = getRecommendedRestSec(joint, goal, muscle, name);
+            updateBuilderExercisePreview();
+        }
+
         function findBestLibraryGifUrl(exName) {
             if (!Array.isArray(DRIVE_WORKOUT_GIFS) || !exName) return '';
-            const tokens = normalizeSearchText(exName).split(/[^a-z0-9]+/).filter(t => t.length >= 3 && !['com', 'para', 'sem', 'barra', 'livre'].includes(t));
+            const ageFilterOn = document.getElementById('wb-age-filter-enabled')?.checked;
+            const age = parseInt(document.getElementById('wb-client-age')?.value) || Number(appState.profile?.age) || 30;
+            const tokens = normalizeSearchText(exName).split(/[^a-z0-9]+/).filter(t => t.length >= 3 && !['com', 'para', 'sem', 'livre'].includes(t));
             if (tokens.length === 0) return '';
             let best = null, bestScore = 0;
             for (let i = 0; i < DRIVE_WORKOUT_GIFS.length; i++) {
                 const g = DRIVE_WORKOUT_GIFS[i];
+                if (ageFilterOn && !isExerciseSuitableForAge(g.n, g.c, age)) continue;
                 const hay = normalizeSearchText(g.n);
                 let score = 0;
                 for (let j = 0; j < tokens.length; j++) {
-                    if (hay.includes(tokens[j])) score += 2;
+                    if (hay.includes(tokens[j])) score += 3;
                 }
+                // Bonifica pesos livres (barra, halter, livre, peso corporal)
+                if (score > 0 && /(barra|halter|livre|kettlebell|peso corporal|anilha)/.test(hay)) score += 1.5;
                 if (score > bestScore) { bestScore = score; best = g; }
-                if (score >= tokens.length * 2 && tokens.length >= 2) break;
             }
-            return (best && bestScore >= 2) ? `https://drive.google.com/file/d/${best.i}/view` : '';
+            return (best && bestScore >= 3) ? `https://drive.google.com/file/d/${best.i}/view` : '';
         }
 
         function setBuilderBlockType(type) {
@@ -6032,39 +6213,50 @@ service cloud.firestore {
         function applyWeeklyProgramPreset() {
             const split = document.getElementById('wb-prog-split')?.value || 'ABC';
             const goal = document.getElementById('wb-prog-goal')?.value || 'hipertrofia';
+            const sex = document.getElementById('wb-client-sex')?.value || appState.profile?.sex || 'M';
+            const age = parseInt(document.getElementById('wb-client-age')?.value) || Number(appState.profile?.age) || 30;
+            const isFemale = (sex === 'F');
+            const isSenior = (age >= 60);
+            const isTeen = (age < 18);
 
             if (split === 'CUSTOM') {
                 createNewWorkoutTemplate();
                 return;
             }
-            if (appState.workoutTemplates.length > 0 && !confirm(`Aplicar o modelo ${split} (${goal.toUpperCase()})? Suas fichas atuais serão substituídas pelo novo plano semanal (você poderá editar tudo depois).`)) {
+            const sexLabel = isFemale ? 'Feminino — Foco Inferiores' : 'Masculino — Completo';
+            if (appState.workoutTemplates.length > 0 && !confirm(`Aplicar o modelo ${split} (${goal.toUpperCase()} • ${sexLabel} • ${age} anos)? Suas fichas atuais serão substituídas pelo novo plano semanal (editável).`)) {
                 return;
             }
 
             const goalParams = {
-                hipertrofia:   { sets: 4, reps: 10, repSec: 3.5, restSec: 75, techLast: 'dropset', label: 'Hipertrofia' },
-                forca:         { sets: 5, reps: 5,  repSec: 3.0, restSec: 150, techLast: 'cluster', label: 'Força' },
-                resistencia:   { sets: 3, reps: 18, repSec: 2.5, restSec: 40, techLast: 'restpause', label: 'Resistência' },
-                hibrido:       { sets: 3, reps: 10, repSec: 3.0, restSec: 75, techLast: 'normal', label: 'Híbrido' },
-                desempenho:    { sets: 4, reps: 6,  repSec: 2.5, restSec: 120, techLast: 'emom_amrap', label: 'Desempenho' },
-                emagrecimento: { sets: 3, reps: 15, repSec: 2.5, restSec: 45, techLast: 'biset', label: 'Metabólico' }
+                hipertrofia:   { sets: isSenior ? 3 : 4, reps: isTeen ? 12 : 10, repSec: 3.5, techLast: (isSenior || isTeen) ? 'normal' : 'dropset', label: 'Hipertrofia' },
+                forca:         { sets: isSenior ? 3 : 5, reps: isSenior ? 8 : (isTeen ? 10 : 5), repSec: 3.0, techLast: (isSenior || isTeen) ? 'normal' : 'cluster', label: 'Força' },
+                resistencia:   { sets: 3, reps: 16, repSec: 2.5, techLast: (isSenior || isTeen) ? 'normal' : 'restpause', label: 'Resistência' },
+                hibrido:       { sets: 3, reps: 10, repSec: 3.0, techLast: 'normal', label: 'Híbrido' },
+                desempenho:    { sets: isSenior ? 3 : 4, reps: isSenior ? 10 : 6, repSec: 2.5, techLast: (isSenior || isTeen) ? 'normal' : 'emom_amrap', label: 'Desempenho' },
+                emagrecimento: { sets: 3, reps: 14, repSec: 2.5, techLast: (isSenior || isTeen) ? 'normal' : 'biset', label: 'Metabólico' }
             };
             const gp = goalParams[goal] || goalParams.hipertrofia;
 
-            const mkEx = (name, muscle, extra = {}) => ({
-                id: 'wex_' + Math.random().toString(36).slice(2, 9),
-                blockType: 'sets',
-                name,
-                muscle,
-                sets: extra.sets ?? gp.sets,
-                reps: extra.reps ?? gp.reps,
-                repSec: extra.repSec ?? gp.repSec,
-                restSec: extra.restSec ?? gp.restSec,
-                loadKg: extra.loadKg ?? 0,
-                technique: extra.technique || 'normal',
-                gifUrl: findBestLibraryGifUrl(name),
-                notes: extra.notes || ''
-            });
+            const mkEx = (name, muscle, extra = {}) => {
+                const jointType = extra.jointType || classifyJointType(name, muscle);
+                const autoRest = getRecommendedRestSec(jointType, goal, muscle, name);
+                return {
+                    id: 'wex_' + Math.random().toString(36).slice(2, 9),
+                    blockType: 'sets',
+                    name,
+                    muscle,
+                    jointType,
+                    sets: extra.sets ?? gp.sets,
+                    reps: extra.reps ?? gp.reps,
+                    repSec: extra.repSec ?? gp.repSec,
+                    restSec: extra.restSec ?? autoRest,
+                    loadKg: extra.loadKg ?? 0,
+                    technique: extra.technique || 'normal',
+                    gifUrl: findBestLibraryGifUrl(name),
+                    notes: extra.notes || (jointType === 'multi' ? 'Peso livre • Foco em consciência corporal e controle' : '')
+                };
+            };
 
             const mkCardio = (cardioMod, name, durationMin, distKm = 0, rounds = 1, restSec = 0, notes = '') => ({
                 id: 'wex_' + Math.random().toString(36).slice(2, 9),
@@ -6072,6 +6264,7 @@ service cloud.firestore {
                 cardioMod,
                 name,
                 muscle: 'Cardio',
+                jointType: 'multi',
                 durationMin,
                 rounds,
                 restSec,
@@ -6085,146 +6278,256 @@ service cloud.firestore {
                 notes
             });
 
+            // Adapta exercícios de alto risco para 60+ mantendo pesos livres e segurança articular
+            const sqMain = isSenior ? 'Agachamento Goblet com halter (ou caixa)' : 'Agachamento livre com barra';
+            const hingeMain = isSenior ? 'Levantamento terra romeno com halteres' : 'Stiff com barra livre';
+            const lungeMain = isSenior ? 'Afundo estático com halteres (apoio)' : 'Agachamento búlgaro com halteres';
+            const benchMain = isSenior ? 'Supino reto com halteres' : 'Supino reto com barra';
+            const rowMain = isSenior ? 'Remada unilateral com halter (serrote)' : 'Remada curvada com barra';
+            const pullMain = isSenior ? 'Puxada frontal neutra' : 'Barra fixa (ou puxada frontal)';
+
             const ts = Date.now();
             let templates = [];
             let week = { seg: '', ter: '', qua: '', qui: '', sex: '', sab: '', dom: '' };
 
             if (split === 'AB') {
-                const a = { id: `wt_${ts}_a`, name: `Treino A — Superior (${gp.label})`, transitionSec: 60, exercises: [
-                    mkEx('Supino reto', 'Peito'),
-                    mkEx('Puxada frontal', 'Costas'),
-                    mkEx('Desenvolvimento com halteres', 'Ombros'),
-                    mkEx('Remada curvada', 'Costas'),
-                    mkEx('Rosca direta', 'Bíceps', { technique: gp.techLast }),
-                    mkEx('Tríceps corda', 'Tríceps', { technique: gp.techLast })
-                ]};
-                const b = { id: `wt_${ts}_b`, name: `Treino B — Inferior & Core (${gp.label})`, transitionSec: 60, exercises: [
-                    mkEx('Agachamento livre', 'Pernas / Inferiores'),
-                    mkEx('Leg press', 'Pernas / Inferiores'),
-                    mkEx('Stiff', 'Pernas / Inferiores'),
-                    mkEx('Cadeira extensora', 'Pernas / Inferiores', { technique: gp.techLast }),
-                    mkEx('Panturrilha em pé', 'Panturrilha'),
-                    mkEx('Prancha abdominal', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
-                ]};
-                templates = [a, b];
-                week = { seg: a.id, ter: b.id, qua: '', qui: a.id, sex: b.id, sab: '', dom: '' };
+                if (isFemale) {
+                    const a = { id: `wt_${ts}_a`, name: `Treino A — Inferiores & Glúteos (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(sqMain, 'Pernas / Inferiores'),
+                        mkEx('Elevação pélvica com barra', 'Glúteos'),
+                        mkEx(hingeMain, 'Pernas / Inferiores'),
+                        mkEx(lungeMain, 'Glúteos'),
+                        mkEx('Cadeira extensora', 'Pernas / Inferiores', { technique: gp.techLast }),
+                        mkEx('Panturrilha em pé com halter', 'Panturrilha')
+                    ]};
+                    const b = { id: `wt_${ts}_b`, name: `Treino B — Superiores Completo & Core (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(benchMain, 'Peito'),
+                        mkEx(rowMain, 'Costas'),
+                        mkEx('Desenvolvimento com halteres', 'Ombros'),
+                        mkEx('Elevação lateral com halteres', 'Ombros'),
+                        mkEx('Rosca alternada com halteres', 'Bíceps'),
+                        mkEx('Tríceps francês com halter', 'Tríceps'),
+                        mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                    ]};
+                    templates = [a, b];
+                    week = { seg: a.id, ter: b.id, qua: '', qui: a.id, sex: b.id, sab: a.id, dom: '' };
+                } else {
+                    const a = { id: `wt_${ts}_a`, name: `Treino A — Superior Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(benchMain, 'Peito'),
+                        mkEx(rowMain, 'Costas'),
+                        mkEx('Desenvolvimento militar com halteres', 'Ombros'),
+                        mkEx(pullMain, 'Costas'),
+                        mkEx('Rosca direta com barra', 'Bíceps', { technique: gp.techLast }),
+                        mkEx('Tríceps testa com barra W', 'Tríceps', { technique: gp.techLast })
+                    ]};
+                    const b = { id: `wt_${ts}_b`, name: `Treino B — Inferior & Core (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(sqMain, 'Pernas / Inferiores'),
+                        mkEx(hingeMain, 'Pernas / Inferiores'),
+                        mkEx(lungeMain, 'Pernas / Inferiores'),
+                        mkEx('Elevação pélvica com barra', 'Glúteos'),
+                        mkEx('Panturrilha em pé com halter', 'Panturrilha'),
+                        mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                    ]};
+                    templates = [a, b];
+                    week = { seg: a.id, ter: b.id, qua: '', qui: a.id, sex: b.id, sab: '', dom: '' };
+                }
             } else if (split === 'ABC') {
-                const a = { id: `wt_${ts}_a`, name: `Treino A — Push (Peito/Ombro/Tríceps • ${gp.label})`, transitionSec: 60, exercises: [
-                    mkEx('Supino reto', 'Peito'),
-                    mkEx('Supino inclinado halteres', 'Peito'),
-                    mkEx('Crucifixo', 'Peito', { technique: gp.techLast }),
-                    mkEx('Desenvolvimento halteres', 'Ombros'),
-                    mkEx('Elevação lateral', 'Ombros', { technique: 'dropset' }),
-                    mkEx('Tríceps corda', 'Tríceps')
-                ]};
-                const b = { id: `wt_${ts}_b`, name: `Treino B — Pull (Costas/Bíceps • ${gp.label})`, transitionSec: 60, exercises: [
-                    mkEx('Puxada frontal', 'Costas'),
-                    mkEx('Remada curvada', 'Costas'),
-                    mkEx('Remada baixa', 'Costas'),
-                    mkEx('Crucifixo inverso', 'Ombros'),
-                    mkEx('Rosca direta', 'Bíceps', { technique: gp.techLast }),
-                    mkEx('Rosca martelo', 'Bíceps')
-                ]};
-                const c = { id: `wt_${ts}_c`, name: `Treino C — Legs (Pernas/Glúteos/Core • ${gp.label})`, transitionSec: 60, exercises: [
-                    mkEx('Agachamento livre', 'Pernas / Inferiores'),
-                    mkEx('Leg press', 'Pernas / Inferiores'),
-                    mkEx('Mesa flexora', 'Pernas / Inferiores', { technique: gp.techLast }),
-                    mkEx('Elevação pélvica', 'Glúteos'),
-                    mkEx('Panturrilha sentado', 'Panturrilha'),
-                    mkEx('Abdominal infra', 'Abdômen / Core')
-                ]};
-                templates = [a, b, c];
-                week = { seg: a.id, ter: b.id, qua: c.id, qui: '', sex: a.id, sab: b.id, dom: '' };
+                if (isFemale) {
+                    const a = { id: `wt_${ts}_a`, name: `Treino A — Quadríceps & Glúteos (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(sqMain, 'Pernas / Inferiores'),
+                        mkEx(lungeMain, 'Pernas / Inferiores'),
+                        mkEx('Elevação pélvica com barra', 'Glúteos'),
+                        mkEx('Passada com halteres', 'Glúteos'),
+                        mkEx('Cadeira extensora', 'Pernas / Inferiores', { technique: gp.techLast }),
+                        mkEx('Panturrilha em pé com halter', 'Panturrilha')
+                    ]};
+                    const b = { id: `wt_${ts}_b`, name: `Treino B — Superiores Completo & Core (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx('Supino inclinado com halteres', 'Peito'),
+                        mkEx(rowMain, 'Costas'),
+                        mkEx('Desenvolvimento com halteres', 'Ombros'),
+                        mkEx('Elevação lateral com halteres', 'Ombros'),
+                        mkEx('Rosca alternada com halteres', 'Bíceps'),
+                        mkEx('Tríceps testa com halteres', 'Tríceps'),
+                        mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                    ]};
+                    const c = { id: `wt_${ts}_c`, name: `Treino C — Posterior & Glúteos (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(hingeMain, 'Pernas / Inferiores'),
+                        mkEx('Elevação pélvica com barra', 'Glúteos', { technique: gp.techLast }),
+                        mkEx('Agachamento sumô com halter', 'Glúteos'),
+                        mkEx('Mesa flexora', 'Pernas / Inferiores'),
+                        mkEx('Glúteo coice polia / caneleira', 'Glúteos'),
+                        mkEx('Abdominal infra', 'Abdômen / Core')
+                    ]};
+                    templates = [a, b, c];
+                    week = { seg: a.id, ter: b.id, qua: c.id, qui: '', sex: a.id, sab: c.id, dom: '' };
+                } else {
+                    const a = { id: `wt_${ts}_a`, name: `Treino A — Push Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(benchMain, 'Peito'),
+                        mkEx('Supino inclinado com halteres', 'Peito'),
+                        mkEx('Crucifixo com halteres', 'Peito', { technique: gp.techLast }),
+                        mkEx('Desenvolvimento com halteres', 'Ombros'),
+                        mkEx('Elevação lateral com halteres', 'Ombros'),
+                        mkEx('Tríceps testa com barra W', 'Tríceps')
+                    ]};
+                    const b = { id: `wt_${ts}_b`, name: `Treino B — Pull Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(pullMain, 'Costas'),
+                        mkEx(rowMain, 'Costas'),
+                        mkEx('Remada unilateral com halter (serrote)', 'Costas'),
+                        mkEx('Crucifixo inverso com halteres', 'Ombros'),
+                        mkEx('Rosca direta com barra', 'Bíceps', { technique: gp.techLast }),
+                        mkEx('Rosca martelo com halteres', 'Bíceps')
+                    ]};
+                    const c = { id: `wt_${ts}_c`, name: `Treino C — Legs & Core Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(sqMain, 'Pernas / Inferiores'),
+                        mkEx(hingeMain, 'Pernas / Inferiores'),
+                        mkEx(lungeMain, 'Pernas / Inferiores'),
+                        mkEx('Elevação pélvica com barra', 'Glúteos'),
+                        mkEx('Panturrilha em pé com halter', 'Panturrilha'),
+                        mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                    ]};
+                    templates = [a, b, c];
+                    week = { seg: a.id, ter: b.id, qua: c.id, qui: '', sex: a.id, sab: b.id, dom: '' };
+                }
             } else if (split === 'ABCD') {
-                const a = { id: `wt_${ts}_a`, name: `Treino A — Peito & Tríceps (${gp.label})`, transitionSec: 60, exercises: [
-                    mkEx('Supino reto', 'Peito'), mkEx('Supino inclinado', 'Peito'), mkEx('Crossover', 'Peito', { technique: 'dropset' }),
-                    mkEx('Tríceps testa', 'Tríceps'), mkEx('Tríceps corda', 'Tríceps', { technique: 'restpause' })
-                ]};
-                const b = { id: `wt_${ts}_b`, name: `Treino B — Costas & Bíceps (${gp.label})`, transitionSec: 60, exercises: [
-                    mkEx('Barra fixa', 'Costas'), mkEx('Remada curvada', 'Costas'), mkEx('Pulldown', 'Costas'),
-                    mkEx('Rosca direta', 'Bíceps'), mkEx('Rosca alternada', 'Bíceps', { technique: 'dropset' })
-                ]};
-                const c = { id: `wt_${ts}_c`, name: `Treino C — Pernas Completo (${gp.label})`, transitionSec: 60, exercises: [
-                    mkEx('Agachamento livre', 'Pernas / Inferiores'), mkEx('Leg press', 'Pernas / Inferiores'),
-                    mkEx('Cadeira extensora', 'Pernas / Inferiores', { technique: 'dropset' }), mkEx('Stiff', 'Pernas / Inferiores'),
-                    mkEx('Panturrilha em pé', 'Panturrilha')
-                ]};
-                const d = { id: `wt_${ts}_d`, name: `Treino D — Ombros, Trapézio & Core (${gp.label})`, transitionSec: 60, exercises: [
-                    mkEx('Desenvolvimento militar', 'Ombros'), mkEx('Elevação lateral', 'Ombros', { technique: 'restpause' }),
-                    mkEx('Crucifixo inverso', 'Ombros'), mkEx('Encolhimento', 'Trapézio'), mkEx('Abdominal', 'Abdômen / Core')
-                ]};
-                templates = [a, b, c, d];
-                week = { seg: a.id, ter: b.id, qua: '', qui: c.id, sex: d.id, sab: '', dom: '' };
+                if (isFemale) {
+                    const a = { id: `wt_${ts}_a`, name: `A — Quadríceps & Core (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(sqMain, 'Pernas / Inferiores'), mkEx(lungeMain, 'Pernas / Inferiores'), mkEx('Agachamento Goblet com halter', 'Pernas / Inferiores'),
+                        mkEx('Cadeira extensora', 'Pernas / Inferiores', { technique: gp.techLast }), mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                    ]};
+                    const b = { id: `wt_${ts}_b`, name: `B — Superiores Push/Pull (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx('Supino inclinado com halteres', 'Peito'), mkEx(rowMain, 'Costas'), mkEx('Desenvolvimento com halteres', 'Ombros'),
+                        mkEx('Elevação lateral com halteres', 'Ombros'), mkEx('Tríceps francês com halter', 'Tríceps')
+                    ]};
+                    const c = { id: `wt_${ts}_c`, name: `C — Glúteos & Posterior (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx('Elevação pélvica com barra', 'Glúteos'), mkEx(hingeMain, 'Pernas / Inferiores'), mkEx('Agachamento sumô com halter', 'Glúteos'),
+                        mkEx('Mesa flexora', 'Pernas / Inferiores', { technique: gp.techLast }), mkEx('Panturrilha em pé com halter', 'Panturrilha')
+                    ]};
+                    const d = { id: `wt_${ts}_d`, name: `D — Inferiores Metabólico & Braços (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx('Passada com halteres', 'Glúteos'), mkEx('Elevação pélvica unilateral', 'Glúteos'),
+                        mkEx('Remada unilateral com halter', 'Costas'), mkEx('Rosca alternada com halteres', 'Bíceps'), mkEx('Abdominal supra', 'Abdômen / Core')
+                    ]};
+                    templates = [a, b, c, d];
+                    week = { seg: a.id, ter: b.id, qua: '', qui: c.id, sex: d.id, sab: '', dom: '' };
+                } else {
+                    const a = { id: `wt_${ts}_a`, name: `A — Peito & Tríceps Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(benchMain, 'Peito'), mkEx('Supino inclinado com halteres', 'Peito'), mkEx('Crucifixo com halteres', 'Peito', { technique: gp.techLast }),
+                        mkEx('Tríceps testa com barra W', 'Tríceps'), mkEx('Tríceps francês com halter', 'Tríceps')
+                    ]};
+                    const b = { id: `wt_${ts}_b`, name: `B — Costas & Bíceps Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(pullMain, 'Costas'), mkEx(rowMain, 'Costas'), mkEx('Remada unilateral com halter', 'Costas'),
+                        mkEx('Rosca direta com barra', 'Bíceps'), mkEx('Rosca martelo com halteres', 'Bíceps', { technique: gp.techLast })
+                    ]};
+                    const c = { id: `wt_${ts}_c`, name: `C — Pernas Completo Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(sqMain, 'Pernas / Inferiores'), mkEx(hingeMain, 'Pernas / Inferiores'),
+                        mkEx(lungeMain, 'Pernas / Inferiores'), mkEx('Elevação pélvica com barra', 'Glúteos'),
+                        mkEx('Panturrilha em pé com halter', 'Panturrilha')
+                    ]};
+                    const d = { id: `wt_${ts}_d`, name: `D — Ombros, Trapézio & Core (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx('Desenvolvimento militar com barra', 'Ombros'), mkEx('Elevação lateral com halteres', 'Ombros', { technique: gp.techLast }),
+                        mkEx('Crucifixo inverso com halteres', 'Ombros'), mkEx('Encolhimento com halteres', 'Trapézio'), mkEx('Abdominal supra', 'Abdômen / Core')
+                    ]};
+                    templates = [a, b, c, d];
+                    week = { seg: a.id, ter: b.id, qua: '', qui: c.id, sex: d.id, sab: '', dom: '' };
+                }
             } else if (split === 'ABCDE') {
-                const a = { id: `wt_${ts}_a`, name: `A — Peito (${gp.label})`, transitionSec: 60, exercises: [
-                    mkEx('Supino reto', 'Peito'), mkEx('Supino inclinado halteres', 'Peito'), mkEx('Crucifixo máquina', 'Peito'), mkEx('Crossover', 'Peito', { technique: 'dropset' })
-                ]};
-                const b = { id: `wt_${ts}_b`, name: `B — Costas (${gp.label})`, transitionSec: 60, exercises: [
-                    mkEx('Puxada frontal', 'Costas'), mkEx('Remada curvada', 'Costas'), mkEx('Remada unilateral', 'Costas'), mkEx('Pulldown', 'Costas', { technique: 'restpause' })
-                ]};
-                const c = { id: `wt_${ts}_c`, name: `C — Pernas (${gp.label})`, transitionSec: 60, exercises: [
-                    mkEx('Agachamento livre', 'Pernas / Inferiores'), mkEx('Leg press', 'Pernas / Inferiores'), mkEx('Cadeira extensora', 'Pernas / Inferiores', { technique: 'dropset' }), mkEx('Mesa flexora', 'Pernas / Inferiores'), mkEx('Panturrilha', 'Panturrilha')
-                ]};
-                const d = { id: `wt_${ts}_d`, name: `D — Ombros & Trapézio (${gp.label})`, transitionSec: 60, exercises: [
-                    mkEx('Desenvolvimento', 'Ombros'), mkEx('Elevação lateral', 'Ombros', { technique: 'dropset' }), mkEx('Elevação frontal', 'Ombros'), mkEx('Encolhimento', 'Trapézio')
-                ]};
-                const e = { id: `wt_${ts}_e`, name: `E — Braços & Core (${gp.label})`, transitionSec: 60, exercises: [
-                    mkEx('Rosca direta', 'Bíceps', { technique: 'biset' }), mkEx('Tríceps testa', 'Tríceps'),
-                    mkEx('Rosca martelo', 'Bíceps', { technique: 'biset' }), mkEx('Tríceps corda', 'Tríceps'),
-                    mkEx('Abdominal', 'Abdômen / Core')
-                ]};
-                templates = [a, b, c, d, e];
-                week = { seg: a.id, ter: b.id, qua: c.id, qui: d.id, sex: e.id, sab: '', dom: '' };
+                if (isFemale) {
+                    const a = { id: `wt_${ts}_a`, name: `A — Quadríceps Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(sqMain, 'Pernas / Inferiores'), mkEx(lungeMain, 'Pernas / Inferiores'), mkEx('Agachamento Goblet com halter', 'Pernas / Inferiores'), mkEx('Cadeira extensora', 'Pernas / Inferiores', { technique: gp.techLast })
+                    ]};
+                    const b = { id: `wt_${ts}_b`, name: `B — Costas, Ombros & Bíceps (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(rowMain, 'Costas'), mkEx(pullMain, 'Costas'), mkEx('Desenvolvimento com halteres', 'Ombros'), mkEx('Elevação lateral com halteres', 'Ombros'), mkEx('Rosca alternada com halteres', 'Bíceps')
+                    ]};
+                    const c = { id: `wt_${ts}_c`, name: `C — Glúteos Foco Total (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx('Elevação pélvica com barra', 'Glúteos'), mkEx('Agachamento sumô com halter', 'Glúteos'), mkEx('Passada com halteres', 'Glúteos'), mkEx('Glúteo coice polia', 'Glúteos', { technique: gp.techLast })
+                    ]};
+                    const d = { id: `wt_${ts}_d`, name: `D — Peito, Tríceps & Core (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx('Supino inclinado com halteres', 'Peito'), mkEx('Crucifixo com halteres', 'Peito'), mkEx('Tríceps francês com halter', 'Tríceps'), mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                    ]};
+                    const e = { id: `wt_${ts}_e`, name: `E — Posteriores & Panturrilha (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(hingeMain, 'Pernas / Inferiores'), mkEx('Mesa flexora', 'Pernas / Inferiores', { technique: gp.techLast }), mkEx('Elevação pélvica unilateral', 'Glúteos'), mkEx('Panturrilha em pé com halter', 'Panturrilha')
+                    ]};
+                    templates = [a, b, c, d, e];
+                    week = { seg: a.id, ter: b.id, qua: c.id, qui: d.id, sex: e.id, sab: '', dom: '' };
+                } else {
+                    const a = { id: `wt_${ts}_a`, name: `A — Peito Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(benchMain, 'Peito'), mkEx('Supino inclinado com halteres', 'Peito'), mkEx('Crucifixo com halteres', 'Peito'), mkEx('Flexão de braço', 'Peito', { technique: gp.techLast })
+                    ]};
+                    const b = { id: `wt_${ts}_b`, name: `B — Costas Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(pullMain, 'Costas'), mkEx(rowMain, 'Costas'), mkEx('Remada unilateral com halter (serrote)', 'Costas'), mkEx('Pullover com halter', 'Costas', { technique: gp.techLast })
+                    ]};
+                    const c = { id: `wt_${ts}_c`, name: `C — Pernas Pesos Livres (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx(sqMain, 'Pernas / Inferiores'), mkEx(hingeMain, 'Pernas / Inferiores'), mkEx(lungeMain, 'Pernas / Inferiores'), mkEx('Panturrilha em pé com halter', 'Panturrilha')
+                    ]};
+                    const d = { id: `wt_${ts}_d`, name: `D — Ombros & Trapézio (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx('Desenvolvimento militar com barra', 'Ombros'), mkEx('Elevação lateral com halteres', 'Ombros', { technique: gp.techLast }), mkEx('Crucifixo inverso com halteres', 'Ombros'), mkEx('Encolhimento com halteres', 'Trapézio')
+                    ]};
+                    const e = { id: `wt_${ts}_e`, name: `E — Braços & Core (${gp.label})`, transitionSec: 60, exercises: [
+                        mkEx('Rosca direta com barra', 'Bíceps', { technique: isSenior ? 'normal' : 'biset' }), mkEx('Tríceps testa com barra W', 'Tríceps'),
+                        mkEx('Rosca martelo com halteres', 'Bíceps', { technique: isSenior ? 'normal' : 'biset' }), mkEx('Tríceps francês com halter', 'Tríceps'),
+                        mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                    ]};
+                    templates = [a, b, c, d, e];
+                    week = { seg: a.id, ter: b.id, qua: c.id, qui: d.id, sex: e.id, sab: '', dom: '' };
+                }
             } else if (split === 'FULLBODY') {
-                const fb = { id: `wt_${ts}_fb`, name: `Full Body — Corpo Inteiro (${gp.label})`, transitionSec: 60, exercises: [
-                    mkEx('Agachamento livre', 'Pernas / Inferiores'),
-                    mkEx('Supino reto', 'Peito'),
-                    mkEx('Remada curvada', 'Costas'),
-                    mkEx('Desenvolvimento halteres', 'Ombros'),
-                    mkEx('Stiff', 'Pernas / Inferiores'),
-                    mkEx('Abdominal', 'Abdômen / Core')
+                const fb = { id: `wt_${ts}_fb`, name: `Full Body Pesos Livres (${gp.label}${isFemale ? ' • Foco Inferiores' : ''})`, transitionSec: 60, exercises: isFemale ? [
+                    mkEx(sqMain, 'Pernas / Inferiores'),
+                    mkEx('Elevação pélvica com barra', 'Glúteos'),
+                    mkEx(hingeMain, 'Pernas / Inferiores'),
+                    mkEx('Supino inclinado com halteres', 'Peito'),
+                    mkEx(rowMain, 'Costas'),
+                    mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                ] : [
+                    mkEx(sqMain, 'Pernas / Inferiores'),
+                    mkEx(benchMain, 'Peito'),
+                    mkEx(rowMain, 'Costas'),
+                    mkEx(hingeMain, 'Pernas / Inferiores'),
+                    mkEx('Desenvolvimento com halteres', 'Ombros'),
+                    mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
                 ]};
                 templates = [fb];
                 week = { seg: fb.id, ter: '', qua: fb.id, qui: '', sex: fb.id, sab: '', dom: '' };
             } else if (split === 'HIBRIDO') {
-                const h1 = { id: `wt_${ts}_h1`, name: `Híbrido A — Corda + Força Superior + Corrida`, transitionSec: 60, exercises: [
-                    mkCardio('corda', 'Aquecimento Pular Corda', 5, 0, 1, 0, 'Ritmo leve p/ elevar FC'),
-                    mkEx('Supino reto', 'Peito'),
-                    mkEx('Puxada frontal', 'Costas'),
-                    mkEx('Desenvolvimento halteres', 'Ombros'),
-                    mkEx('Tríceps corda', 'Tríceps', { technique: 'biset' }),
-                    mkEx('Rosca direta', 'Bíceps'),
-                    mkCardio('corrida', 'Corrida Contínua Zona 2', 20, 3.5, 1, 0, 'Ritmo confortável')
+                const warmCardio = isSenior
+                    ? mkCardio('caminhada', 'Aquecimento Caminhada Inclinada', 8, 0.7, 1, 0, 'Mobilidade e aquecimento articular')
+                    : mkCardio('corda', 'Aquecimento Pular Corda', 5, 0, 1, 0, 'Ritmo leve p/ coordenação e FC');
+                const h1 = { id: `wt_${ts}_h1`, name: `Híbrido A — Força Pesos Livres + Corrida`, transitionSec: 60, exercises: [
+                    warmCardio,
+                    mkEx(benchMain, 'Peito'),
+                    mkEx(rowMain, 'Costas'),
+                    mkEx('Desenvolvimento com halteres', 'Ombros'),
+                    mkCardio(isSenior ? 'caminhada' : 'corrida', isSenior ? 'Caminhada Rápida Zona 2' : 'Corrida Contínua Zona 2', 20, isSenior ? 2.0 : 3.5, 1, 0, 'Ritmo aeróbico sustentável')
                 ]};
-                const h2 = { id: `wt_${ts}_h2`, name: `Híbrido B — Força Inferior + Bike`, transitionSec: 60, exercises: [
-                    mkEx('Agachamento livre', 'Pernas / Inferiores'),
-                    mkEx('Stiff', 'Pernas / Inferiores'),
-                    mkEx('Afundo', 'Pernas / Inferiores'),
-                    mkEx('Panturrilha', 'Panturrilha'),
-                    mkCardio('bicicleta', 'Bicicleta / Spinning', 25, 10, 1, 0, 'Cadência constante 85-95 rpm')
+                const h2 = { id: `wt_${ts}_h2`, name: `Híbrido B — Inferiores Pesos Livres + Bike`, transitionSec: 60, exercises: [
+                    mkEx(sqMain, 'Pernas / Inferiores'),
+                    mkEx(hingeMain, 'Pernas / Inferiores'),
+                    mkEx(isFemale ? 'Elevação pélvica com barra' : lungeMain, isFemale ? 'Glúteos' : 'Pernas / Inferiores'),
+                    mkCardio('bicicleta', 'Bicicleta / Spinning', 25, 10, 1, 0, 'Cadência constante 80–95 rpm')
                 ]};
-                const h3 = { id: `wt_${ts}_h3`, name: `Híbrido C — Natação / Endurance + Core`, transitionSec: 45, exercises: [
-                    mkCardio('natacao', 'Natação Contínua ou Tiros 100m', 30, 1.0, 1, 0, 'Crawl / regenerativo'),
-                    mkEx('Prancha', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
+                const h3 = { id: `wt_${ts}_h3`, name: `Híbrido C — Natação + Core`, transitionSec: 45, exercises: [
+                    mkCardio('natacao', 'Natação Contínua ou Séries 100m', 30, 1.0, 1, 0, 'Crawl / baixo impacto articular'),
+                    mkEx('Prancha isométrica', 'Abdômen / Core', { sets: 3, reps: 1, repSec: 45, restSec: 45, technique: 'isometria' })
                 ]};
-                const h4 = { id: `wt_${ts}_h4`, name: `Híbrido D — Corrida Longão / Intervalado`, transitionSec: 30, exercises: [
-                    mkCardio('corrida', 'Corrida 5km–10km', 40, 7.0, 1, 0, 'Ritmo progressivo')
+                const h4 = { id: `wt_${ts}_h4`, name: `Híbrido D — Endurance / Longão`, transitionSec: 30, exercises: [
+                    mkCardio(isSenior ? 'bicicleta' : 'corrida', isSenior ? 'Pedalada Leve Contínua' : 'Corrida 5km–10km', 40, isSenior ? 14 : 7.0, 1, 0, 'Ritmo progressivo')
                 ]};
                 templates = [h1, h2, h3, h4];
                 week = { seg: h1.id, ter: h2.id, qua: h3.id, qui: h1.id, sex: h2.id, sab: h4.id, dom: '' };
             } else if (split === 'CROSS_CALI') {
-                const c1 = { id: `wt_${ts}_c1`, name: `Calistenia & Crossfit A — Upper + Corda`, transitionSec: 45, exercises: [
-                    mkCardio('corda', 'Pular Corda (Double/Single Unders)', 3, 0, 3, 60, '3 rounds de 3 min'),
-                    mkEx('Flexão de braço', 'Calistenia', { technique: 'restpause' }),
-                    mkEx('Barra fixa', 'Calistenia'),
-                    mkEx('Mergulho paralelas', 'Calistenia'),
-                    mkCardio('crossfit_wod', 'WOD AMRAP 12 min (Burpee + Kettlebell)', 12, 0, 1, 0, 'Máximo de rounds')
+                const c1 = { id: `wt_${ts}_c1`, name: `Calistenia & Funcional A — Upper + Cardio`, transitionSec: 45, exercises: [
+                    isSenior
+                        ? mkCardio('remo', 'Remo / Elíptico Aquecimento', 8, 0, 1, 0, 'Ritmo controlado')
+                        : mkCardio('corda', 'Pular Corda (3 rounds)', 3, 0, 3, 60, '3x3 min com 60s pausa'),
+                    mkEx('Flexão de braço', 'Calistenia', { technique: (isSenior || isTeen) ? 'normal' : 'restpause' }),
+                    mkEx(pullMain, 'Calistenia'),
+                    mkEx('Remada com halteres', 'Costas'),
+                    mkCardio('crossfit_wod', isSenior ? 'Circuito Funcional Controlado 10 min' : 'WOD AMRAP 12 min (Kettlebell + Core)', 12, 0, 1, 0, 'Priorizar técnica perfeita')
                 ]};
-                const c2 = { id: `wt_${ts}_c2`, name: `Calistenia & Crossfit B — Lower + Corrida`, transitionSec: 45, exercises: [
-                    mkEx('Agachamento', 'Calistenia', { technique: 'emom_amrap' }),
-                    mkEx('Afundo', 'Pernas / Inferiores'),
-                    mkEx('Abdominal', 'Abdômen / Core'),
-                    mkCardio('corrida', 'Tiros de Corrida 400m', 2, 0.4, 6, 90, '6x400m com 90s pausa')
+                const c2 = { id: `wt_${ts}_c2`, name: `Calistenia & Funcional B — Lower + Corrida`, transitionSec: 45, exercises: [
+                    mkEx(sqMain, 'Calistenia'),
+                    mkEx(lungeMain, 'Pernas / Inferiores'),
+                    mkEx('Elevação pélvica com barra', 'Glúteos'),
+                    mkCardio(isSenior ? 'caminhada' : 'corrida', isSenior ? 'Caminhada Inclinada 20 min' : 'Tiros de Corrida 400m (6x)', isSenior ? 20 : 2, isSenior ? 2.0 : 0.4, isSenior ? 1 : 6, isSenior ? 0 : 90, 'Controle respiratório')
                 ]};
                 templates = [c1, c2];
                 week = { seg: c1.id, ter: c2.id, qua: '', qui: c1.id, sex: c2.id, sab: '', dom: '' };
@@ -6232,7 +6535,7 @@ service cloud.firestore {
 
             if (goal === 'emagrecimento' && split !== 'HIBRIDO' && split !== 'CROSS_CALI') {
                 templates.forEach(t => {
-                    t.exercises.push(mkCardio('corda', 'Finalizador Metabólico (Corda / HIIT)', 10, 0, 1, 0, 'Ritmo intenso'));
+                    t.exercises.push(mkCardio(isSenior ? 'caminhada' : 'corda', isSenior ? 'Caminhada Inclinada Finalizadora' : 'Finalizador Metabólico (Corda / HIIT)', 10, 0, 1, 0, 'Controle de FC'));
                 });
             }
 
@@ -6242,7 +6545,7 @@ service cloud.firestore {
             cancelBuilderExerciseEdit();
             saveState();
             renderWorkoutBuilder();
-            showToast(`Modelo semanal ${split} (${gp.label}) aplicado com ${templates.length} ficha(s)!`, 'success');
+            showToast(`Modelo ${split} (${gp.label} • ${sexLabel} • ${age} anos) aplicado!`, 'success');
         }
 
         function calcExerciseDurationSec(ex) {
@@ -6366,8 +6669,11 @@ service cloud.firestore {
 
             const cat = catSel ? catSel.value : '';
             const tokens = normalizeSearchText(searchEl ? searchEl.value : '').trim().split(/\s+/).filter(Boolean);
+            const ageFilterOn = document.getElementById('wb-age-filter-enabled')?.checked;
+            const age = parseInt(document.getElementById('wb-client-age')?.value) || Number(appState.profile?.age) || 30;
             const filtered = DRIVE_WORKOUT_GIFS.filter(g => {
                 if (cat && g.c !== cat) return false;
+                if (ageFilterOn && !isExerciseSuitableForAge(g.n, g.c, age)) return false;
                 if (tokens.length === 0) return true;
                 const hay = normalizeSearchText(`${g.n} ${g.c}`);
                 return tokens.every(t => hay.includes(t));
@@ -6423,8 +6729,14 @@ service cloud.firestore {
             }
             document.getElementById('wb-ex-gif').value = `https://drive.google.com/file/d/${gifId}/view`;
             document.getElementById('wb-gif-linked-pill')?.classList.remove('hidden');
+            const joint = classifyJointType(name, cat);
+            const jointSel = document.getElementById('wb-ex-joint');
+            if (jointSel) jointSel.value = joint;
+            const goal = document.getElementById('wb-prog-goal')?.value || 'hipertrofia';
+            const restEl = document.getElementById('wb-ex-rest');
+            if (restEl) restEl.value = getRecommendedRestSec(joint, goal, cat, name);
             updateBuilderExercisePreview();
-            showToast(`"${name}" + GIF preenchidos! Ajuste séries/reps e clique em Adicionar.`, 'success');
+            showToast(`"${name}" (${joint === 'multi' ? 'Multiarticular' : 'Monoarticular'}) + GIF preenchidos!`, 'success');
         }
 
         function previewSelectedLibraryGif() {
@@ -6591,11 +6903,12 @@ service cloud.firestore {
                     blockType: 'sets',
                     name,
                     muscle: document.getElementById('wb-ex-muscle').value,
+                    jointType: document.getElementById('wb-ex-joint')?.value || classifyJointType(name, document.getElementById('wb-ex-muscle').value),
                     technique: document.getElementById('wb-ex-technique')?.value || 'normal',
                     sets: Math.max(1, parseInt(document.getElementById('wb-ex-sets').value) || 3),
                     reps: Math.max(1, parseInt(document.getElementById('wb-ex-reps').value) || 12),
                     repSec: Math.max(0.5, parseFloat(document.getElementById('wb-ex-repsec').value) || 3.5),
-                    restSec: Math.max(0, parseInt(document.getElementById('wb-ex-rest').value) || 60),
+                    restSec: Math.max(0, parseInt(document.getElementById('wb-ex-rest').value) || 90),
                     loadKg: Math.max(0, parseFloat(document.getElementById('wb-ex-load').value) || 0),
                     gifUrl: document.getElementById('wb-ex-gif').value.trim(),
                     notes: document.getElementById('wb-ex-notes').value.trim()
@@ -6633,6 +6946,7 @@ service cloud.firestore {
             } else {
                 setBuilderBlockType('sets');
                 document.getElementById('wb-ex-muscle').value = ex.muscle || 'Peito';
+                if (document.getElementById('wb-ex-joint')) document.getElementById('wb-ex-joint').value = ex.jointType || classifyJointType(ex.name, ex.muscle);
                 if (document.getElementById('wb-ex-technique')) document.getElementById('wb-ex-technique').value = ex.technique || 'normal';
                 document.getElementById('wb-ex-sets').value = ex.sets;
                 document.getElementById('wb-ex-reps').value = ex.reps;
@@ -6739,6 +7053,7 @@ service cloud.firestore {
 
             const tpl = getActiveWorkoutTemplate();
             const stats = calcWorkoutTemplateStats(tpl);
+            updateAgePrescriptionGuidance();
             renderWeeklyScheduleGrid();
 
             // Render routine selector pills
@@ -6824,6 +7139,7 @@ service cloud.firestore {
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="text-sm font-bold text-white truncate">${escapeHtml(ex.name)}</span>
                                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">${escapeHtml(isCardio ? cardioMeta.label : (ex.muscle || 'Geral'))}</span>
+                                ${!isCardio ? `<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded ${(ex.jointType || classifyJointType(ex.name, ex.muscle)) === 'multi' ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-slate-800 text-slate-300 border border-slate-700'}">${(ex.jointType || classifyJointType(ex.name, ex.muscle)) === 'multi' ? 'Multiarticular' : 'Monoarticular'}</span>` : ''}
                                 ${tech ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${tech.badge}">${tech.label}</span>` : ''}
                                 ${media ? `<button type="button" onclick="openWorkoutGifModal('${ex.id}')" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25"><i class="fa-solid fa-play mr-0.5"></i>Ver GIF</button>` : ''}
                             </div>
@@ -6848,6 +7164,206 @@ service cloud.firestore {
             }).join('');
 
             updateBuilderExercisePreview();
+        }
+
+        // =========================================================================
+        // 9. EXPORTAÇÃO PROFISSIONAL (PDF, PNG & FICHA INTERATIVA COM GIFS + RECORDES)
+        // =========================================================================
+        const CREF_SIGNATURE = 'Wagner Oliveira • Bacharel em Educação Física • CREF 5728-G/AL';
+
+        function getPrescriptionHeaderMeta() {
+            const clientName = (document.getElementById('wb-client-name')?.value || '').trim() || unlockedVaultUser || 'Aluno';
+            const sex = document.getElementById('wb-client-sex')?.value || appState.profile?.sex || 'M';
+            const age = parseInt(document.getElementById('wb-client-age')?.value) || Number(appState.profile?.age) || 30;
+            const goalSel = document.getElementById('wb-prog-goal');
+            const goalLabel = goalSel ? goalSel.options[goalSel.selectedIndex].text.replace(/^[^\wÀ-ÿ]+\s*/, '') : 'Hipertrofia';
+            const todayBr = formatDateBR(getDateOffsetStr(0));
+            return { clientName, sexLabel: sex === 'F' ? 'Feminino' : 'Masculino', age, goalLabel, todayBr };
+        }
+
+        function buildPrintableWorkoutHTML(includeAnimatedGifs = false) {
+            const tpl = getActiveWorkoutTemplate();
+            const stats = calcWorkoutTemplateStats(tpl);
+            const meta = getPrescriptionHeaderMeta();
+
+            const weekHtml = WEEKDAYS_META.map(d => {
+                const tid = (appState.weeklySchedule || {})[d.key] || '';
+                const t = (appState.workoutTemplates || []).find(x => x.id === tid);
+                return `<div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:6px 8px;text-align:center;">
+                    <div style="font-size:10px;font-weight:700;color:#38bdf8;text-transform:uppercase;">${d.label}</div>
+                    <div style="font-size:10px;color:${t ? '#f8fafc' : '#64748b'};margin-top:2px;">${t ? escapeHtml(t.name.split('—')[0].trim()) : 'Descanso'}</div>
+                </div>`;
+            }).join('');
+
+            const rowsHtml = tpl.exercises.map((ex, idx) => {
+                const d = calcExerciseDurationSec(ex);
+                const isCardio = ex.blockType === 'cardio';
+                const joint = isCardio ? 'Cardio / Condic.' : ((ex.jointType || classifyJointType(ex.name, ex.muscle)) === 'multi' ? 'Multiarticular' : 'Monoarticular');
+                const tech = (!isCardio && ex.technique && ex.technique !== 'normal' && TECHNIQUE_META[ex.technique]) ? TECHNIQUE_META[ex.technique].label : 'Tradicional';
+                const media = (!isCardio && includeAnimatedGifs) ? resolveWorkoutMedia(ex.gifUrl) : null;
+                const gifCell = includeAnimatedGifs
+                    ? `<td style="padding:10px;border-bottom:1px solid #1e293b;width:110px;text-align:center;">
+                        ${media
+                            ? `<img src="${escapeHtml(media.imgUrl)}" alt="${escapeHtml(ex.name)}" style="width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid #334155;" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';">
+                               <a href="${escapeHtml(media.openUrl)}" target="_blank" style="display:none;font-size:11px;color:#34d399;text-decoration:underline;">Abrir GIF</a>`
+                            : `<span style="font-size:11px;color:#64748b;">—</span>`}
+                       </td>`
+                    : '';
+                const prescription = isCardio
+                    ? `${(ex.rounds || 1) > 1 ? `${ex.rounds}× ` : ''}${ex.durationMin} min${ex.distanceKm > 0 ? ` (${ex.distanceKm} km)` : ''}`
+                    : `${ex.sets} × ${ex.reps} reps${ex.loadKg > 0 ? ` • ${ex.loadKg} kg` : ''}`;
+                return `
+                    <tr>
+                        ${gifCell}
+                        <td style="padding:10px;border-bottom:1px solid #1e293b;">
+                            <div style="font-weight:700;color:#f8fafc;font-size:13px;">${idx + 1}. ${escapeHtml(ex.name)}</div>
+                            <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${escapeHtml(ex.muscle || 'Geral')} • ${joint}</div>
+                            ${ex.notes ? `<div style="font-size:11px;color:#38bdf8;margin-top:3px;">Obs: ${escapeHtml(ex.notes)}</div>` : ''}
+                        </td>
+                        <td style="padding:10px;border-bottom:1px solid #1e293b;font-weight:700;color:#fbbf24;font-size:12px;">${prescription}</td>
+                        <td style="padding:10px;border-bottom:1px solid #1e293b;color:#cbd5e1;font-size:12px;">${ex.restSec > 0 ? `${ex.restSec}s` : '—'}</td>
+                        <td style="padding:10px;border-bottom:1px solid #1e293b;color:#a7f3d0;font-size:11px;font-weight:600;">${escapeHtml(tech)}</td>
+                        <td style="padding:10px;border-bottom:1px solid #1e293b;color:#34d399;font-weight:700;font-size:12px;">${formatSecToClock(d.totalSec)}</td>
+                    </tr>`;
+            }).join('');
+
+            return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${escapeHtml(tpl.name)} — BioTrack Pro</title>
+                <style>
+                    body { font-family: 'Segoe UI', Inter, Arial, sans-serif; background:#090d16; color:#f1f5f9; margin:0; padding:24px; }
+                    .wrap { max-width:960px; margin:0 auto; background:#0f172a; border:1px solid #1e293b; border-radius:16px; padding:24px; }
+                    table { width:100%; border-collapse:collapse; margin-top:16px; }
+                    th { text-align:left; font-size:11px; text-transform:uppercase; color:#94a3b8; padding:10px; border-bottom:2px solid #334155; }
+                    @media print { body { background:#fff; color:#0f172a; padding:0; } .wrap { background:#fff; border:none; } th, td, div { color:#0f172a !important; } }
+                </style></head><body>
+                <div class="wrap">
+                    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #10b981;padding-bottom:14px;gap:12px;flex-wrap:wrap;">
+                        <div>
+                            <div style="font-size:20px;font-weight:800;color:#10b981;">BioTrack Pro — Prescrição de Treinamento</div>
+                            <div style="font-size:15px;font-weight:700;color:#f8fafc;margin-top:4px;">${escapeHtml(tpl.name)}</div>
+                        </div>
+                        <div style="text-align:right;font-size:11px;color:#cbd5e1;">
+                            <div><strong>Aluno:</strong> ${escapeHtml(meta.clientName)} (${meta.sexLabel}, ${meta.age} anos)</div>
+                            <div><strong>Objetivo:</strong> ${escapeHtml(meta.goalLabel)} • <strong>Data:</strong> ${meta.todayBr}</div>
+                            <div style="color:#34d399;font-weight:700;margin-top:2px;">Tempo Estimado: ${formatSecToClock(stats.totalSec)} • ${stats.totalSets} séries • ~${stats.kcal} kcal</div>
+                        </div>
+                    </div>
+                    <div style="margin-top:14px;">
+                        <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:6px;text-transform:uppercase;">Programação Semanal</div>
+                        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;">${weekHtml}</div>
+                    </div>
+                    <table>
+                        <thead><tr>
+                            ${includeAnimatedGifs ? '<th>Demonstração (GIF)</th>' : ''}
+                            <th>Exercício / Grupo</th>
+                            <th>Séries × Reps / Carga</th>
+                            <th>Descanso</th>
+                            <th>Técnica</th>
+                            <th>Tempo</th>
+                        </tr></thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                    <div style="margin-top:24px;padding-top:14px;border-top:1px solid #334155;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;flex-wrap:wrap;gap:8px;">
+                        <div><strong>Profissional Responsável / Desenvolvedor:</strong> ${CREF_SIGNATURE}</div>
+                        <div>Gerado via BioTrack Pro</div>
+                    </div>
+                </div></body></html>`;
+        }
+
+        function exportWorkoutPDF() {
+            const tpl = getActiveWorkoutTemplate();
+            if (!tpl.exercises || tpl.exercises.length === 0) {
+                showToast('Adicione exercícios antes de exportar a ficha.', 'error');
+                return;
+            }
+            const win = window.open('', '_blank', 'width=980,height=780');
+            if (!win) { showToast('Permita pop-ups para gerar o PDF.', 'error'); return; }
+            win.document.write(buildPrintableWorkoutHTML(false));
+            win.document.close();
+            setTimeout(() => { win.focus(); win.print(); }, 400);
+        }
+
+        function exportWorkoutAnimatedHTML() {
+            const tpl = getActiveWorkoutTemplate();
+            if (!tpl.exercises || tpl.exercises.length === 0) {
+                showToast('Adicione exercícios antes de exportar a ficha com GIFs.', 'error');
+                return;
+            }
+            const htmlDoc = buildPrintableWorkoutHTML(true);
+            const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const slug = normalizeSearchText(tpl.name).replace(/[^a-z0-9]+/g, '_').slice(0, 40);
+            a.href = url;
+            a.download = `ficha_treino_com_gifs_${slug}.html`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+            showToast('Ficha interativa com GIFs animados baixada! Envie o arquivo ao aluno.', 'success');
+        }
+
+        async function exportElementAsPNG(el, filename) {
+            if (typeof html2canvas === 'undefined') {
+                showToast('Biblioteca de imagem ainda carregando. Tente novamente em 2 segundos.', 'error');
+                return;
+            }
+            if (!el) return;
+            showToast('Gerando imagem PNG em alta resolução...', 'info');
+            try {
+                const canvas = await html2canvas(el, {
+                    backgroundColor: '#090d16',
+                    scale: 2,
+                    useCORS: true,
+                    logging: false
+                });
+                const a = document.createElement('a');
+                a.href = canvas.toDataURL('image/png');
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                showToast('Imagem PNG exportada com sucesso!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Não foi possível gerar o PNG.', 'error');
+            }
+        }
+
+        async function exportWorkoutPNG() {
+            const tpl = getActiveWorkoutTemplate();
+            if (!tpl.exercises || tpl.exercises.length === 0) {
+                showToast('Adicione exercícios antes de exportar a imagem.', 'error');
+                return;
+            }
+            const card = document.getElementById('wb-export-sheet-card');
+            const slug = normalizeSearchText(tpl.name).replace(/[^a-z0-9]+/g, '_').slice(0, 35);
+            await exportElementAsPNG(card, `ficha_treino_${slug}.png`);
+        }
+
+        async function exportRecordsPNG() {
+            const card = document.getElementById('personal-records-card');
+            await exportElementAsPNG(card, `recordes_pessoais_${activePrTab}_${getDateOffsetStr(0)}.png`);
+        }
+
+        function exportRecordsPDF() {
+            const prContainer = document.getElementById('personal-records-container');
+            if (!prContainer) return;
+            const modNames = { running: 'Corrida', cycling: 'Pedalada / Ciclismo', swimming: 'Natação' };
+            const win = window.open('', '_blank', 'width=960,height=760');
+            if (!win) { showToast('Permita pop-ups para gerar o PDF.', 'error'); return; }
+            win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Recordes Pessoais — BioTrack Pro</title>
+                <style>
+                    body { font-family:'Segoe UI',Inter,Arial,sans-serif; background:#090d16; color:#f1f5f9; padding:24px; }
+                    .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:16px; }
+                    .grid > div { background:#0f172a; border:1px solid #334155; border-radius:12px; padding:12px; }
+                    @media print { body { background:#fff; color:#0f172a; } .grid > div { background:#fff; color:#0f172a; } }
+                </style></head><body>
+                <h2 style="margin:0;color:#10b981;">BioTrack Pro — Recordes Pessoais (Top 3 • ${modNames[activePrTab] || activePrTab})</h2>
+                <p style="font-size:12px;color:#94a3b8;margin-top:4px;">Emitido em ${formatDateBR(getDateOffsetStr(0))} • ${CREF_SIGNATURE}</p>
+                <div class="grid">${prContainer.innerHTML}</div>
+                </body></html>`);
+            win.document.close();
+            setTimeout(() => { win.focus(); win.print(); }, 400);
         }
 
         window.onload = function() {
