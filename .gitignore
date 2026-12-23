@@ -1,0 +1,21 @@
+# Strava & Zepp raw exports & temporary files
+strava-export/
+strava_extracted/
+zepp-export/
+export_*.zip
+biotrack-pro-gemini-upload.zip
+strava_activities_import.json
+zepp_data_import.json
+
+# Backups & duplicate local HTML drafts
+*.bak
+biotrack_pro_nutri_o_fisiologia.html
+
+# Python cache
+__pycache__/
+*.pyc
+.venv/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
