@@ -1331,37 +1331,57 @@
                                 </div>
                             </div>
 
-                            <!-- CARDIO / TIME BLOCK FIELDS (for Hybrid Workouts) -->
+                            <!-- CARDIO / TIME & INTERVAL BLOCK FIELDS -->
                             <div id="wb-fields-cardio" class="hidden space-y-3 bg-cyan-500/5 border border-cyan-500/25 rounded-xl p-3">
-                                <div>
-                                    <label class="block text-xs font-semibold text-cyan-300 mb-1">Modalidade Cardio / Condicionamento</label>
-                                    <select id="wb-cardio-mod" onchange="onBuilderCardioModChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
-                                        <option value="corrida">🏃 Corrida (Rua / Esteira)</option>
-                                        <option value="bicicleta">🚴 Bicicleta / Spinning</option>
-                                        <option value="natacao">🏊 Natação</option>
-                                        <option value="corda">🪢 Pular Corda</option>
-                                        <option value="crossfit_wod">🔥 Crossfit / HIIT / WOD</option>
-                                        <option value="remo">🚣 Remo / AirBike / Elíptico</option>
-                                        <option value="caminhada">🚶 Caminhada / Aquecimento</option>
-                                    </select>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-cyan-300 mb-1">Modalidade Cardiorrespiratória</label>
+                                        <select id="wb-cardio-mod" onchange="onBuilderCardioModChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                                            <option value="corrida">🏃 Corrida (Esteira / Rua)</option>
+                                            <option value="bicicleta">🚴 Bicicleta / Spinning</option>
+                                            <option value="natacao">🏊 Natação</option>
+                                            <option value="corda">🪢 Pular Corda</option>
+                                            <option value="crossfit_wod">🔥 Crossfit / HIIT / WOD</option>
+                                            <option value="remo">🚣 Remo / AirBike / Elíptico</option>
+                                            <option value="caminhada">🚶 Caminhada / Trote</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-cyan-300 mb-1">Método de Treino</label>
+                                        <select id="wb-cardio-type" onchange="onBuilderCardioTypeChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-amber-200 font-semibold focus:outline-none focus:border-cyan-500">
+                                            <option value="continuo">Contínuo (ritmo constante)</option>
+                                            <option value="intervalado">⚡ Intervalado (Tiros + Recuperação)</option>
+                                        </select>
+                                    </div>
                                 </div>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+
+                                <!-- Execução / Estímulo -->
+                                <div class="grid grid-cols-2 gap-2.5">
                                     <div>
-                                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Min / Bloco</label>
-                                        <input type="number" id="wb-cardio-min" min="1" max="240" step="0.5" value="15" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-cyan-500">
+                                        <label id="wb-cardio-min-label" class="block text-[11px] font-semibold text-slate-300 mb-1">Tempo de Execução (min)</label>
+                                        <input type="number" id="wb-cardio-min" min="0.25" max="240" step="0.25" value="20" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-cyan-500">
                                     </div>
                                     <div>
-                                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Blocos/Rounds</label>
-                                        <input type="number" id="wb-cardio-rounds" min="1" max="30" step="1" value="1" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-cyan-500">
+                                        <label id="wb-cardio-speed-label" class="block text-[11px] font-semibold text-slate-300 mb-1">Velocidade (km/h) <span class="text-slate-500 font-normal">(opc.)</span></label>
+                                        <input type="number" id="wb-cardio-speed" min="0" max="60" step="0.5" value="10" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-cyan-300 font-bold text-center focus:outline-none focus:border-cyan-500">
+                                    </div>
+                                </div>
+
+                                <!-- Intervalado: Séries de Intervalos + Recuperação Ativa/Passiva -->
+                                <div id="wb-cardio-interval-box" class="hidden grid grid-cols-3 gap-2 pt-2 border-t border-cyan-500/20">
+                                    <div>
+                                        <label class="block text-[10px] font-semibold text-amber-300 mb-1">Séries / Tiros</label>
+                                        <input type="number" id="wb-cardio-rounds" min="2" max="50" step="1" value="5" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-amber-500">
                                     </div>
                                     <div>
-                                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Descanso (s)</label>
-                                        <input type="number" id="wb-cardio-rest" min="0" max="600" step="5" value="0" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-cyan-500">
+                                        <label class="block text-[10px] font-semibold text-slate-300 mb-1">Recup. (min)</label>
+                                        <input type="number" id="wb-cardio-rec-min" min="0" max="30" step="0.25" value="1" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-cyan-500">
                                     </div>
                                     <div>
-                                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Dist. (km)</label>
-                                        <input type="number" id="wb-cardio-dist" min="0" max="200" step="0.1" value="0" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white font-bold text-center focus:outline-none focus:border-cyan-500">
+                                        <label class="block text-[10px] font-semibold text-slate-300 mb-1" title="0 km/h = descanso parado (passivo); > 0 = recuperação ativa (trote/leve)">Vel. Recup. (km/h)</label>
+                                        <input type="number" id="wb-cardio-rec-speed" min="0" max="50" step="0.5" value="0" oninput="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-sm text-emerald-300 font-bold text-center focus:outline-none focus:border-cyan-500">
                                     </div>
+                                    <p class="col-span-3 text-[10px] text-slate-400">Dica: coloque <strong>Vel. Recup. &gt; 0</strong> para trote/recuperação ativa (ex.: 12 km/h) ou <strong>0</strong> para pausa parada.</p>
                                 </div>
                             </div>
 
@@ -6253,6 +6273,69 @@ service cloud.firestore {
             updateBuilderExercisePreview();
         }
 
+        function onBuilderCardioTypeChange() {
+            const isInt = (document.getElementById('wb-cardio-type')?.value === 'intervalado');
+            document.getElementById('wb-cardio-interval-box')?.classList.toggle('hidden', !isInt);
+            const minLbl = document.getElementById('wb-cardio-min-label');
+            const spdLbl = document.getElementById('wb-cardio-speed-label');
+            if (minLbl) minLbl.textContent = isInt ? 'Tempo por Tiro (min)' : 'Tempo de Execução (min)';
+            if (spdLbl) spdLbl.innerHTML = isInt ? 'Velocidade do Tiro (km/h)' : 'Velocidade (km/h) <span class="text-slate-500 font-normal">(opc.)</span>';
+            updateBuilderExercisePreview();
+        }
+
+        function getCardioMetBySpeed(cardioMod, speedKmh) {
+            const cm = CARDIO_BLOCK_META[cardioMod] || CARDIO_BLOCK_META.corrida;
+            const spd = Number(speedKmh) || 0;
+            if (spd <= 0) return cm.met;
+            if (cardioMod === 'corrida' || cardioMod === 'caminhada') {
+                if (spd < 6.5) return Number(Math.max(3.0, spd * 0.72).toFixed(1));
+                return Number(Math.max(6.0, Math.min(20.0, spd * 0.98)).toFixed(1));
+            }
+            if (cardioMod === 'bicicleta') {
+                if (spd < 16) return 5.8;
+                if (spd < 19) return 6.8;
+                if (spd < 22.5) return 8.0;
+                if (spd < 25.5) return 10.0;
+                return 12.0;
+            }
+            return cm.met;
+        }
+
+        function computeCardioBlockMetrics(ex) {
+            const isInterval = (ex.cardioType === 'intervalado') || ((Number(ex.rounds) || 1) > 1);
+            const rounds = isInterval ? Math.max(2, Number(ex.rounds) || 2) : 1;
+            const execMin = Math.max(0.25, Number(ex.durationMin) || 10);
+            const speedKmh = Math.max(0, Number(ex.speedKmh) || 0);
+            const recMin = isInterval ? Math.max(0, Number(ex.recMin ?? ((Number(ex.restSec) || 0) / 60)) || 0) : 0;
+            const recSpeedKmh = isInterval ? Math.max(0, Number(ex.recSpeedKmh) || 0) : 0;
+
+            const execSec = rounds * execMin * 60;
+            const restTotalSec = Math.max(0, rounds - 1) * recMin * 60;
+            const totalSec = execSec + restTotalSec;
+
+            const distExecKm = speedKmh > 0 ? (speedKmh * (execSec / 3600)) : ((Number(ex.distanceKm) || 0) * rounds);
+            const distRecKm = recSpeedKmh > 0 ? (recSpeedKmh * (restTotalSec / 3600)) : 0;
+            const totalDistKm = Number((distExecKm + distRecKm).toFixed(2));
+
+            const execMet = getCardioMetBySpeed(ex.cardioMod, speedKmh);
+            const recMet = recSpeedKmh > 0 ? getCardioMetBySpeed(ex.cardioMod, recSpeedKmh) : 2.2;
+
+            return { isInterval, rounds, execMin, speedKmh, recMin, recSpeedKmh, execSec, restTotalSec, totalSec, totalDistKm, execMet, recMet };
+        }
+
+        function formatCardioSummaryLine(ex) {
+            const m = computeCardioBlockMetrics(ex);
+            if (m.isInterval) {
+                const spdStr = m.speedKmh > 0 ? ` @ ${m.speedKmh} km/h` : '';
+                const recStr = m.recMin > 0
+                    ? (m.recSpeedKmh > 0 ? ` | Recup. ativa: ${m.recMin} min @ ${m.recSpeedKmh} km/h` : ` | Pausa: ${m.recMin} min`)
+                    : '';
+                return `Intervalado • ${m.rounds}× ${m.execMin} min${spdStr}${recStr}`;
+            }
+            const spdStr = m.speedKmh > 0 ? ` @ ${m.speedKmh} km/h` : '';
+            return `Contínuo • ${m.execMin} min${spdStr}`;
+        }
+
         function onBuilderCardioModChange() {
             const mod = document.getElementById('wb-cardio-mod')?.value || 'corrida';
             const nameEl = document.getElementById('wb-ex-name');
@@ -6783,12 +6866,8 @@ service cloud.firestore {
 
         function calcExerciseDurationSec(ex) {
             if (ex.blockType === 'cardio') {
-                const rounds = Math.max(1, Number(ex.rounds ?? ex.sets) || 1);
-                const durMin = Math.max(0.5, Number(ex.durationMin) || 10);
-                const restSec = Math.max(0, Number(ex.restSec) || 0);
-                const execSec = rounds * durMin * 60;
-                const restTotalSec = Math.max(0, rounds - 1) * restSec;
-                return { execSec, restTotalSec, totalSec: execSec + restTotalSec };
+                const m = computeCardioBlockMetrics(ex);
+                return { execSec: m.execSec, restTotalSec: m.restTotalSec, totalSec: m.totalSec };
             }
             const sets = Math.max(1, Number(ex.sets) || 1);
             const reps = Math.max(1, Number(ex.reps) || 1);
@@ -6830,11 +6909,11 @@ service cloud.firestore {
                 const restMin = d.restTotalSec / 60;
 
                 if (ex.blockType === 'cardio') {
-                    const cm = CARDIO_BLOCK_META[ex.cardioMod] || CARDIO_BLOCK_META.corrida;
-                    totalKcal += computeCorrectedMetKcal(cm.met, execMin, clientProf) + computeCorrectedMetKcal(REST_EPOC_MET, restMin, clientProf);
-                    totalMetMin += (cm.met * execMin) + (REST_EPOC_MET * restMin);
-                    totalDistKm += (Number(ex.distanceKm) || 0) * Math.max(1, Number(ex.rounds ?? ex.sets) || 1);
-                    totalSets += Math.max(1, Number(ex.rounds ?? ex.sets) || 1);
+                    const cm = computeCardioBlockMetrics(ex);
+                    totalKcal += computeCorrectedMetKcal(cm.execMet, cm.execSec / 60, clientProf) + computeCorrectedMetKcal(cm.recMet, cm.restTotalSec / 60, clientProf);
+                    totalMetMin += (cm.execMet * (cm.execSec / 60)) + (cm.recMet * (cm.restTotalSec / 60));
+                    totalDistKm += cm.totalDistKm;
+                    totalSets += cm.rounds;
                 } else {
                     const s = Math.max(1, Number(ex.sets) || 1);
                     const r = Math.max(1, Number(ex.reps) || 1);
@@ -7041,11 +7120,18 @@ service cloud.firestore {
             if (!el) return;
             const blockType = document.getElementById('wb-ex-blocktype')?.value || 'sets';
             if (blockType === 'cardio') {
+                const cardioMod = document.getElementById('wb-cardio-mod')?.value || 'corrida';
+                const cardioType = document.getElementById('wb-cardio-type')?.value || 'continuo';
                 const durationMin = parseFloat(document.getElementById('wb-cardio-min')?.value) || 0;
-                const rounds = parseInt(document.getElementById('wb-cardio-rounds')?.value) || 1;
-                const restSec = parseInt(document.getElementById('wb-cardio-rest')?.value) || 0;
-                const d = calcExerciseDurationSec({ blockType: 'cardio', durationMin, rounds, restSec });
-                el.textContent = `${formatSecToClock(d.totalSec)} (ativo ${formatSecToClock(d.execSec)} + desc ${formatSecToClock(d.restTotalSec)})`;
+                const speedKmh = parseFloat(document.getElementById('wb-cardio-speed')?.value) || 0;
+                const rounds = cardioType === 'intervalado' ? (parseInt(document.getElementById('wb-cardio-rounds')?.value) || 2) : 1;
+                const recMin = cardioType === 'intervalado' ? (parseFloat(document.getElementById('wb-cardio-rec-min')?.value) || 0) : 0;
+                const recSpeedKmh = cardioType === 'intervalado' ? (parseFloat(document.getElementById('wb-cardio-rec-speed')?.value) || 0) : 0;
+                const m = computeCardioBlockMetrics({ blockType: 'cardio', cardioMod, cardioType, durationMin, speedKmh, rounds, recMin, recSpeedKmh });
+                const distTxt = m.totalDistKm > 0 ? ` • ${m.totalDistKm} km` : '';
+                el.textContent = m.isInterval
+                    ? `${formatSecToClock(m.totalSec)} (tiros ${formatSecToClock(m.execSec)} + recup ${formatSecToClock(m.restTotalSec)}${distTxt})`
+                    : `${formatSecToClock(m.totalSec)}${distTxt}`;
                 return;
             }
             const sets = parseInt(document.getElementById('wb-ex-sets').value) || 0;
@@ -7133,20 +7219,30 @@ service cloud.firestore {
             let item;
             if (blockType === 'cardio') {
                 const cardioMod = document.getElementById('wb-cardio-mod')?.value || 'corrida';
-                const rounds = Math.max(1, parseInt(document.getElementById('wb-cardio-rounds')?.value) || 1);
+                const cardioType = document.getElementById('wb-cardio-type')?.value || 'continuo';
+                const rounds = cardioType === 'intervalado' ? Math.max(2, parseInt(document.getElementById('wb-cardio-rounds')?.value) || 2) : 1;
+                const durationMin = Math.max(0.25, parseFloat(document.getElementById('wb-cardio-min')?.value) || 15);
+                const speedKmh = Math.max(0, parseFloat(document.getElementById('wb-cardio-speed')?.value) || 0);
+                const recMin = cardioType === 'intervalado' ? Math.max(0, parseFloat(document.getElementById('wb-cardio-rec-min')?.value) || 0) : 0;
+                const recSpeedKmh = cardioType === 'intervalado' ? Math.max(0, parseFloat(document.getElementById('wb-cardio-rec-speed')?.value) || 0) : 0;
+                const previewM = computeCardioBlockMetrics({ blockType: 'cardio', cardioMod, cardioType, durationMin, speedKmh, rounds, recMin, recSpeedKmh });
                 item = {
                     id: editId || ('wex_' + Date.now()),
                     blockType: 'cardio',
                     cardioMod,
+                    cardioType,
                     name,
                     muscle: 'Cardio',
-                    durationMin: Math.max(0.5, parseFloat(document.getElementById('wb-cardio-min')?.value) || 15),
+                    durationMin,
+                    speedKmh,
                     rounds,
+                    recMin,
+                    recSpeedKmh,
+                    restSec: Math.round(recMin * 60),
+                    distanceKm: previewM.totalDistKm,
                     sets: rounds,
-                    reps: 1,
-                    repSec: 1,
-                    restSec: Math.max(0, parseInt(document.getElementById('wb-cardio-rest')?.value) || 0),
-                    distanceKm: Math.max(0, parseFloat(document.getElementById('wb-cardio-dist')?.value) || 0),
+                    reps: 0,
+                    repSec: 0,
                     loadKg: 0,
                     technique: 'normal',
                     gifUrl: '',
@@ -7193,11 +7289,15 @@ service cloud.firestore {
             document.getElementById('wb-ex-notes').value = ex.notes || '';
             if (ex.blockType === 'cardio') {
                 setBuilderBlockType('cardio');
+                const m = computeCardioBlockMetrics(ex);
                 if (document.getElementById('wb-cardio-mod')) document.getElementById('wb-cardio-mod').value = ex.cardioMod || 'corrida';
-                if (document.getElementById('wb-cardio-min')) document.getElementById('wb-cardio-min').value = ex.durationMin || 15;
-                if (document.getElementById('wb-cardio-rounds')) document.getElementById('wb-cardio-rounds').value = ex.rounds || 1;
-                if (document.getElementById('wb-cardio-rest')) document.getElementById('wb-cardio-rest').value = ex.restSec || 0;
-                if (document.getElementById('wb-cardio-dist')) document.getElementById('wb-cardio-dist').value = ex.distanceKm || 0;
+                if (document.getElementById('wb-cardio-type')) document.getElementById('wb-cardio-type').value = m.isInterval ? 'intervalado' : 'continuo';
+                if (document.getElementById('wb-cardio-min')) document.getElementById('wb-cardio-min').value = m.execMin;
+                if (document.getElementById('wb-cardio-speed')) document.getElementById('wb-cardio-speed').value = m.speedKmh;
+                if (document.getElementById('wb-cardio-rounds')) document.getElementById('wb-cardio-rounds').value = m.isInterval ? m.rounds : 5;
+                if (document.getElementById('wb-cardio-rec-min')) document.getElementById('wb-cardio-rec-min').value = m.recMin;
+                if (document.getElementById('wb-cardio-rec-speed')) document.getElementById('wb-cardio-rec-speed').value = m.recSpeedKmh;
+                onBuilderCardioTypeChange();
             } else {
                 setBuilderBlockType('sets');
                 document.getElementById('wb-ex-muscle').value = ex.muscle || 'Peito';
@@ -7267,9 +7367,9 @@ service cloud.firestore {
             const stats = calcWorkoutTemplateStats(tpl);
             const summaryNotes = tpl.exercises.map(ex => {
                 if (ex.blockType === 'cardio') {
-                    const dist = ex.distanceKm > 0 ? ` • ${ex.distanceKm}km` : '';
-                    const rnd = (ex.rounds || 1) > 1 ? `${ex.rounds}×` : '';
-                    return `${ex.name} (${rnd}${ex.durationMin}min${dist})`;
+                    const cm = computeCardioBlockMetrics(ex);
+                    const dist = cm.totalDistKm > 0 ? ` • ${cm.totalDistKm}km` : '';
+                    return `${ex.name} (${formatCardioSummaryLine(ex)}${dist})`;
                 }
                 const loadStr = ex.loadKg > 0 ? ` ${ex.loadKg}kg` : '';
                 const tech = (ex.technique && ex.technique !== 'normal' && TECHNIQUE_META[ex.technique]) ? ` [${TECHNIQUE_META[ex.technique].label}]` : '';
@@ -7373,12 +7473,14 @@ service cloud.firestore {
                     </div>`;
 
                 const metricsRow = isCardio
-                    ? `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-300 mt-1">
-                        <span class="font-bold text-cyan-300">${(ex.rounds || 1) > 1 ? `${ex.rounds} × ` : ''}${ex.durationMin} min</span>
-                        ${ex.distanceKm > 0 ? `<span class="text-purple-300 font-semibold">${ex.distanceKm} km</span>` : ''}
-                        ${ex.restSec > 0 ? `<span class="text-slate-400"><i class="fa-solid fa-hourglass-half text-[10px] mr-0.5"></i>Desc: ${ex.restSec}s</span>` : ''}
-                        <span class="text-emerald-400 font-semibold"><i class="fa-regular fa-clock text-[10px] mr-0.5"></i>${formatSecToClock(d.totalSec)}</span>
-                       </div>`
+                    ? (() => {
+                        const cm = computeCardioBlockMetrics(ex);
+                        return `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-300 mt-1">
+                            <span class="font-bold text-cyan-300">${escapeHtml(formatCardioSummaryLine(ex))}</span>
+                            ${cm.totalDistKm > 0 ? `<span class="text-purple-300 font-semibold">${cm.totalDistKm} km</span>` : ''}
+                            <span class="text-emerald-400 font-semibold"><i class="fa-regular fa-clock text-[10px] mr-0.5"></i>${formatSecToClock(cm.totalSec)}</span>
+                           </div>`;
+                    })()
                     : `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-300 mt-1">
                         <span class="font-bold text-amber-300">${ex.sets} × ${ex.reps} reps</span>
                         ${ex.loadKg > 0 ? `<span class="text-purple-300 font-semibold">${ex.loadKg} kg</span>` : ''}
@@ -7467,7 +7569,10 @@ service cloud.firestore {
                        </td>`
                     : '';
                 const prescription = isCardio
-                    ? `${(ex.rounds || 1) > 1 ? `${ex.rounds}× ` : ''}${ex.durationMin} min${ex.distanceKm > 0 ? ` (${ex.distanceKm} km)` : ''}`
+                    ? (() => {
+                        const cm = computeCardioBlockMetrics(ex);
+                        return `${formatCardioSummaryLine(ex)}${cm.totalDistKm > 0 ? ` • ${cm.totalDistKm} km` : ''}`;
+                    })()
                     : `${ex.sets} × ${ex.reps} reps${ex.loadKg > 0 ? ` • ${ex.loadKg} kg` : ''}`;
                 return `
                     <tr>
