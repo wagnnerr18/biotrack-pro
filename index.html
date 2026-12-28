@@ -1043,6 +1043,17 @@
                         <div id="wb-age-guidance-text" class="leading-relaxed"></div>
                     </div>
 
+                    <!-- Dynamic Heart Rate Training Zones (Z1–Z5 in BPM by Age - Tanaka) -->
+                    <div class="bg-slate-900/90 border border-rose-500/25 rounded-xl p-3 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-rose-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-heart-pulse"></i> Zonas de Treinamento (FC • Fórmula Tanaka)
+                            </span>
+                            <span id="wb-hr-zones-max" class="text-[10px] font-semibold text-slate-300 bg-slate-950 px-2 py-0.5 rounded-full border border-slate-800">FCmáx est.: 187 bpm</span>
+                        </div>
+                        <div id="wb-hr-zones-strip" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[10px]"></div>
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                         <div class="sm:col-span-5">
                             <label class="block text-[11px] font-semibold text-slate-300 mb-1">Divisão / Modelo Semanal</label>
@@ -1373,6 +1384,18 @@
                                             <option value="intervalado">⚡ Intervalado (Tiros + Recuperação)</option>
                                         </select>
                                     </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-rose-300 mb-1"><i class="fa-solid fa-heart-pulse mr-1"></i> Zona de Treinamento Alvo (FC)</label>
+                                    <select id="wb-cardio-zone" onchange="updateBuilderExercisePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-rose-200 font-semibold focus:outline-none focus:border-rose-500">
+                                        <option value="auto">Automática (conforme modalidade / método)</option>
+                                        <option value="Z1">Z1 — Recuperação Ativa (50–60% FCmáx)</option>
+                                        <option value="Z2">Z2 — Aeróbico Base / Queima (60–70% FCmáx)</option>
+                                        <option value="Z3">Z3 — Aeróbico Moderado / Ritmo (70–80% FCmáx)</option>
+                                        <option value="Z4">Z4 — Limiar Anaeróbio / VO2 (80–90% FCmáx)</option>
+                                        <option value="Z5">Z5 — Máximo / Tiros Anaeróbios (90–100% FCmáx)</option>
+                                    </select>
                                 </div>
 
                                 <!-- Execução / Estímulo -->
@@ -4976,8 +4999,9 @@ service cloud.firestore {
                     ? '<span class="px-1 py-0.5 text-[9px] font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-500/30" title="Editado manualmente"><i class="fa-solid fa-lock"></i></span>'
                     : '';
                 const pm = getActivityPaceMetrics(ex);
+                const hrZone = ex.avgHr > 0 ? getHrZoneForBpm(ex.avgHr, appState.profile?.maxHr || Math.round(208 - 0.7 * (appState.profile?.age || 30))) : null;
                 const hrLine = ex.avgHr > 0
-                    ? `<span class="text-rose-400">FC ${ex.avgHr}${ex.maxHr > 0 ? '/' + ex.maxHr : ''} bpm</span>`
+                    ? `<span class="text-rose-400">FC ${ex.avgHr}${ex.maxHr > 0 ? '/' + ex.maxHr : ''} bpm</span>${hrZone ? `<span class="px-1.5 py-0.5 text-[9px] font-bold rounded border ${hrZone.cls}">${hrZone.key}</span>` : ''}`
                     : '';
                 const detailLine = (pm.isEndurance && (pm.avgLabel || pm.bestLabel || hrLine))
                     ? `<div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] text-slate-400 mt-1">
@@ -6222,6 +6246,65 @@ service cloud.firestore {
             };
         }
 
+        function computeTrainingZones(age, customMaxHr = 0) {
+            const a = Number(age) || 30;
+            const maxHr = (customMaxHr && customMaxHr >= 120) ? Math.round(customMaxHr) : Math.round(208 - (0.7 * a));
+            return {
+                maxHr,
+                zones: [
+                    { key: 'Z1', name: 'Recuperação', pct: '50–60%', min: Math.round(maxHr * 0.50), max: Math.round(maxHr * 0.60), cls: 'bg-slate-800 text-slate-200 border-slate-700', hex: '#94a3b8' },
+                    { key: 'Z2', name: 'Base Aeróbica', pct: '60–70%', min: Math.round(maxHr * 0.60), max: Math.round(maxHr * 0.70), cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35', hex: '#34d399' },
+                    { key: 'Z3', name: 'Ritmo / Tempo', pct: '70–80%', min: Math.round(maxHr * 0.70), max: Math.round(maxHr * 0.80), cls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35', hex: '#38bdf8' },
+                    { key: 'Z4', name: 'Limiar / VO2', pct: '80–90%', min: Math.round(maxHr * 0.80), max: Math.round(maxHr * 0.90), cls: 'bg-amber-500/15 text-amber-300 border-amber-500/35', hex: '#fbbf24' },
+                    { key: 'Z5', name: 'Máximo / Tiros', pct: '90–100%', min: Math.round(maxHr * 0.90), max: maxHr, cls: 'bg-rose-500/15 text-rose-300 border-rose-500/35', hex: '#fb7185' }
+                ]
+            };
+        }
+
+        function getHrZoneForBpm(avgHr, maxHr) {
+            const hr = Number(avgHr) || 0;
+            const m = Number(maxHr) || 187;
+            if (hr <= 0 || m <= 0) return null;
+            const pct = hr / m;
+            if (pct < 0.60) return { key: 'Z1', cls: 'bg-slate-800 text-slate-300 border-slate-700' };
+            if (pct < 0.70) return { key: 'Z2', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' };
+            if (pct < 0.80) return { key: 'Z3', cls: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40' };
+            if (pct < 0.90) return { key: 'Z4', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
+            return { key: 'Z5', cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40' };
+        }
+
+        function resolveCardioZoneObj(ex, age) {
+            const tz = computeTrainingZones(age);
+            let zKey = ex.hrZone || 'auto';
+            if (zKey === 'auto') {
+                const isInt = (ex.cardioType === 'intervalado') || ((Number(ex.rounds) || 1) > 1);
+                if (isInt || ex.cardioMod === 'crossfit_wod') zKey = 'Z4';
+                else if (ex.cardioMod === 'caminhada') zKey = 'Z1';
+                else if (ex.cardioMod === 'corda') zKey = 'Z3';
+                else zKey = 'Z2';
+            }
+            return tz.zones.find(z => z.key === zKey) || tz.zones[1];
+        }
+
+        function renderBuilderHrZonesStrip() {
+            const strip = document.getElementById('wb-hr-zones-strip');
+            const maxEl = document.getElementById('wb-hr-zones-max');
+            if (!strip) return;
+            const age = parseInt(document.getElementById('wb-client-age')?.value) || Number(appState.profile?.age) || 30;
+            const tz = computeTrainingZones(age);
+            if (maxEl) maxEl.textContent = `FCmáx est. (${age}a): ${tz.maxHr} bpm`;
+            strip.innerHTML = tz.zones.map(z => `
+                <div class="rounded-lg border px-2 py-1.5 ${z.cls}">
+                    <div class="flex items-center justify-between font-extrabold">
+                        <span>${z.key}</span>
+                        <span class="opacity-80">${z.pct}</span>
+                    </div>
+                    <div class="font-bold text-white text-[11px] mt-0.5">${z.min}–${z.max} bpm</div>
+                    <div class="opacity-80 truncate">${z.name}</div>
+                </div>
+            `).join('');
+        }
+
         function updateAgePrescriptionGuidance() {
             const box = document.getElementById('wb-age-guidance-text');
             if (!box) return;
@@ -6230,6 +6313,7 @@ service cloud.firestore {
             const exp = document.getElementById('wb-client-exp')?.value || 'intermediario';
             const rec = getAgeTrainingRecommendation(age, sex, exp);
             box.innerHTML = `<strong class="text-emerald-300 block mb-0.5">${rec.title}</strong><span>${rec.text}</span>`;
+            renderBuilderHrZonesStrip();
         }
 
         function onBuilderAgeChange() {
@@ -7244,6 +7328,7 @@ service cloud.firestore {
             if (blockType === 'cardio') {
                 const cardioMod = document.getElementById('wb-cardio-mod')?.value || 'corrida';
                 const cardioType = document.getElementById('wb-cardio-type')?.value || 'continuo';
+                const hrZone = document.getElementById('wb-cardio-zone')?.value || 'auto';
                 const rounds = cardioType === 'intervalado' ? Math.max(2, parseInt(document.getElementById('wb-cardio-rounds')?.value) || 2) : 1;
                 const durationMin = Math.max(0.25, parseFloat(document.getElementById('wb-cardio-min')?.value) || 15);
                 const speedKmh = Math.max(0, parseFloat(document.getElementById('wb-cardio-speed')?.value) || 0);
@@ -7255,6 +7340,7 @@ service cloud.firestore {
                     blockType: 'cardio',
                     cardioMod,
                     cardioType,
+                    hrZone,
                     name,
                     muscle: 'Cardio',
                     durationMin,
@@ -7316,6 +7402,7 @@ service cloud.firestore {
                 const m = computeCardioBlockMetrics(ex);
                 if (document.getElementById('wb-cardio-mod')) document.getElementById('wb-cardio-mod').value = ex.cardioMod || 'corrida';
                 if (document.getElementById('wb-cardio-type')) document.getElementById('wb-cardio-type').value = m.isInterval ? 'intervalado' : 'continuo';
+                if (document.getElementById('wb-cardio-zone')) document.getElementById('wb-cardio-zone').value = ex.hrZone || 'auto';
                 if (document.getElementById('wb-cardio-min')) document.getElementById('wb-cardio-min').value = m.execMin;
                 if (document.getElementById('wb-cardio-speed')) document.getElementById('wb-cardio-speed').value = m.speedKmh;
                 if (document.getElementById('wb-cardio-rounds')) document.getElementById('wb-cardio-rounds').value = m.isInterval ? m.rounds : 5;
@@ -7500,8 +7587,11 @@ service cloud.firestore {
                 const metricsRow = isCardio
                     ? (() => {
                         const cm = computeCardioBlockMetrics(ex);
-                        return `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-300 mt-1">
+                        const cAge = parseInt(document.getElementById('wb-client-age')?.value) || Number(appState.profile?.age) || 30;
+                        const zObj = resolveCardioZoneObj(ex, cAge);
+                        return `<div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-300 mt-1">
                             <span class="font-bold text-cyan-300">${escapeHtml(formatCardioSummaryLine(ex))}</span>
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${zObj.cls}">❤️ ${zObj.key} (${zObj.min}–${zObj.max} bpm)</span>
                             ${cm.totalDistKm > 0 ? `<span class="text-purple-300 font-semibold">${cm.totalDistKm} km</span>` : ''}
                             <span class="text-emerald-400 font-semibold"><i class="fa-regular fa-clock text-[10px] mr-0.5"></i>${formatSecToClock(cm.totalSec)}</span>
                            </div>`;
@@ -7694,7 +7784,8 @@ service cloud.firestore {
                 const prescription = isCardio
                     ? (() => {
                         const cm = computeCardioBlockMetrics(ex);
-                        return `${formatCardioSummaryLine(ex)}${cm.totalDistKm > 0 ? ` • ${cm.totalDistKm} km` : ''}`;
+                        const zObj = resolveCardioZoneObj(ex, meta.age);
+                        return `${formatCardioSummaryLine(ex)}${cm.totalDistKm > 0 ? ` • ${cm.totalDistKm} km` : ''} • ${zObj.key} (${zObj.min}–${zObj.max} bpm)`;
                     })()
                     : `${ex.sets} × ${ex.reps} reps${ex.loadKg > 0 ? ` • ${ex.loadKg} kg` : ''}`;
                 return `
@@ -7758,6 +7849,16 @@ service cloud.firestore {
                     <div style="margin-top:14px;">
                         <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:6px;text-transform:uppercase;">Programação Semanal</div>
                         <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;">${weekHtml}</div>
+                    </div>
+                    <div style="margin-top:12px;">
+                        <div style="font-size:11px;font-weight:700;color:#fb7185;margin-bottom:6px;text-transform:uppercase;">Zonas de Treinamento de FC (Tanaka • FCmáx est. ${computeTrainingZones(meta.age).maxHr} bpm)</div>
+                        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
+                            ${computeTrainingZones(meta.age).zones.map(z => `<div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:6px;text-align:center;">
+                                <div style="font-size:10px;font-weight:800;color:${z.hex};">${z.key} (${z.pct})</div>
+                                <div style="font-size:11px;font-weight:700;color:#f8fafc;">${z.min}–${z.max} bpm</div>
+                                <div style="font-size:9px;color:#94a3b8;">${z.name}</div>
+                            </div>`).join('')}
+                        </div>
                     </div>
                     ${sectionsHtml}
                     <div style="margin-top:24px;padding-top:14px;border-top:1px solid #334155;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;flex-wrap:wrap;gap:8px;">
