@@ -234,6 +234,9 @@
                 <button onclick="switchTab('health')" data-tab="health" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1.5">
                     <i class="fa-solid fa-bed-pulse"></i> Saúde & Sono
                 </button>
+                <button onclick="switchTab('assessment')" data-tab="assessment" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-clipboard-check"></i> Avaliação Física
+                </button>
                 <button onclick="switchTab('methodology')" data-tab="methodology" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1.5">
                     <i class="fa-solid fa-book-medical"></i> Metodologia & Fórmulas
                 </button>
@@ -2122,6 +2125,267 @@ service cloud.firestore {
             </div>
         </section>
 
+        <!-- ==================== TAB 7: AVALIAÇÃO FÍSICA PROFISSIONAL ==================== -->
+        <section id="tab-assessment" class="tab-content hidden space-y-6">
+            <!-- Header & Saved Assessments Bar -->
+            <div class="glass-card rounded-2xl p-5 border-emerald-500/30 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-clipboard-check text-emerald-400"></i> Avaliação Física Completa & Laudo Profissional
+                        </h2>
+                        <p class="text-xs text-slate-400">Dobras cutâneas (Pollock 7/3 DC, Guedes 3 DC, Weltman), Fracionamento de 4 Componentes, Perimetria, Área Muscular (Pompeu), Sinais Vitais (SBC) e Testes Neuromusculares.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="exportAssessmentPDF()" class="px-3 py-2 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 font-bold rounded-xl text-xs transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-pdf"></i> Exportar Laudo PDF
+                        </button>
+                        <button type="button" onclick="exportAssessmentPNG()" class="px-3 py-2 bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 font-bold rounded-xl text-xs transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-image"></i> Exportar PNG
+                        </button>
+                        <button type="button" onclick="resetAssessmentForm()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold rounded-xl text-xs transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> Nova Avaliação
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Saved Assessments History Selector -->
+                <div class="flex flex-wrap items-center gap-2 bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+                    <span class="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-folder-open"></i> Avaliações Salvas:
+                    </span>
+                    <select id="av-saved-select" onchange="loadSavedAssessment(this.value)" class="flex-1 min-w-[200px] bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                        <option value="">— Nenhuma avaliação salva ainda —</option>
+                    </select>
+                    <button type="button" onclick="saveCurrentAssessment()" class="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-[11px] transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-floppy-disk"></i> Salvar Avaliação
+                    </button>
+                    <button type="button" onclick="deleteSelectedAssessment()" class="px-2.5 py-1.5 bg-slate-900 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 font-semibold rounded-lg text-[11px] transition" title="Excluir avaliação selecionada">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Summary KPIs (6 cards) -->
+            <div id="av-summary-kpis" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                <div class="glass-card rounded-2xl p-3.5 border-emerald-500/30">
+                    <span class="text-[10px] font-bold uppercase text-emerald-400">% Gordura (%GC)</span>
+                    <div id="av-kpi-bf" class="text-2xl font-extrabold text-white mt-1">—</div>
+                    <span id="av-kpi-bf-class" class="text-[10px] text-slate-400">Informe as dobras</span>
+                </div>
+                <div class="glass-card rounded-2xl p-3.5 border-cyan-500/30">
+                    <span class="text-[10px] font-bold uppercase text-cyan-400">Massa Magra</span>
+                    <div id="av-kpi-lean" class="text-2xl font-extrabold text-white mt-1">—</div>
+                    <span id="av-kpi-fatkg" class="text-[10px] text-slate-400">Gorda: — kg</span>
+                </div>
+                <div class="glass-card rounded-2xl p-3.5 border-indigo-500/30">
+                    <span class="text-[10px] font-bold uppercase text-indigo-400">Massa Muscular</span>
+                    <div id="av-kpi-muscle" class="text-2xl font-extrabold text-white mt-1">—</div>
+                    <span id="av-kpi-bone-res" class="text-[10px] text-slate-400">Óssea: — • Res: —</span>
+                </div>
+                <div class="glass-card rounded-2xl p-3.5 border-amber-500/30">
+                    <span class="text-[10px] font-bold uppercase text-amber-400">IMC & Cintura</span>
+                    <div id="av-kpi-bmi" class="text-2xl font-extrabold text-white mt-1">—</div>
+                    <span id="av-kpi-bmi-class" class="text-[10px] text-slate-400">RCQ: —</span>
+                </div>
+                <div class="glass-card rounded-2xl p-3.5 border-rose-500/30">
+                    <span class="text-[10px] font-bold uppercase text-rose-400">Pressão & FC</span>
+                    <div id="av-kpi-bp" class="text-xl font-extrabold text-white mt-1">—</div>
+                    <span id="av-kpi-bp-class" class="text-[10px] text-slate-400">PAM: — • FCRes: —</span>
+                </div>
+                <div class="glass-card rounded-2xl p-3.5 border-purple-500/30">
+                    <span class="text-[10px] font-bold uppercase text-purple-400">Peso Proposto</span>
+                    <div id="av-kpi-target-wt" class="text-2xl font-extrabold text-white mt-1">—</div>
+                    <span id="av-kpi-target-sub" class="text-[10px] text-slate-400">Meta %GC: —</span>
+                </div>
+            </div>
+
+            <!-- Evolution Comparison Banner (shown when student has 2+ assessments) -->
+            <div id="av-evolution-box" class="hidden glass-card rounded-2xl p-4 border-cyan-500/30">
+                <h3 class="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2"><i class="fa-solid fa-chart-line mr-1"></i> Comparativo com Avaliação Anterior do Mesmo Aluno</h3>
+                <div id="av-evolution-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
+            </div>
+
+            <!-- Main 2-Column Assessment Form + Live Report Preview -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left (7 cols): Assessment Inputs -->
+                <div class="lg:col-span-7 space-y-5">
+                    <!-- 1. Dados do Avaliado & Sinais Vitais -->
+                    <div class="glass-card rounded-2xl p-5 space-y-3.5">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+                            <i class="fa-solid fa-user-check text-emerald-400"></i> 1. Identificação, Antropometria & Sinais Vitais
+                        </h3>
+                        <input type="hidden" id="av-id" value="">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                            <div class="sm:col-span-5">
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nome do Avaliado</label>
+                                <input type="text" id="av-name" oninput="computeAndRenderAssessment()" placeholder="Ex: João Silva" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <div class="sm:col-span-3">
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Sexo</label>
+                                <select id="av-sex" onchange="onAssessmentProtocolOrSexChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                                    <option value="M">Masculino</option>
+                                    <option value="F">Feminino</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Idade</label>
+                                <input type="number" id="av-age" min="10" max="100" value="30" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white font-bold text-center">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Ordem</label>
+                                <select id="av-order" onchange="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white">
+                                    <option value="1ª Avaliação">1ª</option>
+                                    <option value="2ª Avaliação">2ª</option>
+                                    <option value="3ª Avaliação">3ª</option>
+                                    <option value="4ª Avaliação">4ª</option>
+                                    <option value="5ª Avaliação">5ª</option>
+                                    <option value="6ª Avaliação">6ª</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-300 mb-1">Data</label>
+                                <input type="date" id="av-date" onchange="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-300 mb-1">Peso (kg)</label>
+                                <input type="number" step="0.1" id="av-weight" value="75" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-300 mb-1">Estatura (cm)</label>
+                                <input type="number" step="0.5" id="av-height" value="175" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-300 mb-1">PAS (mmHg)</label>
+                                <input type="number" id="av-pas" value="120" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-rose-300 font-bold text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-300 mb-1">PAD (mmHg)</label>
+                                <input type="number" id="av-pad" value="80" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-rose-300 font-bold text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-300 mb-1">FC Rep. (bpm)</label>
+                                <input type="number" id="av-fcrep" value="65" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-rose-300 font-bold text-center">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-300 mb-1">Meta %GC Proposto</label>
+                                <input type="number" step="0.5" id="av-target-bf" value="12" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-purple-300 font-bold text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-300 mb-1" title="Diâmetro ósseo do punho (cm) para Massa Óssea (Rocha, 1975)">Diâm. Biestiloide (cm)</label>
+                                <input type="number" step="0.1" id="av-diam-wrist" value="5.8" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-300 mb-1" title="Diâmetro ósseo do joelho (cm) para Massa Óssea (Rocha, 1975)">Diâm. Bicondilar (cm)</label>
+                                <input type="number" step="0.1" id="av-diam-knee" value="9.2" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-300 mb-1">Próx. Reavaliação</label>
+                                <input type="date" id="av-next-date" onchange="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Composição Corporal & Dobras Cutâneas -->
+                    <div class="glass-card rounded-2xl p-5 space-y-3.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-ruler text-cyan-400"></i> 2. Dobras Cutâneas (mm) & Protocolo
+                            </h3>
+                            <span id="av-sum-dc-badge" class="text-[11px] font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 px-2.5 py-0.5 rounded-full">Σ Dobras: 0 mm</span>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Protocolo Científico de % Gordura</label>
+                            <select id="av-protocol" onchange="onAssessmentProtocolOrSexChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-cyan-200 font-semibold focus:outline-none focus:border-cyan-500">
+                                <option value="jp7">Jackson & Pollock 7 Dobras (1978/1980 • Adultos 18–61a)</option>
+                                <option value="jp3">Jackson & Pollock 3 Dobras (1978/1980 • Rápido)</option>
+                                <option value="guedes3">Guedes 3 Dobras (1985 • População Brasileira)</option>
+                                <option value="weltman">Weltman Antropométrico (1987/1988 • Obesos s/ dobras)</option>
+                            </select>
+                            <p id="av-protocol-req" class="text-[11px] text-amber-300 mt-1.5"></p>
+                        </div>
+                        <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Subescapular</label><input type="number" step="0.5" min="0" id="dc-subescapular" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Tricipital</label><input type="number" step="0.5" min="0" id="dc-tricipital" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Peitoral</label><input type="number" step="0.5" min="0" id="dc-peitoral" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Axilar Média</label><input type="number" step="0.5" min="0" id="dc-axilar" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Suprailíaca</label><input type="number" step="0.5" min="0" id="dc-suprailiaca" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Abdome</label><input type="number" step="0.5" min="0" id="dc-abdome" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Coxa Medial</label><input type="number" step="0.5" min="0" id="dc-coxa" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Panturrilha</label><input type="number" step="0.5" min="0" id="dc-panturrilha" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Bicipital</label><input type="number" step="0.5" min="0" id="dc-bicipital" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold"></div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Perimetria Completa (cm) -->
+                    <div class="glass-card rounded-2xl p-5 space-y-3">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+                            <i class="fa-solid fa-ruler-combined text-amber-400"></i> 3. Perimetria (cm) — Tronco & Membros (D / E)
+                        </h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Ombro</label><input type="number" step="0.5" id="pm-ombro" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white text-center"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Tórax</label><input type="number" step="0.5" id="pm-torax" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white text-center"></div>
+                            <div><label class="block text-[10px] text-cyan-300 mb-0.5 font-semibold">Cintura</label><input type="number" step="0.5" id="pm-cintura" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-cyan-500/40 rounded-lg px-2 py-1 text-xs text-white text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Abdome</label><input type="number" step="0.5" id="pm-abdome" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white text-center"></div>
+                            <div><label class="block text-[10px] text-cyan-300 mb-0.5 font-semibold">Quadril</label><input type="number" step="0.5" id="pm-quadril" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-cyan-500/40 rounded-lg px-2 py-1 text-xs text-white text-center font-bold"></div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Braço Rel. D / E</label><div class="grid grid-cols-2 gap-1"><input type="number" step="0.5" id="pm-br-rel-d" placeholder="D" oninput="computeAndRenderAssessment()" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-white text-center"><input type="number" step="0.5" id="pm-br-rel-e" placeholder="E" oninput="computeAndRenderAssessment()" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-white text-center"></div></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Braço Cont. D / E</label><div class="grid grid-cols-2 gap-1"><input type="number" step="0.5" id="pm-br-cont-d" placeholder="D" oninput="computeAndRenderAssessment()" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-white text-center"><input type="number" step="0.5" id="pm-br-cont-e" placeholder="E" oninput="computeAndRenderAssessment()" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-white text-center"></div></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Antebraço D / E</label><div class="grid grid-cols-2 gap-1"><input type="number" step="0.5" id="pm-antebr-d" placeholder="D" oninput="computeAndRenderAssessment()" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-white text-center"><input type="number" step="0.5" id="pm-antebr-e" placeholder="E" oninput="computeAndRenderAssessment()" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-white text-center"></div></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Panturrilha D / E</label><div class="grid grid-cols-2 gap-1"><input type="number" step="0.5" id="pm-pant-d" placeholder="D" oninput="computeAndRenderAssessment()" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-white text-center"><input type="number" step="0.5" id="pm-pant-e" placeholder="E" oninput="computeAndRenderAssessment()" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-white text-center"></div></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Coxa Prox. D / E</label><div class="grid grid-cols-2 gap-1"><input type="number" step="0.5" id="pm-coxa-p-d" placeholder="D" oninput="computeAndRenderAssessment()" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-white text-center"><input type="number" step="0.5" id="pm-coxa-p-e" placeholder="E" oninput="computeAndRenderAssessment()" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-white text-center"></div></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Coxa Medial D / E</label><div class="grid grid-cols-2 gap-1"><input type="number" step="0.5" id="pm-coxa-m-d" placeholder="D" oninput="computeAndRenderAssessment()" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-white text-center"><input type="number" step="0.5" id="pm-coxa-m-e" placeholder="E" oninput="computeAndRenderAssessment()" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-white text-center"></div></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Coxa Distal D / E</label><div class="grid grid-cols-2 gap-1"><input type="number" step="0.5" id="pm-coxa-d-d" placeholder="D" oninput="computeAndRenderAssessment()" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-white text-center"><input type="number" step="0.5" id="pm-coxa-d-e" placeholder="E" oninput="computeAndRenderAssessment()" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-white text-center"></div></div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Testes Neuromusculares, Flexibilidade & Parecer -->
+                    <div class="glass-card rounded-2xl p-5 space-y-3.5">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+                            <i class="fa-solid fa-stopwatch text-purple-400"></i> 4. Testes Neuromusculares, Flexibilidade & Parecer Técnico
+                        </h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                            <div><label class="block text-[10px] text-slate-300 mb-1">Abdominal 1min (reps)</label><input type="number" min="0" id="av-test-abs" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center"></div>
+                            <div><label class="block text-[10px] text-slate-300 mb-1">Flexão Braço (reps)</label><input type="number" min="0" id="av-test-pushup" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center"></div>
+                            <div><label class="block text-[10px] text-slate-300 mb-1">Prancha (seg)</label><input type="number" min="0" id="av-test-plank" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center"></div>
+                            <div><label class="block text-[10px] text-slate-300 mb-1">Wells / Flexib. (cm)</label><input type="number" step="0.5" id="av-test-flex" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center"></div>
+                            <div><label class="block text-[10px] text-slate-300 mb-1">VO2 máx (ml/kg/min)</label><input type="number" step="0.1" id="av-test-vo2" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-cyan-300 font-bold text-center"></div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Observações Posturais / Anamnese <span class="text-slate-500 font-normal">(opc.)</span></label>
+                            <input type="text" id="av-posture-notes" oninput="computeAndRenderAssessment()" placeholder="Ex: Hiperlordose lombar leve, encurtamento de isquiotibiais, sem lesões articulares" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[11px] font-semibold text-slate-300">Conclusões & Recomendações do Avaliador</label>
+                                <button type="button" onclick="generateSmartAssessmentConclusion()" class="text-[10px] font-bold text-emerald-400 hover:underline"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Gerar Parecer Automático</button>
+                            </div>
+                            <textarea id="av-conclusions" rows="3" oninput="computeAndRenderAssessment()" placeholder="Digite o parecer técnico e metas para a próxima reavaliação..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right (5 cols): Live Assessment Report Card (also used for PNG export) -->
+                <div id="av-report-preview-card" class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4 h-fit border-emerald-500/30">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-emerald-400">Resumo do Laudo de Avaliação</h3>
+                            <p id="av-prev-subtitle" class="text-[11px] text-slate-400">Atualizado em tempo real</p>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">CREF 5728-G/AL</span>
+                    </div>
+                    <div id="av-report-preview-body" class="space-y-3 text-xs"></div>
+                </div>
+            </div>
+        </section>
+
         <footer class="mt-10 pt-5 pb-6 border-t border-slate-800/80 text-center space-y-1">
             <p class="text-xs font-semibold text-slate-300">
                 BioTrack Pro — Desenvolvido por <span class="text-emerald-400 font-bold">Wagner Oliveira</span> • Bacharel em Educação Física • <span class="text-cyan-400 font-bold">CREF 5728-G/AL</span>
@@ -2166,6 +2430,10 @@ service cloud.firestore {
         <button onclick="switchTab('health')" data-tab="health" class="mobile-tab-btn flex flex-col items-center justify-center py-1 px-1.5 rounded-xl text-slate-400">
             <i class="fa-solid fa-bed-pulse text-sm mb-0.5"></i>
             <span class="text-[9px]">Saúde</span>
+        </button>
+        <button onclick="switchTab('assessment')" data-tab="assessment" class="mobile-tab-btn flex flex-col items-center justify-center py-1 px-1.5 rounded-xl text-slate-400">
+            <i class="fa-solid fa-clipboard-check text-sm mb-0.5"></i>
+            <span class="text-[9px]">Aval.</span>
         </button>
         <button onclick="switchTab('methodology')" data-tab="methodology" class="mobile-tab-btn flex flex-col items-center justify-center py-1 px-1.5 rounded-xl text-slate-400">
             <i class="fa-solid fa-book-medical text-sm mb-0.5"></i>
@@ -2303,6 +2571,7 @@ service cloud.firestore {
                     workoutTemplates: appState.workoutTemplates || [],
                     weeklySchedule: appState.weeklySchedule || {},
                     savedClientPlans: appState.savedClientPlans || [],
+                    assessments: appState.assessments || [],
                     bodyHistory: appState.bodyHistory || [],
                     measurements: appState.measurements || [],
                     updatedAt: Date.now()
@@ -2342,6 +2611,7 @@ service cloud.firestore {
                     if (Array.isArray(m.workoutTemplates)) appState.workoutTemplates = m.workoutTemplates;
                     if (m.weeklySchedule && typeof m.weeklySchedule === 'object') appState.weeklySchedule = m.weeklySchedule;
                     if (Array.isArray(m.savedClientPlans)) appState.savedClientPlans = m.savedClientPlans;
+                    if (Array.isArray(m.assessments)) appState.assessments = m.assessments;
                     if (Array.isArray(m.bodyHistory)) appState.bodyHistory = m.bodyHistory;
                     if (Array.isArray(m.measurements)) appState.measurements = m.measurements;
                 }
@@ -2394,6 +2664,7 @@ service cloud.firestore {
                 workoutTemplates: [],
                 weeklySchedule: {},
                 savedClientPlans: [],
+                assessments: [],
                 logs: {},
                 healthLogs: {},
                 bodyHistory: [],
@@ -3012,6 +3283,7 @@ service cloud.firestore {
                         workoutTemplates: parsed.workoutTemplates || [],
                         weeklySchedule: parsed.weeklySchedule || {},
                         savedClientPlans: parsed.savedClientPlans || [],
+                        assessments: parsed.assessments || [],
                         logs: parsed.logs || {},
                         healthLogs: parsed.healthLogs || {},
                         bodyHistory: parsed.bodyHistory || [],
@@ -4593,6 +4865,7 @@ service cloud.firestore {
             renderHealthDashboardStrip();
             renderHealthTab();
             renderWorkoutBuilder();
+            initAssessmentTabIfNeeded();
             updateExercisePreview();
         }
 
@@ -8026,6 +8299,616 @@ service cloud.firestore {
                 </body></html>`;
             printHtmlDocument(htmlDoc);
             showToast('Janela de impressão / Salvar Recordes como PDF aberta!', 'success');
+        }
+
+        // =========================================================================
+        // 10. MÓDULO AVALIAÇÃO FÍSICA PROFISSIONAL (VALIDADO + LAUDO PDF / PNG)
+        // =========================================================================
+        let assessmentInitialized = false;
+
+        function initAssessmentTabIfNeeded() {
+            const dateEl = document.getElementById('av-date');
+            if (!dateEl) return;
+            if (!assessmentInitialized) {
+                assessmentInitialized = true;
+                dateEl.value = getDateOffsetStr(0);
+                const nextEl = document.getElementById('av-next-date');
+                if (nextEl && !nextEl.value) nextEl.value = getDateOffsetStr(60);
+                onAssessmentProtocolOrSexChange();
+            }
+            renderSavedAssessmentsSelect();
+            computeAndRenderAssessment();
+        }
+
+        function onAssessmentProtocolOrSexChange() {
+            const proto = document.getElementById('av-protocol')?.value || 'jp7';
+            const sex = document.getElementById('av-sex')?.value || 'M';
+            const reqEl = document.getElementById('av-protocol-req');
+            if (!reqEl) return;
+            const reqMap = {
+                jp7: 'Dobras exigidas (7 DC): Subescapular, Tricipital, Peitoral, Axilar Média, Suprailíaca, Abdome e Coxa Medial.',
+                jp3: sex === 'F'
+                    ? 'Dobras exigidas Mulheres (3 DC): Tricipital, Suprailíaca e Coxa Medial.'
+                    : 'Dobras exigidas Homens (3 DC): Peitoral, Abdome e Coxa Medial.',
+                guedes3: sex === 'F'
+                    ? 'Dobras exigidas Guedes Mulheres (3 DC): Subescapular, Suprailíaca e Coxa Medial.'
+                    : 'Dobras exigidas Guedes Homens (3 DC): Tricipital, Suprailíaca e Abdome.',
+                weltman: 'Sem dobras cutâneas: usa Peso, Estatura (mulheres) e Circunferência de Cintura + Abdome (média abdominal).'
+            };
+            reqEl.textContent = reqMap[proto] || '';
+            computeAndRenderAssessment();
+        }
+
+        function classifyBP_SBC(pas, pad) {
+            if (!pas || !pad) return { label: '—', color: 'slate' };
+            if (pas >= 180 || pad >= 110) return { label: 'Hipertensão Estágio 3 (SBC)', color: 'rose' };
+            if (pas >= 160 || pad >= 100) return { label: 'Hipertensão Estágio 2 (SBC)', color: 'rose' };
+            if (pas >= 140 || pad >= 90) return { label: 'Hipertensão Estágio 1 (SBC)', color: 'amber' };
+            if (pas >= 130 || pad >= 85) return { label: 'Pré-hipertensão (SBC)', color: 'amber' };
+            if (pas < 120 && pad < 80) return { label: 'Ótima (SBC)', color: 'emerald' };
+            return { label: 'Normal (SBC)', color: 'cyan' };
+        }
+
+        function classifyBMI_OMS(bmi) {
+            if (!bmi || bmi <= 0) return { label: '—', color: 'slate' };
+            if (bmi < 18.5) return { label: 'Abaixo do peso', color: 'amber' };
+            if (bmi < 25) return { label: 'Eutrófico (Normal)', color: 'emerald' };
+            if (bmi < 30) return { label: 'Sobrepeso', color: 'amber' };
+            if (bmi < 35) return { label: 'Obesidade Grau I', color: 'orange' };
+            if (bmi < 40) return { label: 'Obesidade Grau II', color: 'rose' };
+            return { label: 'Obesidade Grau III', color: 'rose' };
+        }
+
+        function classifyBodyFat_Pollock(bf, sex, age) {
+            if (bf === null || !isFinite(bf) || bf <= 0) return { label: '—', color: 'slate' };
+            const a = Number(age) || 30;
+            // Tabelas Pollock & Wilmore (1993) por sexo e faixa etária
+            const mTable = [
+                { maxAge: 25, lims: [7, 11, 14, 17, 20, 25] },
+                { maxAge: 35, lims: [11, 15, 18, 21, 24, 28] },
+                { maxAge: 45, lims: [14, 18, 21, 23, 26, 30] },
+                { maxAge: 55, lims: [16, 20, 23, 25, 28, 32] },
+                { maxAge: 120, lims: [18, 21, 23, 25, 28, 32] }
+            ];
+            const fTable = [
+                { maxAge: 25, lims: [16, 19, 22, 25, 28, 32] },
+                { maxAge: 35, lims: [16, 20, 23, 26, 29, 34] },
+                { maxAge: 45, lims: [19, 23, 26, 29, 32, 37] },
+                { maxAge: 55, lims: [21, 25, 28, 31, 34, 38] },
+                { maxAge: 120, lims: [22, 26, 29, 32, 35, 39] }
+            ];
+            const row = (sex === 'F' ? fTable : mTable).find(r => a <= r.maxAge) || mTable[1];
+            const labels = [
+                { label: 'Excelente', color: 'emerald' },
+                { label: 'Bom', color: 'emerald' },
+                { label: 'Acima da Média', color: 'cyan' },
+                { label: 'Média', color: 'cyan' },
+                { label: 'Abaixo da Média', color: 'amber' },
+                { label: 'Ruim', color: 'orange' },
+                { label: 'Muito Ruim', color: 'rose' }
+            ];
+            for (let i = 0; i < row.lims.length; i++) {
+                if (bf <= row.lims[i]) return labels[i];
+            }
+            return labels[6];
+        }
+
+        function classifyRMLTest(type, reps, sex, age) {
+            const r = Number(reps) || 0;
+            if (r <= 0) return '—';
+            const a = Number(age) || 30;
+            // Tabelas Pollock & Wilmore (1993) — Abdominal 1min e Flexão de Braço 1min
+            const tables = {
+                abs_M: [
+                    { maxAge: 19, cut: [48, 42, 38, 33] }, { maxAge: 29, cut: [43, 37, 33, 29] },
+                    { maxAge: 39, cut: [36, 31, 27, 22] }, { maxAge: 49, cut: [31, 26, 22, 17] },
+                    { maxAge: 59, cut: [26, 22, 18, 13] }, { maxAge: 120, cut: [23, 17, 12, 7] }
+                ],
+                abs_F: [
+                    { maxAge: 19, cut: [42, 36, 32, 27] }, { maxAge: 29, cut: [36, 31, 25, 21] },
+                    { maxAge: 39, cut: [29, 24, 20, 15] }, { maxAge: 49, cut: [25, 20, 15, 7] },
+                    { maxAge: 59, cut: [19, 12, 5, 3] },   { maxAge: 120, cut: [16, 12, 4, 2] }
+                ],
+                push_M: [
+                    { maxAge: 19, cut: [39, 29, 23, 18] }, { maxAge: 29, cut: [36, 29, 22, 17] },
+                    { maxAge: 39, cut: [30, 22, 17, 12] }, { maxAge: 49, cut: [22, 17, 13, 10] },
+                    { maxAge: 59, cut: [21, 13, 10, 7] },  { maxAge: 120, cut: [18, 11, 8, 5] }
+                ],
+                push_F: [
+                    { maxAge: 19, cut: [33, 25, 18, 12] }, { maxAge: 29, cut: [30, 21, 15, 10] },
+                    { maxAge: 39, cut: [27, 20, 13, 8] },  { maxAge: 49, cut: [24, 15, 11, 5] },
+                    { maxAge: 59, cut: [21, 11, 7, 2] },   { maxAge: 120, cut: [17, 12, 5, 2] }
+                ]
+            };
+            const list = tables[`${type}_${sex === 'F' ? 'F' : 'M'}`];
+            const row = list.find(x => a <= x.maxAge) || list[1];
+            if (r >= row.cut[0]) return 'Excelente';
+            if (r >= row.cut[1]) return 'Acima da Média';
+            if (r >= row.cut[2]) return 'Média';
+            if (r >= row.cut[3]) return 'Abaixo da Média';
+            return 'Fraco';
+        }
+
+        function readAssessmentFormRaw() {
+            const num = (id) => parseFloat(document.getElementById(id)?.value) || 0;
+            const str = (id) => (document.getElementById(id)?.value || '').trim();
+            return {
+                id: str('av-id'),
+                name: str('av-name') || 'Avaliado',
+                sex: str('av-sex') || 'M',
+                age: num('av-age') || 30,
+                order: str('av-order') || '1ª Avaliação',
+                date: str('av-date') || getDateOffsetStr(0),
+                nextDate: str('av-next-date') || '',
+                weight: num('av-weight'),
+                height: num('av-height'),
+                pas: num('av-pas'),
+                pad: num('av-pad'),
+                fcrep: num('av-fcrep'),
+                targetBf: num('av-target-bf'),
+                diamWrist: num('av-diam-wrist'),
+                diamKnee: num('av-diam-knee'),
+                protocol: str('av-protocol') || 'jp7',
+                dc: {
+                    subescapular: num('dc-subescapular'),
+                    tricipital: num('dc-tricipital'),
+                    peitoral: num('dc-peitoral'),
+                    axilar: num('dc-axilar'),
+                    suprailiaca: num('dc-suprailiaca'),
+                    abdome: num('dc-abdome'),
+                    coxa: num('dc-coxa'),
+                    panturrilha: num('dc-panturrilha'),
+                    bicipital: num('dc-bicipital')
+                },
+                pm: {
+                    ombro: num('pm-ombro'), torax: num('pm-torax'), cintura: num('pm-cintura'),
+                    abdome: num('pm-abdome'), quadril: num('pm-quadril'),
+                    brRelD: num('pm-br-rel-d'), brRelE: num('pm-br-rel-e'),
+                    brContD: num('pm-br-cont-d'), brContE: num('pm-br-cont-e'),
+                    antebrD: num('pm-antebr-d'), antebrE: num('pm-antebr-e'),
+                    coxaPD: num('pm-coxa-p-d'), coxaPE: num('pm-coxa-p-e'),
+                    coxaMD: num('pm-coxa-m-d'), coxaME: num('pm-coxa-m-e'),
+                    coxaDD: num('pm-coxa-d-d'), coxaDE: num('pm-coxa-d-e'),
+                    pantD: num('pm-pant-d'), pantE: num('pm-pant-e')
+                },
+                tests: {
+                    abs: num('av-test-abs'),
+                    pushup: num('av-test-pushup'),
+                    plank: num('av-test-plank'),
+                    flex: num('av-test-flex'),
+                    vo2: num('av-test-vo2')
+                },
+                postureNotes: str('av-posture-notes'),
+                conclusions: str('av-conclusions')
+            };
+        }
+
+        function computeAssessmentMetrics(raw) {
+            const w = raw.weight, hM = raw.height / 100;
+            const bmi = (w > 0 && hM > 0) ? (w / (hM * hM)) : 0;
+            const bmiClass = classifyBMI_OMS(bmi);
+            const bpClass = classifyBP_SBC(raw.pas, raw.pad);
+            const pam = (raw.pas > 0 && raw.pad > 0) ? (raw.pad + ((raw.pas - raw.pad) / 3)) : 0;
+            const fcMax = Math.round(208 - (0.7 * raw.age));
+            const fcRes = (raw.fcrep > 0) ? Math.max(0, fcMax - raw.fcrep) : 0;
+            const rcq = (raw.pm.cintura > 0 && raw.pm.quadril > 0) ? (raw.pm.cintura / raw.pm.quadril) : 0;
+            const waistRisk = raw.pm.cintura > 0
+                ? (raw.sex === 'F'
+                    ? (raw.pm.cintura >= 88 ? 'Alto Risco (≥88cm)' : (raw.pm.cintura >= 80 ? 'Moderado (80–87cm)' : 'Baixo (<80cm)'))
+                    : (raw.pm.cintura >= 102 ? 'Alto Risco (≥102cm)' : (raw.pm.cintura >= 94 ? 'Moderado (94–101cm)' : 'Baixo (<94cm)')))
+                : '—';
+
+            const dc = raw.dc;
+            const sumAllDc = dc.subescapular + dc.tricipital + dc.peitoral + dc.axilar + dc.suprailiaca + dc.abdome + dc.coxa + dc.panturrilha + dc.bicipital;
+            let bodyDensity = null, bfPct = null, usedSumDc = 0;
+
+            if (raw.protocol === 'jp7') {
+                usedSumDc = dc.subescapular + dc.tricipital + dc.peitoral + dc.axilar + dc.suprailiaca + dc.abdome + dc.coxa;
+                if (usedSumDc > 0) {
+                    bodyDensity = raw.sex === 'F'
+                        ? (1.097 - 0.00046971 * usedSumDc + 0.00000056 * usedSumDc * usedSumDc - 0.00012828 * raw.age)
+                        : (1.112 - 0.00043499 * usedSumDc + 0.00000055 * usedSumDc * usedSumDc - 0.00028826 * raw.age);
+                    bfPct = ((4.95 / bodyDensity) - 4.50) * 100;
+                }
+            } else if (raw.protocol === 'jp3') {
+                usedSumDc = raw.sex === 'F'
+                    ? (dc.tricipital + dc.suprailiaca + dc.coxa)
+                    : (dc.peitoral + dc.abdome + dc.coxa);
+                if (usedSumDc > 0) {
+                    bodyDensity = raw.sex === 'F'
+                        ? (1.0994921 - 0.0009929 * usedSumDc + 0.0000023 * usedSumDc * usedSumDc - 0.0001392 * raw.age)
+                        : (1.10938 - 0.0008267 * usedSumDc + 0.0000016 * usedSumDc * usedSumDc - 0.0002574 * raw.age);
+                    bfPct = ((4.95 / bodyDensity) - 4.50) * 100;
+                }
+            } else if (raw.protocol === 'guedes3') {
+                usedSumDc = raw.sex === 'F'
+                    ? (dc.subescapular + dc.suprailiaca + dc.coxa)
+                    : (dc.tricipital + dc.suprailiaca + dc.abdome);
+                if (usedSumDc > 0) {
+                    const logS = Math.log10(usedSumDc);
+                    bodyDensity = raw.sex === 'F'
+                        ? (1.16650 - 0.07063 * logS)
+                        : (1.17136 - 0.06706 * logS);
+                    bfPct = ((4.95 / bodyDensity) - 4.50) * 100;
+                }
+            } else if (raw.protocol === 'weltman') {
+                const cAb = (raw.pm.cintura > 0 && raw.pm.abdome > 0) ? ((raw.pm.cintura + raw.pm.abdome) / 2) : (raw.pm.abdome || raw.pm.cintura);
+                if (cAb > 0 && w > 0) {
+                    bfPct = raw.sex === 'F'
+                        ? (0.11077 * cAb - 0.17666 * raw.height + 0.14354 * w + 51.03301)
+                        : (0.31457 * cAb - 0.10969 * w + 10.836);
+                }
+            }
+
+            if (bfPct !== null) bfPct = Math.max(2, Math.min(60, bfPct));
+            const bfClass = classifyBodyFat_Pollock(bfPct, raw.sex, raw.age);
+            const leanPct = bfPct !== null ? (100 - bfPct) : null;
+            const fatKg = (bfPct !== null && w > 0) ? (w * bfPct / 100) : null;
+            const leanKg = (fatKg !== null) ? (w - fatKg) : null;
+
+            // Fracionamento 4 Componentes: Massa Óssea (Rocha, 1975) + Massa Residual (Würch, 1974) + Massa Muscular
+            const boneKg = (hM > 0 && raw.diamWrist > 0 && raw.diamKnee > 0)
+                ? (3.02 * Math.pow((hM * hM) * (raw.diamWrist / 100) * (raw.diamKnee / 100) * 400, 0.712))
+                : null;
+            const residualKg = w > 0 ? (w * (raw.sex === 'F' ? 0.209 : 0.241)) : null;
+            const muscleKg = (fatKg !== null && boneKg !== null && residualKg !== null)
+                ? Math.max(0, w - (fatKg + boneKg + residualKg))
+                : null;
+
+            const targetWeightKg = (leanKg !== null && raw.targetBf > 0 && raw.targetBf < 50)
+                ? (leanKg / (1 - raw.targetBf / 100))
+                : null;
+
+            // Composição Segmentada (Pompeu et al., 2004 / Gurney & Jelliffe)
+            let armArea = null, thighArea = null;
+            const armCirc = raw.pm.brRelD || raw.pm.brRelE;
+            if (armCirc > 0 && dc.tricipital > 0) {
+                const tot = (armCirc * armCirc) / (4 * Math.PI);
+                const musc = Math.pow(Math.max(0, armCirc - Math.PI * (dc.tricipital / 10)), 2) / (4 * Math.PI);
+                armArea = { tot, musc, fat: Math.max(0, tot - musc), muscPct: (musc / tot) * 100 };
+            }
+            const thighCirc = raw.pm.coxaMD || raw.pm.coxaME;
+            if (thighCirc > 0 && dc.coxa > 0) {
+                const tot = (thighCirc * thighCirc) / (4 * Math.PI);
+                const musc = Math.pow(Math.max(0, thighCirc - Math.PI * (dc.coxa / 10)), 2) / (4 * Math.PI);
+                thighArea = { tot, musc, fat: Math.max(0, tot - musc), muscPct: (musc / tot) * 100 };
+            }
+
+            return {
+                bmi, bmiClass, bpClass, pam, fcMax, fcRes, rcq, waistRisk,
+                sumAllDc, usedSumDc, bodyDensity, bfPct, bfClass, leanPct,
+                fatKg, leanKg, boneKg, residualKg, muscleKg, targetWeightKg,
+                armArea, thighArea,
+                absClass: classifyRMLTest('abs', raw.tests.abs, raw.sex, raw.age),
+                pushupClass: classifyRMLTest('push', raw.tests.pushup, raw.sex, raw.age),
+                vo2Class: raw.tests.vo2 > 0 ? classifyVO2Max(raw.tests.vo2, raw.sex, raw.age).label : '—'
+            };
+        }
+
+        function computeAndRenderAssessment() {
+            const raw = readAssessmentFormRaw();
+            const m = computeAssessmentMetrics(raw);
+
+            document.getElementById('av-sum-dc-badge').textContent = `Σ Dobras: ${m.sumAllDc.toFixed(1)} mm${m.usedSumDc > 0 ? ` (Protocolo: ${m.usedSumDc.toFixed(1)} mm)` : ''}`;
+            document.getElementById('av-kpi-bf').textContent = m.bfPct !== null ? `${m.bfPct.toFixed(1)}%` : '—';
+            document.getElementById('av-kpi-bf-class').textContent = m.bfPct !== null ? `${m.bfClass.label} (Pollock)` : 'Informe as dobras';
+            document.getElementById('av-kpi-lean').textContent = m.leanKg !== null ? `${m.leanKg.toFixed(1)} kg` : '—';
+            document.getElementById('av-kpi-fatkg').textContent = m.fatKg !== null ? `Gorda: ${m.fatKg.toFixed(1)} kg (${m.leanPct.toFixed(1)}% magra)` : 'Gorda: — kg';
+            document.getElementById('av-kpi-muscle').textContent = m.muscleKg !== null ? `${m.muscleKg.toFixed(1)} kg` : '—';
+            document.getElementById('av-kpi-bone-res').textContent = `Óssea: ${m.boneKg ? m.boneKg.toFixed(1) + 'kg' : '—'} • Res: ${m.residualKg ? m.residualKg.toFixed(1) + 'kg' : '—'}`;
+            document.getElementById('av-kpi-bmi').textContent = m.bmi > 0 ? m.bmi.toFixed(1) : '—';
+            document.getElementById('av-kpi-bmi-class').textContent = `${m.bmiClass.label}${m.rcq > 0 ? ` • RCQ ${m.rcq.toFixed(2)}` : ''}`;
+            document.getElementById('av-kpi-bp').textContent = (raw.pas > 0 && raw.pad > 0) ? `${raw.pas}/${raw.pad}` : '—';
+            document.getElementById('av-kpi-bp-class').textContent = `${m.bpClass.label} • PAM ${m.pam > 0 ? m.pam.toFixed(0) : '—'}`;
+            document.getElementById('av-kpi-target-wt').textContent = m.targetWeightKg !== null ? `${m.targetWeightKg.toFixed(1)} kg` : '—';
+            document.getElementById('av-kpi-target-sub').textContent = raw.targetBf > 0 ? `Meta %GC: ${raw.targetBf}%` : 'Defina meta %GC';
+
+            // Evolution comparison with previous assessment of the same student
+            const evBox = document.getElementById('av-evolution-box');
+            const evGrid = document.getElementById('av-evolution-grid');
+            const prevList = (appState.assessments || [])
+                .filter(a => a.id !== raw.id && a.name.toLowerCase() === raw.name.toLowerCase() && a.date <= raw.date)
+                .sort((a, b) => b.date.localeCompare(a.date));
+            if (evBox && evGrid && prevList.length > 0) {
+                const prev = prevList[0];
+                const pm = computeAssessmentMetrics(prev);
+                const delta = (cur, old, unit, invertGood = false) => {
+                    if (cur === null || old === null || !cur || !old) return '<span class="text-slate-500">—</span>';
+                    const d = cur - old;
+                    const sign = d > 0 ? '+' : '';
+                    const good = invertGood ? (d <= 0) : (d >= 0);
+                    return `<span class="${good ? 'text-emerald-400' : 'text-rose-400'} font-bold">${sign}${d.toFixed(1)}${unit}</span>`;
+                };
+                evGrid.innerHTML = `
+                    <div class="bg-slate-900/90 rounded-lg p-2 border border-slate-800"><span class="text-[10px] text-slate-400 block">Ref. (${formatDateBR(prev.date)})</span><strong class="text-white">${prev.order}</strong></div>
+                    <div class="bg-slate-900/90 rounded-lg p-2 border border-slate-800"><span class="text-[10px] text-slate-400 block">Δ Peso</span>${delta(raw.weight, prev.weight, ' kg', false)}</div>
+                    <div class="bg-slate-900/90 rounded-lg p-2 border border-slate-800"><span class="text-[10px] text-slate-400 block">Δ % Gordura</span>${delta(m.bfPct, pm.bfPct, '%', true)}</div>
+                    <div class="bg-slate-900/90 rounded-lg p-2 border border-slate-800"><span class="text-[10px] text-slate-400 block">Δ Massa Magra</span>${delta(m.leanKg, pm.leanKg, ' kg', false)}</div>
+                    <div class="bg-slate-900/90 rounded-lg p-2 border border-slate-800"><span class="text-[10px] text-slate-400 block">Δ Cintura</span>${delta(raw.pm.cintura, prev.pm.cintura, ' cm', true)}</div>`;
+                evBox.classList.remove('hidden');
+            } else if (evBox) {
+                evBox.classList.add('hidden');
+            }
+
+            // Live Right-Column Report Preview
+            const subEl = document.getElementById('av-prev-subtitle');
+            if (subEl) subEl.textContent = `${raw.name} • ${raw.order} • ${formatDateBR(raw.date)}`;
+            const body = document.getElementById('av-report-preview-body');
+            if (!body) return;
+
+            const asymBadge = (d, e) => {
+                if (!d || !e) return '';
+                const diff = Math.abs(d - e);
+                return diff >= 1.5 ? ` <span class="text-amber-400 font-bold">(Δ ${diff.toFixed(1)}cm)</span>` : '';
+            };
+
+            body.innerHTML = `
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                    <div class="text-[11px] font-bold text-emerald-300 uppercase">Composição Corporal (4 Componentes)</div>
+                    <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                        <div>Peso: <strong class="text-white">${raw.weight} kg</strong> (${raw.height} cm)</div>
+                        <div>% Gordura: <strong class="text-emerald-400">${m.bfPct !== null ? m.bfPct.toFixed(1) + '%' : '—'}</strong> (${m.bfClass.label})</div>
+                        <div>Massa Gorda: <strong class="text-amber-300">${m.fatKg !== null ? m.fatKg.toFixed(1) + ' kg' : '—'}</strong></div>
+                        <div>Massa Magra: <strong class="text-cyan-300">${m.leanKg !== null ? m.leanKg.toFixed(1) + ' kg' : '—'}</strong></div>
+                        <div>Massa Muscular: <strong class="text-indigo-300">${m.muscleKg !== null ? m.muscleKg.toFixed(1) + ' kg' : '—'}</strong></div>
+                        <div>Massa Óssea: <strong class="text-slate-200">${m.boneKg !== null ? m.boneKg.toFixed(1) + ' kg' : '—'}</strong></div>
+                    </div>
+                </div>
+                ${(m.armArea || m.thighArea) ? `
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1">
+                    <div class="text-[11px] font-bold text-cyan-300 uppercase">Composição Segmentada (Pompeu, 2004)</div>
+                    ${m.armArea ? `<div class="text-[11px]">Braço: <strong class="text-white">${m.armArea.musc.toFixed(1)} cm²</strong> muscular (${m.armArea.muscPct.toFixed(1)}%) • Gordura: ${m.armArea.fat.toFixed(1)} cm²</div>` : ''}
+                    ${m.thighArea ? `<div class="text-[11px]">Coxa: <strong class="text-white">${m.thighArea.musc.toFixed(1)} cm²</strong> muscular (${m.thighArea.muscPct.toFixed(1)}%) • Gordura: ${m.thighArea.fat.toFixed(1)} cm²</div>` : ''}
+                </div>` : ''}
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1">
+                    <div class="text-[11px] font-bold text-rose-300 uppercase">Cardiovascular & Risco</div>
+                    <div class="text-[11px]">PA: <strong class="text-white">${raw.pas}/${raw.pad} mmHg</strong> (${m.bpClass.label}) • PAM: ${m.pam.toFixed(0)} mmHg</div>
+                    <div class="text-[11px]">FC Repouso: <strong>${raw.fcrep} bpm</strong> • FCmáx: <strong>${m.fcMax} bpm</strong> • FC Reserva: <strong>${m.fcRes} bpm</strong></div>
+                    <div class="text-[11px]">Cintura: <strong>${raw.pm.cintura || '—'} cm</strong> (${m.waistRisk})${m.rcq > 0 ? ` • RCQ: <strong>${m.rcq.toFixed(2)}</strong>` : ''}</div>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1">
+                    <div class="text-[11px] font-bold text-purple-300 uppercase">Testes Neuromusculares & Flexibilidade</div>
+                    <div class="grid grid-cols-2 gap-1 text-[11px]">
+                        <div>Abdominal 1min: <strong>${raw.tests.abs || '—'}</strong> (${m.absClass})</div>
+                        <div>Flexão Braço: <strong>${raw.tests.pushup || '—'}</strong> (${m.pushupClass})</div>
+                        <div>Prancha: <strong>${raw.tests.plank ? raw.tests.plank + 's' : '—'}</strong></div>
+                        <div>Flexibilidade: <strong>${raw.tests.flex ? raw.tests.flex + ' cm' : '—'}</strong></div>
+                        ${raw.tests.vo2 > 0 ? `<div class="col-span-2">VO2 máx: <strong class="text-cyan-300">${raw.tests.vo2} ml/kg/min</strong> (${m.vo2Class})</div>` : ''}
+                    </div>
+                </div>
+                ${(raw.pm.brRelD || raw.pm.coxaMD || raw.pm.pantD) ? `
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1 text-[11px]">
+                    <div class="font-bold text-amber-300 uppercase">Simetria de Membros (D / E)</div>
+                    ${(raw.pm.brRelD || raw.pm.brRelE) ? `<div>Braço Relax.: ${raw.pm.brRelD}/${raw.pm.brRelE} cm${asymBadge(raw.pm.brRelD, raw.pm.brRelE)}</div>` : ''}
+                    ${(raw.pm.coxaMD || raw.pm.coxaME) ? `<div>Coxa Medial: ${raw.pm.coxaMD}/${raw.pm.coxaME} cm${asymBadge(raw.pm.coxaMD, raw.pm.coxaME)}</div>` : ''}
+                    ${(raw.pm.pantD || raw.pm.pantE) ? `<div>Panturrilha: ${raw.pm.pantD}/${raw.pm.pantE} cm${asymBadge(raw.pm.pantD, raw.pm.pantE)}</div>` : ''}
+                </div>` : ''}
+                ${raw.conclusions ? `<div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3 text-[11px] text-emerald-100 leading-relaxed"><strong class="text-emerald-300 block mb-1">Parecer Técnico:</strong>${escapeHtml(raw.conclusions)}</div>` : ''}
+                <div class="pt-2 border-t border-slate-800 text-[10px] text-slate-400 text-center font-semibold">${CREF_SIGNATURE}</div>
+            `;
+        }
+
+        function generateSmartAssessmentConclusion() {
+            const raw = readAssessmentFormRaw();
+            const m = computeAssessmentMetrics(raw);
+            const parts = [];
+            parts.push(`Avaliação (${raw.order}) realizada em ${formatDateBR(raw.date)}.`);
+            if (m.bmi > 0) parts.push(`IMC de ${m.bmi.toFixed(1)} kg/m² (${m.bmiClass.label}).`);
+            if (m.bfPct !== null) parts.push(`Percentual de gordura estimado em ${m.bfPct.toFixed(1)}% (${m.bfClass.label} — Pollock & Wilmore), com ${m.leanKg.toFixed(1)} kg de massa magra${m.muscleKg ? ` e ${m.muscleKg.toFixed(1)} kg de massa muscular` : ''}.`);
+            if (m.targetWeightKg !== null) parts.push(`Meta sugerida para a próxima reavaliação: %GC alvo de ${raw.targetBf}% (peso corporal estimado de ${m.targetWeightKg.toFixed(1)} kg preservando massa magra).`);
+            if (raw.pas > 0 && raw.pad > 0) parts.push(`Pressão arterial de repouso ${raw.pas}/${raw.pad} mmHg (${m.bpClass.label}).`);
+            if (raw.tests.abs > 0 || raw.tests.pushup > 0) parts.push(`Resistência muscular: Abdominal (${m.absClass}) e Flexão de Braço (${m.pushupClass}).`);
+            parts.push(`Recomenda-se manter treinamento resistido periodizado com pesos livres, treino aeróbico nas zonas alvo de FC e acompanhamento nutricional alinhado ao objetivo.`);
+            const ta = document.getElementById('av-conclusions');
+            if (ta) ta.value = parts.join(' ');
+            computeAndRenderAssessment();
+            showToast('Parecer técnico gerado! Você pode editar livremente.', 'success');
+        }
+
+        function renderSavedAssessmentsSelect() {
+            const sel = document.getElementById('av-saved-select');
+            if (!sel) return;
+            const list = Array.isArray(appState.assessments) ? appState.assessments : [];
+            if (list.length === 0) {
+                sel.innerHTML = '<option value="">— Nenhuma avaliação salva ainda —</option>';
+                return;
+            }
+            const curId = document.getElementById('av-id')?.value || '';
+            sel.innerHTML = `<option value="">— Selecione uma avaliação salva (${list.length}) —</option>` +
+                list.map(a => `<option value="${a.id}">${escapeHtml(a.name)} • ${escapeHtml(a.order)} (${formatDateBR(a.date)})</option>`).join('');
+            if (curId && list.some(a => a.id === curId)) sel.value = curId;
+        }
+
+        function saveCurrentAssessment() {
+            if (!Array.isArray(appState.assessments)) appState.assessments = [];
+            const raw = readAssessmentFormRaw();
+            if (!raw.name || raw.name === 'Avaliado') {
+                const n = prompt('Informe o nome do avaliado para salvar:', '');
+                if (!n || !n.trim()) return;
+                raw.name = n.trim();
+                document.getElementById('av-name').value = raw.name;
+            }
+            raw.id = raw.id || ('av_' + Date.now());
+            document.getElementById('av-id').value = raw.id;
+            const idx = appState.assessments.findIndex(a => a.id === raw.id);
+            if (idx >= 0) appState.assessments[idx] = raw;
+            else appState.assessments.unshift(raw);
+            saveState();
+            renderSavedAssessmentsSelect();
+            computeAndRenderAssessment();
+            showToast(`Avaliação de "${raw.name}" (${raw.order}) salva!`, 'success');
+        }
+
+        function loadSavedAssessment(id) {
+            if (!id) return;
+            const a = (appState.assessments || []).find(x => x.id === id);
+            if (!a) return;
+            const setV = (elId, v) => { const el = document.getElementById(elId); if (el) el.value = (v !== undefined && v !== null) ? v : ''; };
+            setV('av-id', a.id); setV('av-name', a.name); setV('av-sex', a.sex); setV('av-age', a.age);
+            setV('av-order', a.order); setV('av-date', a.date); setV('av-next-date', a.nextDate);
+            setV('av-weight', a.weight); setV('av-height', a.height); setV('av-pas', a.pas); setV('av-pad', a.pad);
+            setV('av-fcrep', a.fcrep); setV('av-target-bf', a.targetBf); setV('av-diam-wrist', a.diamWrist); setV('av-diam-knee', a.diamKnee);
+            setV('av-protocol', a.protocol);
+            if (a.dc) {
+                Object.keys(a.dc).forEach(k => setV('dc-' + k, a.dc[k]));
+            }
+            if (a.pm) {
+                setV('pm-ombro', a.pm.ombro); setV('pm-torax', a.pm.torax); setV('pm-cintura', a.pm.cintura);
+                setV('pm-abdome', a.pm.abdome); setV('pm-quadril', a.pm.quadril);
+                setV('pm-br-rel-d', a.pm.brRelD); setV('pm-br-rel-e', a.pm.brRelE);
+                setV('pm-br-cont-d', a.pm.brContD); setV('pm-br-cont-e', a.pm.brContE);
+                setV('pm-antebr-d', a.pm.antebrD); setV('pm-antebr-e', a.pm.antebrE);
+                setV('pm-coxa-p-d', a.pm.coxaPD); setV('pm-coxa-p-e', a.pm.coxaPE);
+                setV('pm-coxa-m-d', a.pm.coxaMD); setV('pm-coxa-m-e', a.pm.coxaME);
+                setV('pm-coxa-d-d', a.pm.coxaDD); setV('pm-coxa-d-e', a.pm.coxaDE);
+                setV('pm-pant-d', a.pm.pantD); setV('pm-pant-e', a.pm.pantE);
+            }
+            if (a.tests) {
+                setV('av-test-abs', a.tests.abs); setV('av-test-pushup', a.tests.pushup);
+                setV('av-test-plank', a.tests.plank); setV('av-test-flex', a.tests.flex); setV('av-test-vo2', a.tests.vo2);
+            }
+            setV('av-posture-notes', a.postureNotes); setV('av-conclusions', a.conclusions);
+            onAssessmentProtocolOrSexChange();
+            showToast(`Avaliação de "${a.name}" carregada!`, 'success');
+        }
+
+        function resetAssessmentForm() {
+            document.getElementById('av-id').value = '';
+            document.getElementById('av-date').value = getDateOffsetStr(0);
+            document.getElementById('av-next-date').value = getDateOffsetStr(60);
+            document.getElementById('av-saved-select').value = '';
+            ['dc-subescapular','dc-tricipital','dc-peitoral','dc-axilar','dc-suprailiaca','dc-abdome','dc-coxa','dc-panturrilha','dc-bicipital',
+             'pm-ombro','pm-torax','pm-cintura','pm-abdome','pm-quadril','pm-br-rel-d','pm-br-rel-e','pm-br-cont-d','pm-br-cont-e',
+             'pm-antebr-d','pm-antebr-e','pm-coxa-p-d','pm-coxa-p-e','pm-coxa-m-d','pm-coxa-m-e','pm-coxa-d-d','pm-coxa-d-e','pm-pant-d','pm-pant-e',
+             'av-test-abs','av-test-pushup','av-test-plank','av-test-flex','av-test-vo2'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.value = 0;
+            });
+            document.getElementById('av-posture-notes').value = '';
+            document.getElementById('av-conclusions').value = '';
+            computeAndRenderAssessment();
+            showToast('Formulário limpo para nova avaliação.', 'info');
+        }
+
+        function deleteSelectedAssessment() {
+            const id = document.getElementById('av-saved-select')?.value || document.getElementById('av-id')?.value;
+            if (!id) { showToast('Selecione uma avaliação salva para excluir.', 'info'); return; }
+            const a = (appState.assessments || []).find(x => x.id === id);
+            if (!a || !confirm(`Excluir a avaliação "${a.name} — ${a.order}"?`)) return;
+            appState.assessments = appState.assessments.filter(x => x.id !== id);
+            saveState();
+            resetAssessmentForm();
+            renderSavedAssessmentsSelect();
+            showToast('Avaliação excluída.', 'info');
+        }
+
+        function buildPrintableAssessmentHTML() {
+            const raw = readAssessmentFormRaw();
+            const m = computeAssessmentMetrics(raw);
+            const tz = computeTrainingZones(raw.age);
+            const protoNames = { jp7: 'Jackson & Pollock 7 DC (1978/1980)', jp3: 'Jackson & Pollock 3 DC (1978/1980)', guedes3: 'Guedes 3 DC (1985)', weltman: 'Weltman Antropométrico (1987/1988)' };
+
+            return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Laudo de Avaliação Física — ${escapeHtml(raw.name)}</title>
+                <style>
+                    body { font-family:'Segoe UI',Inter,Arial,sans-serif; background:#090d16; color:#f1f5f9; margin:0; padding:24px; }
+                    .wrap { max-width:960px; margin:0 auto; background:#0f172a; border:1px solid #1e293b; border-radius:16px; padding:24px; }
+                    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+                    .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; }
+                    .card { background:#111827; border:1px solid #334155; border-radius:10px; padding:12px; }
+                    table { width:100%; border-collapse:collapse; font-size:11px; margin-top:6px; }
+                    th, td { padding:5px 8px; border-bottom:1px solid #1e293b; text-align:left; }
+                    th { color:#94a3b8; font-size:10px; text-transform:uppercase; }
+                    @page { size: A4; margin: 0; }
+                    @media print { body { background:#fff; color:#0f172a; padding:12mm !important; } .wrap, .card { background:#fff !important; border-color:#cbd5e1 !important; } th, td, div, p, strong { color:#0f172a !important; } }
+                </style></head><body>
+                <div class="wrap">
+                    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #10b981;padding-bottom:12px;flex-wrap:wrap;gap:10px;">
+                        <div>
+                            <div style="font-size:20px;font-weight:800;color:#10b981;">LAUDO DE AVALIAÇÃO FÍSICA</div>
+                            <div style="font-size:13px;font-weight:700;color:#f8fafc;margin-top:2px;">${escapeHtml(raw.name)} • ${escapeHtml(raw.order)}</div>
+                        </div>
+                        <div style="text-align:right;font-size:11px;color:#cbd5e1;">
+                            <div><strong>Sexo:</strong> ${raw.sex === 'F' ? 'Feminino' : 'Masculino'} • <strong>Idade:</strong> ${raw.age} anos</div>
+                            <div><strong>Data:</strong> ${formatDateBR(raw.date)}${raw.nextDate ? ` • <strong>Reavaliação:</strong> ${formatDateBR(raw.nextDate)}` : ''}</div>
+                            <div><strong>Protocolo:</strong> ${protoNames[raw.protocol] || raw.protocol}</div>
+                        </div>
+                    </div>
+
+                    <div class="grid4">
+                        <div class="card"><div style="font-size:10px;color:#34d399;font-weight:700;">% GORDURA</div><div style="font-size:20px;font-weight:800;">${m.bfPct !== null ? m.bfPct.toFixed(1) + '%' : '—'}</div><div style="font-size:10px;color:#94a3b8;">${m.bfClass.label}</div></div>
+                        <div class="card"><div style="font-size:10px;color:#38bdf8;font-weight:700;">MASSA MAGRA</div><div style="font-size:20px;font-weight:800;">${m.leanKg !== null ? m.leanKg.toFixed(1) + ' kg' : '—'}</div><div style="font-size:10px;color:#94a3b8;">Gorda: ${m.fatKg !== null ? m.fatKg.toFixed(1) + ' kg' : '—'}</div></div>
+                        <div class="card"><div style="font-size:10px;color:#818cf8;font-weight:700;">MASSA MUSCULAR</div><div style="font-size:20px;font-weight:800;">${m.muscleKg !== null ? m.muscleKg.toFixed(1) + ' kg' : '—'}</div><div style="font-size:10px;color:#94a3b8;">Óssea: ${m.boneKg ? m.boneKg.toFixed(1) + 'kg' : '—'} • Res: ${m.residualKg ? m.residualKg.toFixed(1) + 'kg' : '—'}</div></div>
+                        <div class="card"><div style="font-size:10px;color:#fbbf24;font-weight:700;">IMC / META</div><div style="font-size:20px;font-weight:800;">${m.bmi > 0 ? m.bmi.toFixed(1) : '—'}</div><div style="font-size:10px;color:#94a3b8;">${m.bmiClass.label}${m.targetWeightKg ? ` • Alvo: ${m.targetWeightKg.toFixed(1)}kg` : ''}</div></div>
+                    </div>
+
+                    <div class="grid2">
+                        <div class="card">
+                            <div style="font-size:11px;font-weight:700;color:#38bdf8;text-transform:uppercase;">Dobras Cutâneas (mm) — Σ ${m.sumAllDc.toFixed(1)} mm</div>
+                            <table>
+                                <tr><td>Subescapular: <strong>${raw.dc.subescapular}</strong></td><td>Suprailíaca: <strong>${raw.dc.suprailiaca}</strong></td></tr>
+                                <tr><td>Tricipital: <strong>${raw.dc.tricipital}</strong></td><td>Abdome: <strong>${raw.dc.abdome}</strong></td></tr>
+                                <tr><td>Peitoral: <strong>${raw.dc.peitoral}</strong></td><td>Coxa Medial: <strong>${raw.dc.coxa}</strong></td></tr>
+                                <tr><td>Axilar Média: <strong>${raw.dc.axilar}</strong></td><td>Panturrilha / Bíceps: <strong>${raw.dc.panturrilha} / ${raw.dc.bicipital}</strong></td></tr>
+                            </table>
+                        </div>
+                        <div class="card">
+                            <div style="font-size:11px;font-weight:700;color:#fbbf24;text-transform:uppercase;">Perimetria (cm) & Segmentada</div>
+                            <table>
+                                <tr><td>Ombro / Tórax: <strong>${raw.pm.ombro} / ${raw.pm.torax}</strong></td><td>Cintura / Quadril: <strong>${raw.pm.cintura} / ${raw.pm.quadril}</strong></td></tr>
+                                <tr><td>Braço Rel. (D/E): <strong>${raw.pm.brRelD} / ${raw.pm.brRelE}</strong></td><td>Braço Cont. (D/E): <strong>${raw.pm.brContD} / ${raw.pm.brContE}</strong></td></tr>
+                                <tr><td>Coxa Medial (D/E): <strong>${raw.pm.coxaMD} / ${raw.pm.coxaME}</strong></td><td>Panturrilha (D/E): <strong>${raw.pm.pantD} / ${raw.pm.pantE}</strong></td></tr>
+                                <tr><td>RCQ: <strong>${m.rcq > 0 ? m.rcq.toFixed(2) : '—'}</strong></td><td>Risco Cintura: <strong>${m.waistRisk}</strong></td></tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="grid2">
+                        <div class="card">
+                            <div style="font-size:11px;font-weight:700;color:#fb7185;text-transform:uppercase;">Sinais Vitais & Zonas de FC (Tanaka)</div>
+                            <div style="font-size:11px;margin-top:6px;">PA: <strong>${raw.pas}/${raw.pad} mmHg</strong> (${m.bpClass.label}) • PAM: <strong>${m.pam.toFixed(0)} mmHg</strong></div>
+                            <div style="font-size:11px;margin-top:3px;">FC Repouso: <strong>${raw.fcrep} bpm</strong> • FCmáx: <strong>${tz.maxHr} bpm</strong> • FC Reserva: <strong>${m.fcRes} bpm</strong></div>
+                            <div style="font-size:10px;color:#94a3b8;margin-top:6px;">${tz.zones.map(z => `${z.key}: ${z.min}–${z.max} bpm`).join(' • ')}</div>
+                        </div>
+                        <div class="card">
+                            <div style="font-size:11px;font-weight:700;color:#c084fc;text-transform:uppercase;">Testes Neuromusculares & Flexibilidade</div>
+                            <table>
+                                <tr><td>Abdominal 1 min: <strong>${raw.tests.abs || '—'} reps</strong> (${m.absClass})</td><td>Flexão Braço: <strong>${raw.tests.pushup || '—'} reps</strong> (${m.pushupClass})</td></tr>
+                                <tr><td>Prancha Isométrica: <strong>${raw.tests.plank ? raw.tests.plank + ' s' : '—'}</strong></td><td>Banco de Wells: <strong>${raw.tests.flex ? raw.tests.flex + ' cm' : '—'}</strong></td></tr>
+                                ${raw.tests.vo2 > 0 ? `<tr><td colspan="2">VO2 máx: <strong>${raw.tests.vo2} ml/kg/min</strong> (${m.vo2Class})</td></tr>` : ''}
+                            </table>
+                        </div>
+                    </div>
+
+                    ${raw.postureNotes ? `<div class="card" style="margin-top:12px;"><div style="font-size:11px;font-weight:700;color:#38bdf8;text-transform:uppercase;">Observações Posturais / Anamnese</div><p style="font-size:11px;margin:4px 0 0;">${escapeHtml(raw.postureNotes)}</p></div>` : ''}
+                    ${raw.conclusions ? `<div class="card" style="margin-top:12px;"><div style="font-size:11px;font-weight:700;color:#34d399;text-transform:uppercase;">Conclusões & Recomendações</div><p style="font-size:11px;margin:4px 0 0;line-height:1.5;">${escapeHtml(raw.conclusions)}</p></div>` : ''}
+
+                    <div style="margin-top:24px;padding-top:12px;border-top:1px solid #334155;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;flex-wrap:wrap;gap:8px;">
+                        <div><strong>Avaliador Responsável:</strong> ${CREF_SIGNATURE}</div>
+                        <div>BioTrack Pro • Emitido em ${formatDateBR(getDateOffsetStr(0))}</div>
+                    </div>
+                </div></body></html>`;
+        }
+
+        function exportAssessmentPDF() {
+            printHtmlDocument(buildPrintableAssessmentHTML());
+            showToast('Laudo de Avaliação Física pronto para salvar em PDF!', 'success');
+        }
+
+        async function exportAssessmentPNG() {
+            const raw = readAssessmentFormRaw();
+            const fullHtml = buildPrintableAssessmentHTML();
+            const bodyMatch = fullHtml.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+            const off = document.createElement('div');
+            off.style.position = 'fixed';
+            off.style.left = '-99999px';
+            off.style.top = '0';
+            off.style.width = '980px';
+            off.style.background = '#090d16';
+            off.style.padding = '20px';
+            off.innerHTML = bodyMatch ? bodyMatch[1] : '';
+            document.body.appendChild(off);
+            const slug = normalizeSearchText(raw.name).replace(/[^a-z0-9]+/g, '_').slice(0, 30) || 'avaliado';
+            await exportElementAsPNG(off, `avaliacao_fisica_${slug}_${raw.date}.png`);
+            off.remove();
         }
 
         window.onload = function() {
