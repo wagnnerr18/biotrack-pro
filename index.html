@@ -182,7 +182,8 @@
             <p class="text-[11px] text-slate-500 text-center leading-relaxed pt-1 border-t border-slate-800/80">
                 <i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i>
                 Dados individuais isolados por conta. Criptografia AES-256 + suporte a sincronização em nuvem Firebase.<br>
-                <span class="text-slate-400 font-semibold">Desenvolvido por Wagner Oliveira • Bacharel em Educação Física • CREF 5728-G/AL</span>
+                <span class="text-slate-300 font-semibold">Desenvolvido por Wagner Oliveira • Bacharel em Educação Física • CREF 5728-G/AL</span><br>
+                <span class="text-slate-500">Especialista em Biomecânica e Fisiologia do Exercício • Especialista em Nutrição no Esporte e no Exercício</span>
             </p>
         </div>
     </div>
@@ -2284,17 +2285,8 @@ service cloud.firestore {
                             </select>
                             <p id="av-protocol-req" class="text-[11px] text-amber-300 mt-1.5"></p>
                         </div>
-                        <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
-                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Subescapular</label><input type="number" step="0.5" min="0" id="dc-subescapular" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold"></div>
-                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Tricipital</label><input type="number" step="0.5" min="0" id="dc-tricipital" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold"></div>
-                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Peitoral</label><input type="number" step="0.5" min="0" id="dc-peitoral" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold"></div>
-                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Axilar Média</label><input type="number" step="0.5" min="0" id="dc-axilar" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold"></div>
-                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Suprailíaca</label><input type="number" step="0.5" min="0" id="dc-suprailiaca" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold"></div>
-                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Abdome</label><input type="number" step="0.5" min="0" id="dc-abdome" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold"></div>
-                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Coxa Medial</label><input type="number" step="0.5" min="0" id="dc-coxa" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold"></div>
-                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Panturrilha</label><input type="number" step="0.5" min="0" id="dc-panturrilha" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold"></div>
-                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Bicipital</label><input type="number" step="0.5" min="0" id="dc-bicipital" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold"></div>
-                        </div>
+                        <div id="av-skinfolds-dynamic-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                        <div id="av-antro-live-bf-box" class="bg-slate-900/95 border border-emerald-500/35 rounded-xl p-3.5 transition"></div>
                     </div>
 
                     <!-- 3. Perimetria Completa (cm) -->
@@ -2535,9 +2527,26 @@ service cloud.firestore {
             <p class="text-xs font-semibold text-slate-300">
                 BioTrack Pro — Desenvolvido por <span class="text-emerald-400 font-bold">Wagner Oliveira</span> • Bacharel em Educação Física • <span class="text-cyan-400 font-bold">CREF 5728-G/AL</span>
             </p>
-            <p class="text-[11px] text-slate-500">Prescrição baseada em evidências científicas • Tabela TACO 2011 (UNICAMP) • Fisiologia do Exercício</p>
+            <p class="text-[11px] text-slate-400">Especialista em Biomecânica e Fisiologia do Exercício • Especialista em Nutrição no Esporte e no Exercício</p>
+            <p class="text-[11px] text-slate-500">Prescrição e Avaliação Física baseadas em evidências científicas • Tabela TACO 2011</p>
         </footer>
     </main>
+
+    <!-- Skinfold Anatomical Guide Modal -->
+    <div id="av-skinfold-guide-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeSkinfoldGuideModal()">
+        <div class="glass-card rounded-2xl border border-cyan-500/40 max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+                <div>
+                    <span class="text-[10px] uppercase tracking-wider font-bold text-cyan-400">Guia Anatômico de Dobras Cutâneas</span>
+                    <h3 id="av-guide-title" class="text-base font-bold text-white mt-0.5">Dobra Cutânea</h3>
+                </div>
+                <button type="button" onclick="closeSkinfoldGuideModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="av-guide-body" class="space-y-3 text-xs text-slate-300"></div>
+        </div>
+    </div>
 
     <!-- Workout GIF Preview Modal -->
     <div id="workout-gif-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeWorkoutGifModal()">
@@ -8154,6 +8163,7 @@ service cloud.firestore {
         // 9. EXPORTAÇÃO PROFISSIONAL (PDF, PNG & FICHA INTERATIVA COM GIFS + RECORDES)
         // =========================================================================
         const CREF_SIGNATURE = 'Wagner Oliveira • Bacharel em Educação Física • CREF 5728-G/AL';
+        const CREF_SPECIALIZATIONS = 'Especialista em Biomecânica e Fisiologia do Exercício • Especialista em Nutrição no Esporte e no Exercício';
 
         function getPrescriptionHeaderMeta() {
             const clientName = (document.getElementById('wb-client-name')?.value || '').trim() || unlockedVaultUser || 'Aluno';
@@ -8280,7 +8290,10 @@ service cloud.firestore {
                     </div>
                     ${sectionsHtml}
                     <div style="margin-top:24px;padding-top:14px;border-top:1px solid #334155;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;flex-wrap:wrap;gap:8px;">
-                        <div><strong>Profissional Responsável / Desenvolvedor:</strong> ${CREF_SIGNATURE}</div>
+                        <div>
+                            <div><strong>Profissional Responsável / Desenvolvedor:</strong> ${CREF_SIGNATURE}</div>
+                            <div style="font-size:10px;color:#64748b;margin-top:2px;">${CREF_SPECIALIZATIONS}</div>
+                        </div>
                         <div>BioTrack Pro</div>
                     </div>
                 </div></body></html>`;
@@ -8364,7 +8377,7 @@ service cloud.firestore {
             }
         }
 
-        async function exportElementAsPNG(el, filename) {
+        async function exportElementAsPNG(el, filename, bgColor = '#090d16') {
             if (typeof html2canvas === 'undefined') {
                 showToast('Biblioteca de imagem ainda carregando. Tente novamente em 2 segundos.', 'error');
                 return;
@@ -8373,7 +8386,7 @@ service cloud.firestore {
             showToast('Gerando imagem PNG em alta resolução...', 'info');
             try {
                 const canvas = await html2canvas(el, {
-                    backgroundColor: '#090d16',
+                    backgroundColor: bgColor,
                     scale: 2,
                     useCORS: true,
                     logging: false
@@ -8451,6 +8464,238 @@ service cloud.firestore {
         // =========================================================================
         let assessmentInitialized = false;
 
+        const SKINFOLD_GUIDE_REF_URL = 'https://www.saudeemmovimento.com.br/conteudos/conteudo_exibe1.asp?cod_noticia=195';
+        const SKINFOLD_META = {
+            subescapular: {
+                label: 'Subescapular',
+                orientation: 'Oblíqua (~45°)',
+                view: 'back',
+                pt: { x: 118, y: 102, angle: 45 },
+                landmark: 'Localizada 2 cm abaixo do ângulo inferior da escápula (lado direito), com o avaliado em pé e braços relaxados ao lado do corpo.',
+                execution: 'Destaque a dobra no sentido oblíquo (~45°), acompanhando a inclinação natural das costelas (de cima-dentro para baixo-fora).',
+                tip: 'Peça ao avaliado para colocar a mão brevemente atrás das costas caso tenha dificuldade para palpar o ângulo inferior da escápula; depois relaxe o braço antes de pinçar.'
+            },
+            tricipital: {
+                label: 'Tricipital',
+                orientation: 'Vertical',
+                view: 'back',
+                pt: { x: 146, y: 118, angle: 90 },
+                landmark: 'Face posterior do braço direito, exatamente no ponto médio entre o processo acromial (ombro) e o olécrano (cotovelo).',
+                execution: 'Marque o ponto médio com o cotovelo flexionado a 90°; em seguida, relaxe totalmente o braço ao lado do corpo e pince a dobra no sentido vertical.',
+                tip: 'Certifique-se de que o músculo tríceps esteja completamente relaxado para não incluir tecido muscular na pinça.'
+            },
+            peitoral: {
+                label: 'Peitoral (Torácica)',
+                orientation: 'Oblíqua',
+                view: 'front',
+                pt: { x: 118, y: 94, angle: -38 },
+                landmark: 'Homens: ponto médio (1/2) entre a linha axilar anterior e o mamilo. Mulheres: 1/3 da distância a partir da linha axilar anterior em direção ao mamilo.',
+                execution: 'Pinçar a dobra no sentido oblíquo (diagonal), acompanhando a direção das fibras do peitoral maior em direção à axila.',
+                tip: 'Em mulheres, mantenha a pinça no terço superior próximo à prega axilar anterior para preservar o conforto e evitar tecido glandular.'
+            },
+            axilar: {
+                label: 'Axilar Média',
+                orientation: 'Horizontal / Oblíqua',
+                view: 'front',
+                pt: { x: 132, y: 116, angle: 0 },
+                landmark: 'Interseção da linha axilar média (lateral do tronco) com uma linha horizontal na altura do apêndice xifoide do esterno.',
+                execution: 'Peça ao avaliado para elevar levemente o braço direito (~90°) apoiando a mão na cabeça ou ombro do avaliador; destaque a dobra no sentido horizontal (ou vertical conforme protocolo).',
+                tip: 'Mantenha o tronco ereto sem inclinar para o lado oposto, evitando estirar a pele da região lateral.'
+            },
+            suprailiaca: {
+                label: 'Suprailíaca',
+                orientation: 'Oblíqua (~45°)',
+                view: 'front',
+                pt: { x: 126, y: 148, angle: -40 },
+                landmark: 'Imediatamente acima da crista ilíaca superior, na altura da linha axilar anterior (lado direito).',
+                execution: 'Palpe a borda superior da crista ilíaca e pince a dobra em sentido oblíquo natural, acompanhando a linha natural da crista ilíaca (de trás-cima para frente-baixo).',
+                tip: 'Avaliado em pé com os braços levemente afastados do tronco; não pinçar abaixo da crista óssea.'
+            },
+            abdome: {
+                label: 'Abdominal',
+                orientation: 'Vertical',
+                view: 'front',
+                pt: { x: 111, y: 146, angle: 90 },
+                landmark: 'Localizada aproximadamente 2 cm lateralmente à direita da cicatriz umbilical (umbigo).',
+                execution: 'Com a musculatura abdominal relaxada e respiração tranquila, pince a dobra no sentido vertical (paralela ao eixo longitudinal do corpo).',
+                tip: 'Peça ao avaliado para não contrair o abdome nem prender a respiração; faça a leitura após uma expiração normal.'
+            },
+            coxa: {
+                label: 'Coxa Medial',
+                orientation: 'Vertical',
+                view: 'front',
+                pt: { x: 115, y: 215, angle: 90 },
+                landmark: 'Face anterior da coxa direita, no ponto médio entre a prega inguinal (virilha) e a borda superior da patela (joelho).',
+                execution: 'Transfira o peso corporal para a perna esquerda, mantendo a perna direita relaxada e levemente à frente com joelho semiflexionado; pince a dobra no sentido vertical.',
+                tip: 'Em atletas com baixa gordura e alta tensão de quadríceps, peça para apoiar levemente a ponta do pé direito à frente para soltar completamente a fáscia.'
+            }
+        };
+
+        const avSkinfoldTrials = {
+            subescapular: ['', '', ''],
+            tricipital: ['', '', ''],
+            peitoral: ['', '', ''],
+            axilar: ['', '', ''],
+            suprailiaca: ['', '', ''],
+            abdome: ['', '', ''],
+            coxa: ['', '', '']
+        };
+
+        function getRequiredSkinfoldsForProtocol(proto, sex) {
+            if (proto === 'jp7') return ['subescapular', 'tricipital', 'peitoral', 'axilar', 'suprailiaca', 'abdome', 'coxa'];
+            if (proto === 'jp3') return sex === 'F' ? ['tricipital', 'suprailiaca', 'coxa'] : ['peitoral', 'abdome', 'coxa'];
+            if (proto === 'guedes3') return sex === 'F' ? ['subescapular', 'suprailiaca', 'coxa'] : ['tricipital', 'suprailiaca', 'abdome'];
+            return [];
+        }
+
+        function getSkinfoldMean(key) {
+            const arr = (avSkinfoldTrials[key] || []).map(v => parseFloat(v)).filter(v => isFinite(v) && v > 0);
+            if (arr.length === 0) return 0;
+            return Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 10) / 10;
+        }
+
+        function renderDynamicSkinfoldInputs() {
+            const grid = document.getElementById('av-skinfolds-dynamic-grid');
+            if (!grid) return;
+            const proto = document.getElementById('av-protocol')?.value || 'jp7';
+            const sex = document.getElementById('av-sex')?.value || 'M';
+            const req = getRequiredSkinfoldsForProtocol(proto, sex);
+
+            if (req.length === 0) {
+                grid.innerHTML = `
+                    <div class="sm:col-span-2 lg:col-span-3 bg-cyan-500/10 border border-cyan-500/30 rounded-xl p-4 text-xs text-cyan-200 leading-relaxed">
+                        <div class="font-bold text-cyan-300 mb-1"><i class="fa-solid fa-circle-info mr-1"></i> Protocolo Weltman Antropométrico (Sem Dobras Cutâneas)</div>
+                        Este protocolo não utiliza adipômetro. Preencha <strong>Peso</strong>, <strong>Estatura</strong> (para mulheres) e as circunferências de <strong>Cintura</strong> e <strong>Abdome</strong> na seção de Perimetria logo abaixo para calcular o % de gordura automaticamente.
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = req.map(key => {
+                const meta = SKINFOLD_META[key];
+                const t = avSkinfoldTrials[key] || ['', '', ''];
+                const avg = getSkinfoldMean(key);
+                const filledCount = t.filter(v => parseFloat(v) > 0).length;
+                return `
+                    <div class="bg-slate-900/90 border ${avg > 0 ? 'border-emerald-500/40' : 'border-slate-800'} rounded-xl p-3 space-y-2 transition">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="text-xs font-bold text-white leading-tight">${meta.label}</div>
+                                <div class="text-[10px] text-slate-400">Dobra ${meta.orientation}</div>
+                            </div>
+                            <button type="button" onclick="openSkinfoldGuideModal('${key}')" class="px-2 py-1 bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 rounded-lg text-[10px] font-semibold transition shrink-0" title="Ver ponto anatômico e dicas de medição">
+                                <i class="fa-solid fa-circle-question mr-0.5"></i> Como medir
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            ${[0, 1, 2].map(idx => `
+                                <div>
+                                    <label class="block text-[9px] text-slate-400 text-center mb-0.5">Medida ${idx + 1}</label>
+                                    <input type="number" step="0.5" min="0" max="100" placeholder="mm"
+                                        id="dc-${key}-${idx + 1}"
+                                        value="${t[idx] !== undefined && t[idx] !== null && t[idx] !== '' ? t[idx] : ''}"
+                                        oninput="onSkinfoldTrialInput('${key}', ${idx}, this.value)"
+                                        class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 rounded-lg px-1.5 py-1.5 text-xs text-white text-center font-bold focus:outline-none">
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[10px]">
+                            <span class="text-slate-400">${filledCount}/3 medidas</span>
+                            <span id="dc-avg-${key}" class="font-bold ${avg > 0 ? 'text-emerald-400' : 'text-slate-500'}">Média: ${avg > 0 ? avg.toFixed(1) + ' mm' : '—'}</span>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function onSkinfoldTrialInput(key, idx, val) {
+            if (!avSkinfoldTrials[key]) avSkinfoldTrials[key] = ['', '', ''];
+            avSkinfoldTrials[key][idx] = val;
+            const avg = getSkinfoldMean(key);
+            const avgEl = document.getElementById(`dc-avg-${key}`);
+            if (avgEl) {
+                avgEl.textContent = `Média: ${avg > 0 ? avg.toFixed(1) + ' mm' : '—'}`;
+                avgEl.className = `font-bold ${avg > 0 ? 'text-emerald-400' : 'text-slate-500'}`;
+            }
+            computeAndRenderAssessment();
+        }
+
+        function buildSkinfoldAnatomicalSVG(meta) {
+            const { x, y, angle } = meta.pt;
+            const isBack = meta.view === 'back';
+            const rad = (angle * Math.PI) / 180;
+            const dx = Math.cos(rad) * 11;
+            const dy = Math.sin(rad) * 11;
+            return `
+                <svg viewBox="0 0 200 310" class="w-40 h-56 mx-auto shrink-0" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="0" y="0" width="200" height="310" rx="14" fill="#090d16" stroke="#1e293b"/>
+                    <text x="100" y="18" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="700" letter-spacing="1">${isBack ? 'VISTA POSTERIOR (COSTAS)' : 'VISTA ANTERIOR (FRENTE)'}</text>
+                    <!-- Head & Neck -->
+                    <circle cx="100" cy="44" r="16" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+                    <rect x="93" y="60" width="14" height="10" rx="3" fill="#1e293b"/>
+                    <!-- Torso -->
+                    <path d="M70 72 C70 68 85 68 100 68 C115 68 130 68 130 72 L134 148 L128 168 L72 168 L66 148 Z" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+                    ${isBack
+                        ? '<path d="M80 86 L92 108 L78 106 Z M120 86 L108 108 L122 106 Z" fill="#0f172a" stroke="#334155" stroke-width="1"/><line x1="100" y1="74" x2="100" y2="162" stroke="#334155" stroke-dasharray="3,3"/>'
+                        : '<circle cx="100" cy="146" r="2.2" fill="#64748b"/><path d="M78 96 Q90 103 99 98 M122 96 Q110 103 101 98" fill="none" stroke="#334155" stroke-width="1.2"/>'
+                    }
+                    <!-- Arms -->
+                    <path d="M68 74 L50 132 L46 168 L58 170 L64 134 L73 90 Z" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+                    <path d="M132 74 L150 132 L154 168 L142 170 L136 134 L127 90 Z" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+                    <!-- Legs -->
+                    <path d="M72 168 L76 238 L78 292 L92 292 L96 236 L98 178 Z" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+                    <path d="M128 168 L124 238 L122 292 L108 292 L104 236 L102 178 Z" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+                    <!-- Target Highlight -->
+                    <circle cx="${x}" cy="${y}" r="15" fill="#10b981" fill-opacity="0.18"/>
+                    <line x1="${(x - dx).toFixed(1)}" y1="${(y - dy).toFixed(1)}" x2="${(x + dx).toFixed(1)}" y2="${(y + dy).toFixed(1)}" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="${x}" cy="${y}" r="4.5" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
+                    <text x="100" y="303" text-anchor="middle" fill="#34d399" font-size="8.5" font-weight="700">Linha azul = direção da pinça (${meta.orientation})</text>
+                </svg>`;
+        }
+
+        function openSkinfoldGuideModal(key) {
+            const meta = SKINFOLD_META[key];
+            if (!meta) return;
+            const modal = document.getElementById('av-skinfold-guide-modal');
+            const title = document.getElementById('av-guide-title');
+            const body = document.getElementById('av-guide-body');
+            if (!modal || !title || !body) return;
+            title.innerHTML = `${meta.label} <span class="ml-1.5 px-2 py-0.5 text-[10px] rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 align-middle">${meta.orientation}</span>`;
+            body.innerHTML = `
+                <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+                    ${buildSkinfoldAnatomicalSVG(meta)}
+                    <div class="space-y-2.5 flex-1">
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+                            <div class="text-[10px] font-bold text-emerald-400 uppercase mb-1"><i class="fa-solid fa-location-crosshairs mr-1"></i> Ponto Anatômico</div>
+                            <p class="text-xs text-slate-200 leading-relaxed">${meta.landmark}</p>
+                        </div>
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+                            <div class="text-[10px] font-bold text-cyan-400 uppercase mb-1"><i class="fa-solid fa-hand-scissors mr-1"></i> Pinça & Execução</div>
+                            <p class="text-xs text-slate-200 leading-relaxed">${meta.execution}</p>
+                        </div>
+                        <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5">
+                            <div class="text-[10px] font-bold text-amber-300 uppercase mb-0.5"><i class="fa-solid fa-lightbulb mr-1"></i> Dica Prática</div>
+                            <p class="text-[11px] text-amber-100 leading-relaxed">${meta.tip}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-300 space-y-1">
+                    <div class="font-bold text-white"><i class="fa-solid fa-check-double text-emerald-400 mr-1"></i> Padrão de Coleta (3 Tentativas):</div>
+                    <div>1. Todas as medidas devem ser coletadas no <strong>hemicorpo direito</strong>.</div>
+                    <div>2. Posicione as hastes do adipômetro a <strong>1 cm</strong> abaixo dos dedos polegar e indicador.</div>
+                    <div>3. Aguarde <strong>2 segundos</strong> antes de realizar a leitura e faça <strong>3 medidas em rodízio</strong> (o app calcula a média automaticamente).</div>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <a href="${SKINFOLD_GUIDE_REF_URL}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 rounded-lg text-[11px] font-semibold transition">
+                        <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Referência: Saúde em Movimento
+                    </a>
+                    <button type="button" onclick="closeSkinfoldGuideModal()" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold transition">Fechar</button>
+                </div>`;
+            modal.classList.remove('hidden');
+        }
+
+        function closeSkinfoldGuideModal() {
+            document.getElementById('av-skinfold-guide-modal')?.classList.add('hidden');
+        }
+
         function switchAssessmentSubTab(sub) {
             const subs = ['antro', 'tests', 'results', 'refs'];
             const activeStyles = {
@@ -8522,6 +8767,7 @@ service cloud.firestore {
                 weltman: 'Sem dobras cutâneas: usa Peso, Estatura (mulheres) e Circunferência de Cintura + Abdome (média abdominal).'
             };
             reqEl.textContent = reqMap[proto] || '';
+            renderDynamicSkinfoldInputs();
             computeAndRenderAssessment();
         }
 
@@ -8636,16 +8882,17 @@ service cloud.firestore {
                 diamKnee: num('av-diam-knee'),
                 protocol: str('av-protocol') || 'jp7',
                 dc: {
-                    subescapular: num('dc-subescapular'),
-                    tricipital: num('dc-tricipital'),
-                    peitoral: num('dc-peitoral'),
-                    axilar: num('dc-axilar'),
-                    suprailiaca: num('dc-suprailiaca'),
-                    abdome: num('dc-abdome'),
-                    coxa: num('dc-coxa'),
-                    panturrilha: num('dc-panturrilha'),
-                    bicipital: num('dc-bicipital')
+                    subescapular: getSkinfoldMean('subescapular'),
+                    tricipital: getSkinfoldMean('tricipital'),
+                    peitoral: getSkinfoldMean('peitoral'),
+                    axilar: getSkinfoldMean('axilar'),
+                    suprailiaca: getSkinfoldMean('suprailiaca'),
+                    abdome: getSkinfoldMean('abdome'),
+                    coxa: getSkinfoldMean('coxa'),
+                    panturrilha: 0,
+                    bicipital: 0
                 },
+                dcTrials: JSON.parse(JSON.stringify(avSkinfoldTrials)),
                 pm: {
                     ombro: num('pm-ombro'), torax: num('pm-torax'), cintura: num('pm-cintura'),
                     abdome: num('pm-abdome'), quadril: num('pm-quadril'),
@@ -8700,33 +8947,28 @@ service cloud.firestore {
                     : (raw.pm.cintura >= 102 ? 'Alto Risco (≥102cm)' : (raw.pm.cintura >= 94 ? 'Moderado (94–101cm)' : 'Baixo (<94cm)')))
                 : '—';
 
-            const dc = raw.dc;
-            const sumAllDc = dc.subescapular + dc.tricipital + dc.peitoral + dc.axilar + dc.suprailiaca + dc.abdome + dc.coxa + dc.panturrilha + dc.bicipital;
-            let bodyDensity = null, bfPct = null, usedSumDc = 0;
+            const dc = raw.dc || {};
+            const reqFolds = getRequiredSkinfoldsForProtocol(raw.protocol, raw.sex);
+            const missingFolds = reqFolds.filter(k => !(Number(dc[k]) > 0));
+            const sumAllDc = reqFolds.reduce((acc, k) => acc + (Number(dc[k]) || 0), 0);
+            let bodyDensity = null, bfPct = null, usedSumDc = sumAllDc;
 
             if (raw.protocol === 'jp7') {
-                usedSumDc = dc.subescapular + dc.tricipital + dc.peitoral + dc.axilar + dc.suprailiaca + dc.abdome + dc.coxa;
-                if (usedSumDc > 0) {
+                if (missingFolds.length === 0 && usedSumDc > 0) {
                     bodyDensity = raw.sex === 'F'
                         ? (1.097 - 0.00046971 * usedSumDc + 0.00000056 * usedSumDc * usedSumDc - 0.00012828 * raw.age)
                         : (1.112 - 0.00043499 * usedSumDc + 0.00000055 * usedSumDc * usedSumDc - 0.00028826 * raw.age);
                     bfPct = ((4.95 / bodyDensity) - 4.50) * 100;
                 }
             } else if (raw.protocol === 'jp3') {
-                usedSumDc = raw.sex === 'F'
-                    ? (dc.tricipital + dc.suprailiaca + dc.coxa)
-                    : (dc.peitoral + dc.abdome + dc.coxa);
-                if (usedSumDc > 0) {
+                if (missingFolds.length === 0 && usedSumDc > 0) {
                     bodyDensity = raw.sex === 'F'
                         ? (1.0994921 - 0.0009929 * usedSumDc + 0.0000023 * usedSumDc * usedSumDc - 0.0001392 * raw.age)
                         : (1.10938 - 0.0008267 * usedSumDc + 0.0000016 * usedSumDc * usedSumDc - 0.0002574 * raw.age);
                     bfPct = ((4.95 / bodyDensity) - 4.50) * 100;
                 }
             } else if (raw.protocol === 'guedes3') {
-                usedSumDc = raw.sex === 'F'
-                    ? (dc.subescapular + dc.suprailiaca + dc.coxa)
-                    : (dc.tricipital + dc.suprailiaca + dc.abdome);
-                if (usedSumDc > 0) {
+                if (missingFolds.length === 0 && usedSumDc > 0) {
                     const logS = Math.log10(usedSumDc);
                     bodyDensity = raw.sex === 'F'
                         ? (1.16650 - 0.07063 * logS)
@@ -8735,7 +8977,7 @@ service cloud.firestore {
                 }
             } else if (raw.protocol === 'weltman') {
                 const cAb = (raw.pm.cintura > 0 && raw.pm.abdome > 0) ? ((raw.pm.cintura + raw.pm.abdome) / 2) : (raw.pm.abdome || raw.pm.cintura);
-                if (cAb > 0 && w > 0) {
+                if (cAb > 0 && w > 0 && (raw.sex !== 'F' || raw.height > 0)) {
                     bfPct = raw.sex === 'F'
                         ? (0.11077 * cAb - 0.17666 * raw.height + 0.14354 * w + 51.03301)
                         : (0.31457 * cAb - 0.10969 * w + 10.836);
@@ -8778,7 +9020,7 @@ service cloud.firestore {
 
             return {
                 bmi, bmiClass, bpClass, pam, fcMax, fcRes, rcq, waistRisk,
-                sumAllDc, usedSumDc, bodyDensity, bfPct, bfClass, leanPct,
+                reqFolds, missingFolds, sumAllDc, usedSumDc, bodyDensity, bfPct, bfClass, leanPct,
                 fatKg, leanKg, boneKg, residualKg, muscleKg, targetWeightKg,
                 armArea, thighArea,
                 absClass: classifyRMLTest('abs', raw.tests.abs, raw.sex, raw.age),
@@ -8791,7 +9033,60 @@ service cloud.firestore {
             const raw = readAssessmentFormRaw();
             const m = computeAssessmentMetrics(raw);
 
-            document.getElementById('av-sum-dc-badge').textContent = `Σ Dobras: ${m.sumAllDc.toFixed(1)} mm${m.usedSumDc > 0 ? ` (Protocolo: ${m.usedSumDc.toFixed(1)} mm)` : ''}`;
+            document.getElementById('av-sum-dc-badge').textContent = m.reqFolds.length > 0
+                ? `Σ Protocolo (${m.reqFolds.length - m.missingFolds.length}/${m.reqFolds.length}): ${m.usedSumDc.toFixed(1)} mm`
+                : 'Protocolo Antropométrico (s/ dobras)';
+
+            // Live %GC Box inside Anthropometry tab
+            const liveBfBox = document.getElementById('av-antro-live-bf-box');
+            if (liveBfBox) {
+                if (m.bfPct !== null) {
+                    const fatW = Math.min(100, Math.max(4, m.bfPct));
+                    const leanW = (100 - fatW).toFixed(1);
+                    liveBfBox.className = 'bg-emerald-500/10 border border-emerald-500/40 rounded-xl p-4 space-y-2.5 transition';
+                    liveBfBox.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300"><i class="fa-solid fa-bolt mr-1"></i> Percentual de Gordura Calculado em Tempo Real</div>
+                                <div class="flex items-baseline gap-2.5 mt-0.5">
+                                    <span class="text-2xl font-extrabold text-white">${m.bfPct.toFixed(1)}%</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">${m.bfClass.label} (Pollock & Wilmore)</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 text-center">
+                                <div class="bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                                    <div class="text-[9px] text-slate-400 uppercase">Massa Gorda</div>
+                                    <div class="text-xs font-extrabold text-amber-300">${m.fatKg !== null ? m.fatKg.toFixed(1) + ' kg' : '—'}</div>
+                                </div>
+                                <div class="bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                                    <div class="text-[9px] text-slate-400 uppercase">Massa Magra</div>
+                                    <div class="text-xs font-extrabold text-cyan-300">${m.leanKg !== null ? m.leanKg.toFixed(1) + ' kg' : '—'}</div>
+                                </div>
+                                <div class="bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                                    <div class="text-[9px] text-slate-400 uppercase">Muscular</div>
+                                    <div class="text-xs font-extrabold text-indigo-300">${m.muscleKg !== null ? m.muscleKg.toFixed(1) + ' kg' : '—'}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden flex">
+                            <div style="width:${leanW}%" class="bg-emerald-400 h-full"></div>
+                            <div style="width:${fatW.toFixed(1)}%" class="bg-amber-400 h-full"></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] text-slate-400">
+                            <span>Massa Magra: <strong class="text-emerald-300">${leanW}%</strong>${m.bodyDensity ? ` • Densidade Corporal: <strong class="text-slate-200">${m.bodyDensity.toFixed(4)} g/cm³</strong>` : ''}</span>
+                            <span>Gordura: <strong class="text-amber-300">${m.bfPct.toFixed(1)}%</strong></span>
+                        </div>`;
+                } else {
+                    const missingLabels = m.missingFolds.map(k => SKINFOLD_META[k]?.label || k);
+                    liveBfBox.className = 'bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 transition';
+                    liveBfBox.innerHTML = m.reqFolds.length > 0
+                        ? `<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <span class="text-slate-300 font-semibold"><i class="fa-solid fa-hourglass-half text-amber-400 mr-1.5"></i> % Gordura aguardando medidas (${m.reqFolds.length - m.missingFolds.length}/${m.reqFolds.length} dobras preenchidas)</span>
+                                <span class="text-[11px] text-amber-300">Faltam: <strong>${missingLabels.join(', ')}</strong></span>
+                           </div>`
+                        : `<div class="text-xs text-slate-300"><i class="fa-solid fa-ruler-combined text-cyan-400 mr-1.5"></i> Preencha <strong>Cintura / Abdome</strong> na Perimetria abaixo para exibir o % de Gordura (Weltman).</div>`;
+                }
+            }
             document.getElementById('av-kpi-bf').textContent = m.bfPct !== null ? `${m.bfPct.toFixed(1)}%` : '—';
             document.getElementById('av-kpi-bf-class').textContent = m.bfPct !== null ? `${m.bfClass.label} (Pollock)` : 'Informe as dobras';
             document.getElementById('av-kpi-lean').textContent = m.leanKg !== null ? `${m.leanKg.toFixed(1)} kg` : '—';
@@ -8929,7 +9224,10 @@ service cloud.firestore {
                     ${(raw.pm.pantD || raw.pm.pantE) ? `<div>Panturrilha: ${raw.pm.pantD}/${raw.pm.pantE} cm${asymBadge(raw.pm.pantD, raw.pm.pantE)}</div>` : ''}
                 </div>` : ''}
                 ${raw.conclusions ? `<div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3 text-[11px] text-emerald-100 leading-relaxed"><strong class="text-emerald-300 block mb-1">Parecer Técnico:</strong>${escapeHtml(raw.conclusions)}</div>` : ''}
-                <div class="pt-2 border-t border-slate-800 text-[10px] text-slate-400 text-center font-semibold">${CREF_SIGNATURE}</div>
+                <div class="pt-2 border-t border-slate-800 text-[10px] text-slate-400 text-center font-semibold">
+                    <div>${CREF_SIGNATURE}</div>
+                    <div class="text-[9px] text-slate-500 font-normal mt-0.5">${CREF_SPECIALIZATIONS}</div>
+                </div>
             `;
         }
 
@@ -8994,9 +9292,15 @@ service cloud.firestore {
             setV('av-weight', a.weight); setV('av-height', a.height); setV('av-pas', a.pas); setV('av-pad', a.pad);
             setV('av-fcrep', a.fcrep); setV('av-target-bf', a.targetBf); setV('av-diam-wrist', a.diamWrist); setV('av-diam-knee', a.diamKnee);
             setV('av-protocol', a.protocol);
-            if (a.dc) {
-                Object.keys(a.dc).forEach(k => setV('dc-' + k, a.dc[k]));
-            }
+            Object.keys(avSkinfoldTrials).forEach(k => {
+                if (a.dcTrials && Array.isArray(a.dcTrials[k])) {
+                    avSkinfoldTrials[k] = [a.dcTrials[k][0] ?? '', a.dcTrials[k][1] ?? '', a.dcTrials[k][2] ?? ''];
+                } else if (a.dc && Number(a.dc[k]) > 0) {
+                    avSkinfoldTrials[k] = [a.dc[k], '', ''];
+                } else {
+                    avSkinfoldTrials[k] = ['', '', ''];
+                }
+            });
             if (a.pm) {
                 setV('pm-ombro', a.pm.ombro); setV('pm-torax', a.pm.torax); setV('pm-cintura', a.pm.cintura);
                 setV('pm-abdome', a.pm.abdome); setV('pm-quadril', a.pm.quadril);
@@ -9034,14 +9338,16 @@ service cloud.firestore {
             document.getElementById('av-date').value = getDateOffsetStr(0);
             document.getElementById('av-next-date').value = getDateOffsetStr(60);
             document.getElementById('av-saved-select').value = '';
-            ['dc-subescapular','dc-tricipital','dc-peitoral','dc-axilar','dc-suprailiaca','dc-abdome','dc-coxa','dc-panturrilha','dc-bicipital',
-             'pm-ombro','pm-torax','pm-cintura','pm-abdome','pm-quadril','pm-br-rel-d','pm-br-rel-e','pm-br-cont-d','pm-br-cont-e',
+            Object.keys(avSkinfoldTrials).forEach(k => { avSkinfoldTrials[k] = ['', '', '']; });
+            ['pm-ombro','pm-torax','pm-cintura','pm-abdome','pm-quadril','pm-br-rel-d','pm-br-rel-e','pm-br-cont-d','pm-br-cont-e',
              'pm-antebr-d','pm-antebr-e','pm-coxa-p-d','pm-coxa-p-e','pm-coxa-m-d','pm-coxa-m-e','pm-coxa-d-d','pm-coxa-d-e','pm-pant-d','pm-pant-e',
-             'av-test-abs','av-test-pushup','av-test-plank','av-test-flex','av-test-vo2'].forEach(id => {
-                const el = document.getElementById(id); if (el) el.value = 0;
+             'av-test-abs','av-test-pushup','av-test-squat','av-test-plank','av-test-wallsit','av-test-pullup','av-test-flex','av-flex-1','av-flex-2','av-flex-3','av-test-vo2',
+             'rm-squat-kg','rm-dead-kg','rm-bench-kg','rm-ohp-kg','rm-row-kg','fn-y-ant','fn-y-pl','fn-y-pm','fn-hop-s-d','fn-hop-s-e','fn-hop-t-d','fn-hop-t-e','fn-hop-c-d','fn-hop-c-e'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.value = '';
             });
             document.getElementById('av-posture-notes').value = '';
             document.getElementById('av-conclusions').value = '';
+            renderDynamicSkinfoldInputs();
             computeAndRenderAssessment();
             showToast('Formulário limpo para nova avaliação.', 'info');
         }
@@ -9062,89 +9368,324 @@ service cloud.firestore {
             const raw = readAssessmentFormRaw();
             const m = computeAssessmentMetrics(raw);
             const tz = computeTrainingZones(raw.age);
-            const protoNames = { jp7: 'Jackson & Pollock 7 DC (1978/1980)', jp3: 'Jackson & Pollock 3 DC (1978/1980)', guedes3: 'Guedes 3 DC (1985)', weltman: 'Weltman Antropométrico (1987/1988)' };
+            const protoNames = {
+                jp7: 'Jackson & Pollock — 7 Dobras (1978/1980)',
+                jp3: 'Jackson & Pollock — 3 Dobras (1978/1980)',
+                guedes3: 'Guedes — 3 Dobras (1985 • População Brasileira)',
+                weltman: 'Weltman Antropométrico (1987/1988)'
+            };
+            const fmtVal = (v, unit = '') => (v !== null && v !== undefined && Number(v) > 0) ? `${v}${unit}` : '—';
+            const fmtTrial = (v) => (v !== '' && v !== null && v !== undefined && parseFloat(v) > 0) ? `${parseFloat(v).toFixed(1)}` : '—';
+            const asymText = (d, e) => {
+                const vd = Number(d) || 0, ve = Number(e) || 0;
+                if (!vd || !ve) return '—';
+                const diff = Math.abs(vd - ve);
+                return diff >= 1.5
+                    ? `<span style="color:#d97706;font-weight:700;">Δ ${diff.toFixed(1)} cm</span>`
+                    : `<span style="color:#059669;font-weight:600;">${diff.toFixed(1)} cm</span>`;
+            };
+
+            // 1RM computed rows
+            const rmDefs = [
+                { k: 'squat', label: 'Agachamento Livre' },
+                { k: 'dead', label: 'Levantamento Terra' },
+                { k: 'bench', label: 'Supino Reto' },
+                { k: 'ohp', label: 'Desenvolvimento' },
+                { k: 'row', label: 'Remada / Puxada' }
+            ];
+            const rmRows = rmDefs.map(r => {
+                const v = raw.rm?.[r.k] || { kg: 0, reps: 1 };
+                const est = calcBrzycki1RM(v.kg, v.reps);
+                if (!est) return '';
+                return `<tr>
+                    <td><strong>${r.label}</strong></td>
+                    <td>${v.kg} kg × ${v.reps}</td>
+                    <td style="color:#059669;font-weight:800;">${est} kg</td>
+                    <td>${Math.round(est * 0.7)} kg</td>
+                    <td>${Math.round(est * 0.8)} kg</td>
+                    <td>${Math.round(est * 0.9)} kg</td>
+                </tr>`;
+            }).filter(Boolean).join('');
+
+            // Functional tests
+            const lsiS = calcHopLSI(raw.func?.hopSD, raw.func?.hopSE);
+            const lsiT = calcHopLSI(raw.func?.hopTD, raw.func?.hopTE);
+            const lsiC = calcHopLSI(raw.func?.hopCD, raw.func?.hopCE);
+            const hasFunc = lsiS !== null || lsiT !== null || lsiC !== null || (raw.func?.yAnt > 0);
+            const lsiBadge = (v) => v === null ? '—' : `<span style="font-weight:800;color:${v >= 90 ? '#059669' : '#e11d48'};">${v}% ${v >= 90 ? '(Aprovado)' : '(Assimetria)'}</span>`;
+
+            // Skinfold rows (only required protocol folds, with M1/M2/M3/Média)
+            const skinfoldRows = m.reqFolds.map(k => {
+                const meta = SKINFOLD_META[k];
+                const tr = (raw.dcTrials && raw.dcTrials[k]) ? raw.dcTrials[k] : ['', '', ''];
+                const avg = Number(raw.dc?.[k]) || 0;
+                return `<tr>
+                    <td><strong>${meta.label}</strong></td>
+                    <td style="color:#64748b;">${meta.orientation}</td>
+                    <td style="text-align:center;">${fmtTrial(tr[0])}</td>
+                    <td style="text-align:center;">${fmtTrial(tr[1])}</td>
+                    <td style="text-align:center;">${fmtTrial(tr[2])}</td>
+                    <td style="text-align:right;font-weight:800;color:#0f172a;">${avg > 0 ? avg.toFixed(1) + ' mm' : '—'}</td>
+                </tr>`;
+            }).join('');
+
+            const leanPctVal = m.leanPct !== null ? m.leanPct.toFixed(1) : null;
+            const bfPctVal = m.bfPct !== null ? m.bfPct.toFixed(1) : null;
 
             return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Laudo de Avaliação Física — ${escapeHtml(raw.name)}</title>
                 <style>
-                    body { font-family:'Segoe UI',Inter,Arial,sans-serif; background:#090d16; color:#f1f5f9; margin:0; padding:24px; }
-                    .wrap { max-width:960px; margin:0 auto; background:#0f172a; border:1px solid #1e293b; border-radius:16px; padding:24px; }
-                    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
-                    .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; }
-                    .card { background:#111827; border:1px solid #334155; border-radius:10px; padding:12px; }
-                    table { width:100%; border-collapse:collapse; font-size:11px; margin-top:6px; }
-                    th, td { padding:5px 8px; border-bottom:1px solid #1e293b; text-align:left; }
-                    th { color:#94a3b8; font-size:10px; text-transform:uppercase; }
+                    * { box-sizing: border-box; }
+                    body { font-family: 'Segoe UI', Inter, -apple-system, Arial, sans-serif; background: #ffffff; color: #0f172a; margin: 0; padding: 20px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                    .sheet { max-width: 920px; margin: 0 auto; background: #ffffff; }
+                    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 3px solid #059669; padding-bottom: 14px; margin-bottom: 16px; }
+                    .badge-brand { display: inline-block; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 10px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; margin-bottom: 5px; }
+                    .title { font-size: 22px; font-weight: 900; color: #0f172a; letter-spacing: -0.3px; margin: 0; }
+                    .subtitle { font-size: 11px; color: #475569; margin-top: 3px; }
+                    .prof-box { text-align: right; font-size: 10.5px; color: #334155; line-height: 1.45; max-width: 380px; }
+                    .prof-name { font-size: 12px; font-weight: 800; color: #0f172a; }
+                    .prof-spec { font-size: 9.5px; color: #64748b; }
+                    .student-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+                    .sec-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #047857; margin: 0 0 8px 0; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+                    .student-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 14px; font-size: 11px; }
+                    .st-item span { display: block; font-size: 9.5px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+                    .st-item strong { color: #0f172a; font-size: 12px; }
+                    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+                    .kpi { background: #ffffff; border: 1px solid #cbd5e1; border-top: 3px solid #059669; border-radius: 8px; padding: 10px 12px; }
+                    .kpi.sky { border-top-color: #0284c7; }
+                    .kpi.indigo { border-top-color: #4f46e5; }
+                    .kpi.amber { border-top-color: #d97706; }
+                    .kpi-lbl { font-size: 9.5px; font-weight: 800; text-transform: uppercase; color: #64748b; }
+                    .kpi-val { font-size: 20px; font-weight: 900; color: #0f172a; margin: 2px 0; }
+                    .kpi-sub { font-size: 10px; color: #475569; }
+                    .bar-wrap { margin-bottom: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; }
+                    .bar-track { height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: flex; margin: 6px 0; }
+                    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+                    .card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; break-inside: avoid; page-break-inside: avoid; }
+                    .grid2 .card { margin-bottom: 0; }
+                    table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+                    th { background: #f1f5f9; color: #334155; font-size: 9.5px; font-weight: 800; text-transform: uppercase; padding: 5px 7px; text-align: left; border-bottom: 1px solid #cbd5e1; }
+                    td { padding: 5px 7px; border-bottom: 1px solid #f1f5f9; color: #1e293b; }
+                    tr:last-child td { border-bottom: none; }
+                    .hr-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+                    .hr-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px; text-align: center; }
+                    .notes-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #059669; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; break-inside: avoid; }
+                    .refs { font-size: 9px; color: #64748b; line-height: 1.45; border-top: 1px solid #e2e8f0; padding-top: 8px; margin-top: 10px; }
+                    .sig-block { margin-top: 18px; padding-top: 14px; border-top: 2px solid #e2e8f0; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; break-inside: avoid; }
+                    .sig-line { width: 280px; border-top: 1px solid #334155; padding-top: 6px; font-size: 10.5px; color: #0f172a; }
                     @page { size: A4; margin: 0; }
-                    @media print { body { background:#fff; color:#0f172a; padding:12mm !important; } .wrap, .card { background:#fff !important; border-color:#cbd5e1 !important; } th, td, div, p, strong { color:#0f172a !important; } }
+                    @media print { body { padding: 11mm !important; } }
                 </style></head><body>
-                <div class="wrap">
-                    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #10b981;padding-bottom:12px;flex-wrap:wrap;gap:10px;">
+                <div class="sheet">
+                    <!-- Cabeçalho Profissional -->
+                    <div class="header">
                         <div>
-                            <div style="font-size:20px;font-weight:800;color:#10b981;">LAUDO DE AVALIAÇÃO FÍSICA</div>
-                            <div style="font-size:13px;font-weight:700;color:#f8fafc;margin-top:2px;">${escapeHtml(raw.name)} • ${escapeHtml(raw.order)}</div>
+                            <div class="badge-brand">BioTrack Pro • Avaliação Física Clínica & Esportiva</div>
+                            <h1 class="title">LAUDO DE AVALIAÇÃO FÍSICA</h1>
+                            <div class="subtitle">Relatório Antropométrico, Neuromuscular e Funcional Baseado em Evidências</div>
                         </div>
-                        <div style="text-align:right;font-size:11px;color:#cbd5e1;">
-                            <div><strong>Sexo:</strong> ${raw.sex === 'F' ? 'Feminino' : 'Masculino'} • <strong>Idade:</strong> ${raw.age} anos</div>
-                            <div><strong>Data:</strong> ${formatDateBR(raw.date)}${raw.nextDate ? ` • <strong>Reavaliação:</strong> ${formatDateBR(raw.nextDate)}` : ''}</div>
-                            <div><strong>Protocolo:</strong> ${protoNames[raw.protocol] || raw.protocol}</div>
+                        <div class="prof-box">
+                            <div class="prof-name">Wagner Oliveira</div>
+                            <div>Bacharel em Educação Física • <strong>CREF 5728-G/AL</strong></div>
+                            <div class="prof-spec">${CREF_SPECIALIZATIONS}</div>
                         </div>
                     </div>
 
-                    <div class="grid4">
-                        <div class="card"><div style="font-size:10px;color:#34d399;font-weight:700;">% GORDURA</div><div style="font-size:20px;font-weight:800;">${m.bfPct !== null ? m.bfPct.toFixed(1) + '%' : '—'}</div><div style="font-size:10px;color:#94a3b8;">${m.bfClass.label}</div></div>
-                        <div class="card"><div style="font-size:10px;color:#38bdf8;font-weight:700;">MASSA MAGRA</div><div style="font-size:20px;font-weight:800;">${m.leanKg !== null ? m.leanKg.toFixed(1) + ' kg' : '—'}</div><div style="font-size:10px;color:#94a3b8;">Gorda: ${m.fatKg !== null ? m.fatKg.toFixed(1) + ' kg' : '—'}</div></div>
-                        <div class="card"><div style="font-size:10px;color:#818cf8;font-weight:700;">MASSA MUSCULAR</div><div style="font-size:20px;font-weight:800;">${m.muscleKg !== null ? m.muscleKg.toFixed(1) + ' kg' : '—'}</div><div style="font-size:10px;color:#94a3b8;">Óssea: ${m.boneKg ? m.boneKg.toFixed(1) + 'kg' : '—'} • Res: ${m.residualKg ? m.residualKg.toFixed(1) + 'kg' : '—'}</div></div>
-                        <div class="card"><div style="font-size:10px;color:#fbbf24;font-weight:700;">IMC / META</div><div style="font-size:20px;font-weight:800;">${m.bmi > 0 ? m.bmi.toFixed(1) : '—'}</div><div style="font-size:10px;color:#94a3b8;">${m.bmiClass.label}${m.targetWeightKg ? ` • Alvo: ${m.targetWeightKg.toFixed(1)}kg` : ''}</div></div>
+                    <!-- Ficha Completa do Avaliado -->
+                    <div class="student-card">
+                        <div class="sec-title"><span>1. Ficha do Avaliado</span><span style="color:#0284c7;">${escapeHtml(raw.order)}</span></div>
+                        <div class="student-grid">
+                            <div class="st-item" style="grid-column: span 2;"><span>Nome Completo</span><strong>${escapeHtml(raw.name)}</strong></div>
+                            <div class="st-item"><span>Sexo / Idade</span><strong>${raw.sex === 'F' ? 'Feminino' : 'Masculino'} • ${raw.age} anos</strong></div>
+                            <div class="st-item"><span>Data da Avaliação</span><strong>${formatDateBR(raw.date)}</strong></div>
+                            <div class="st-item"><span>Peso / Estatura</span><strong>${raw.weight} kg • ${raw.height} cm</strong></div>
+                            <div class="st-item"><span>IMC (OMS)</span><strong>${m.bmi > 0 ? m.bmi.toFixed(1) + ' kg/m²' : '—'} (${m.bmiClass.label})</strong></div>
+                            <div class="st-item"><span>Próx. Reavaliação</span><strong>${raw.nextDate ? formatDateBR(raw.nextDate) : 'A definir'}</strong></div>
+                            <div class="st-item"><span>Protocolo %GC</span><strong>${protoNames[raw.protocol] || raw.protocol}</strong></div>
+                        </div>
                     </div>
 
+                    <!-- KPIs de Composição Corporal -->
+                    <div class="kpi-grid">
+                        <div class="kpi">
+                            <div class="kpi-lbl">% Gordura Corporal</div>
+                            <div class="kpi-val">${bfPctVal !== null ? bfPctVal + '%' : '—'}</div>
+                            <div class="kpi-sub">${m.bfPct !== null ? m.bfClass.label + ' (Pollock)' : 'Dobras incompletas'}</div>
+                        </div>
+                        <div class="kpi sky">
+                            <div class="kpi-lbl">Massa Magra</div>
+                            <div class="kpi-val">${m.leanKg !== null ? m.leanKg.toFixed(1) + ' kg' : '—'}</div>
+                            <div class="kpi-sub">${leanPctVal !== null ? leanPctVal + '% do peso' : '—'} • Gorda: ${m.fatKg !== null ? m.fatKg.toFixed(1) + ' kg' : '—'}</div>
+                        </div>
+                        <div class="kpi indigo">
+                            <div class="kpi-lbl">Massa Muscular</div>
+                            <div class="kpi-val">${m.muscleKg !== null ? m.muscleKg.toFixed(1) + ' kg' : '—'}</div>
+                            <div class="kpi-sub">Óssea: ${m.boneKg ? m.boneKg.toFixed(1) + ' kg' : '—'} • Res.: ${m.residualKg ? m.residualKg.toFixed(1) + ' kg' : '—'}</div>
+                        </div>
+                        <div class="kpi amber">
+                            <div class="kpi-lbl">Meta %GC / Peso Alvo</div>
+                            <div class="kpi-val">${m.targetWeightKg !== null ? m.targetWeightKg.toFixed(1) + ' kg' : '—'}</div>
+                            <div class="kpi-sub">Meta %GC: ${raw.targetBf > 0 ? raw.targetBf + '%' : '—'}${m.bodyDensity ? ` • DC: ${m.bodyDensity.toFixed(4)}` : ''}</div>
+                        </div>
+                    </div>
+
+                    ${bfPctVal !== null ? `
+                    <div class="bar-wrap">
+                        <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;">
+                            <span style="color:#047857;">Massa Magra: ${leanPctVal}% (${m.leanKg.toFixed(1)} kg)</span>
+                            <span style="color:#b45309;">Massa Gorda: ${bfPctVal}% (${m.fatKg.toFixed(1)} kg)</span>
+                        </div>
+                        <div class="bar-track">
+                            <div style="width:${leanPctVal}%;background:#10b981;"></div>
+                            <div style="width:${bfPctVal}%;background:#f59e0b;"></div>
+                        </div>
+                    </div>` : ''}
+
+                    <!-- Dobras Cutâneas (3 Medidas + Média) -->
+                    <div class="card">
+                        <div class="sec-title">
+                            <span>2. Dobras Cutâneas — 3 Tentativas e Média (${protoNames[raw.protocol] || raw.protocol})</span>
+                            <span style="color:#0f172a;">Σ Protocolo: ${m.usedSumDc.toFixed(1)} mm</span>
+                        </div>
+                        ${m.reqFolds.length > 0 ? `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Dobra Cutânea</th>
+                                    <th>Orientação</th>
+                                    <th style="text-align:center;">Medida 1</th>
+                                    <th style="text-align:center;">Medida 2</th>
+                                    <th style="text-align:center;">Medida 3</th>
+                                    <th style="text-align:right;">Média (mm)</th>
+                                </tr>
+                            </thead>
+                            <tbody>${skinfoldRows}</tbody>
+                        </table>` : `<div style="font-size:11px;color:#475569;">Protocolo Weltman Antropométrico: utiliza Peso (${raw.weight} kg), Estatura (${raw.height} cm) e circunferência média Cintura/Abdome (${raw.pm.cintura}/${raw.pm.abdome} cm).</div>`}
+                    </div>
+
+                    <!-- Perimetria Completa -->
                     <div class="grid2">
                         <div class="card">
-                            <div style="font-size:11px;font-weight:700;color:#38bdf8;text-transform:uppercase;">Dobras Cutâneas (mm) — Σ ${m.sumAllDc.toFixed(1)} mm</div>
+                            <div class="sec-title"><span>3A. Perimetria de Tronco & Risco (cm)</span></div>
                             <table>
-                                <tr><td>Subescapular: <strong>${raw.dc.subescapular}</strong></td><td>Suprailíaca: <strong>${raw.dc.suprailiaca}</strong></td></tr>
-                                <tr><td>Tricipital: <strong>${raw.dc.tricipital}</strong></td><td>Abdome: <strong>${raw.dc.abdome}</strong></td></tr>
-                                <tr><td>Peitoral: <strong>${raw.dc.peitoral}</strong></td><td>Coxa Medial: <strong>${raw.dc.coxa}</strong></td></tr>
-                                <tr><td>Axilar Média: <strong>${raw.dc.axilar}</strong></td><td>Panturrilha / Bíceps: <strong>${raw.dc.panturrilha} / ${raw.dc.bicipital}</strong></td></tr>
+                                <thead><tr><th>Região</th><th style="text-align:right;">Medida</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Ombro</td><td style="text-align:right;font-weight:700;">${fmtVal(raw.pm.ombro, ' cm')}</td></tr>
+                                    <tr><td>Tórax</td><td style="text-align:right;font-weight:700;">${fmtVal(raw.pm.torax, ' cm')}</td></tr>
+                                    <tr><td>Cintura</td><td style="text-align:right;font-weight:700;">${fmtVal(raw.pm.cintura, ' cm')} <span style="font-size:9.5px;color:#64748b;">(${m.waistRisk})</span></td></tr>
+                                    <tr><td>Abdome</td><td style="text-align:right;font-weight:700;">${fmtVal(raw.pm.abdome, ' cm')}</td></tr>
+                                    <tr><td>Quadril</td><td style="text-align:right;font-weight:700;">${fmtVal(raw.pm.quadril, ' cm')}</td></tr>
+                                    <tr><td>Relação Cintura-Quadril (RCQ)</td><td style="text-align:right;font-weight:800;color:#0284c7;">${m.rcq > 0 ? m.rcq.toFixed(2) : '—'}</td></tr>
+                                </tbody>
                             </table>
+                            ${(m.armArea || m.thighArea) ? `
+                            <div style="margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1;font-size:10px;color:#334155;">
+                                <strong style="color:#0284c7;">Área Segmentada (Pompeu, 2004):</strong><br>
+                                ${m.armArea ? `Braço: <strong>${m.armArea.musc.toFixed(1)} cm²</strong> musc. (${m.armArea.muscPct.toFixed(1)}%) • Gordura: ${m.armArea.fat.toFixed(1)} cm²<br>` : ''}
+                                ${m.thighArea ? `Coxa: <strong>${m.thighArea.musc.toFixed(1)} cm²</strong> musc. (${m.thighArea.muscPct.toFixed(1)}%) • Gordura: ${m.thighArea.fat.toFixed(1)} cm²` : ''}
+                            </div>` : ''}
                         </div>
                         <div class="card">
-                            <div style="font-size:11px;font-weight:700;color:#fbbf24;text-transform:uppercase;">Perimetria (cm) & Segmentada</div>
+                            <div class="sec-title"><span>3B. Perimetria de Membros (D / E)</span></div>
                             <table>
-                                <tr><td>Ombro / Tórax: <strong>${raw.pm.ombro} / ${raw.pm.torax}</strong></td><td>Cintura / Quadril: <strong>${raw.pm.cintura} / ${raw.pm.quadril}</strong></td></tr>
-                                <tr><td>Braço Rel. (D/E): <strong>${raw.pm.brRelD} / ${raw.pm.brRelE}</strong></td><td>Braço Cont. (D/E): <strong>${raw.pm.brContD} / ${raw.pm.brContE}</strong></td></tr>
-                                <tr><td>Coxa Medial (D/E): <strong>${raw.pm.coxaMD} / ${raw.pm.coxaME}</strong></td><td>Panturrilha (D/E): <strong>${raw.pm.pantD} / ${raw.pm.pantE}</strong></td></tr>
-                                <tr><td>RCQ: <strong>${m.rcq > 0 ? m.rcq.toFixed(2) : '—'}</strong></td><td>Risco Cintura: <strong>${m.waistRisk}</strong></td></tr>
+                                <thead><tr><th>Segmento</th><th style="text-align:center;">Dir.</th><th style="text-align:center;">Esq.</th><th style="text-align:right;">Simetria</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Braço Relaxado</td><td style="text-align:center;">${fmtVal(raw.pm.brRelD)}</td><td style="text-align:center;">${fmtVal(raw.pm.brRelE)}</td><td style="text-align:right;">${asymText(raw.pm.brRelD, raw.pm.brRelE)}</td></tr>
+                                    <tr><td>Braço Contraído</td><td style="text-align:center;">${fmtVal(raw.pm.brContD)}</td><td style="text-align:center;">${fmtVal(raw.pm.brContE)}</td><td style="text-align:right;">${asymText(raw.pm.brContD, raw.pm.brContE)}</td></tr>
+                                    <tr><td>Antebraço</td><td style="text-align:center;">${fmtVal(raw.pm.antebrD)}</td><td style="text-align:center;">${fmtVal(raw.pm.antebrE)}</td><td style="text-align:right;">${asymText(raw.pm.antebrD, raw.pm.antebrE)}</td></tr>
+                                    <tr><td>Coxa Proximal</td><td style="text-align:center;">${fmtVal(raw.pm.coxaPD)}</td><td style="text-align:center;">${fmtVal(raw.pm.coxaPE)}</td><td style="text-align:right;">${asymText(raw.pm.coxaPD, raw.pm.coxaPE)}</td></tr>
+                                    <tr><td>Coxa Medial</td><td style="text-align:center;">${fmtVal(raw.pm.coxaMD)}</td><td style="text-align:center;">${fmtVal(raw.pm.coxaME)}</td><td style="text-align:right;">${asymText(raw.pm.coxaMD, raw.pm.coxaME)}</td></tr>
+                                    <tr><td>Coxa Distal</td><td style="text-align:center;">${fmtVal(raw.pm.coxaDD)}</td><td style="text-align:center;">${fmtVal(raw.pm.coxaDE)}</td><td style="text-align:right;">${asymText(raw.pm.coxaDD, raw.pm.coxaDE)}</td></tr>
+                                    <tr><td>Panturrilha</td><td style="text-align:center;">${fmtVal(raw.pm.pantD)}</td><td style="text-align:center;">${fmtVal(raw.pm.pantE)}</td><td style="text-align:right;">${asymText(raw.pm.pantD, raw.pm.pantE)}</td></tr>
+                                </tbody>
                             </table>
                         </div>
                     </div>
 
-                    <div class="grid2">
-                        <div class="card">
-                            <div style="font-size:11px;font-weight:700;color:#fb7185;text-transform:uppercase;">Sinais Vitais & Zonas de FC (Tanaka)</div>
-                            <div style="font-size:11px;margin-top:6px;">PA: <strong>${raw.pas}/${raw.pad} mmHg</strong> (${m.bpClass.label}) • PAM: <strong>${m.pam.toFixed(0)} mmHg</strong></div>
-                            <div style="font-size:11px;margin-top:3px;">FC Repouso: <strong>${raw.fcrep} bpm</strong> • FCmáx: <strong>${tz.maxHr} bpm</strong> • FC Reserva: <strong>${m.fcRes} bpm</strong></div>
-                            <div style="font-size:10px;color:#94a3b8;margin-top:6px;">${tz.zones.map(z => `${z.key}: ${z.min}–${z.max} bpm`).join(' • ')}</div>
+                    <!-- Cardiovascular & Zonas de FC -->
+                    <div class="card">
+                        <div class="sec-title"><span>4. Sinais Vitais & Zonas de Treinamento de FC (Tanaka et al., 2001)</span></div>
+                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:11px;margin-bottom:6px;">
+                            <div><span style="color:#64748b;font-size:9.5px;display:block;">PRESSÃO ARTERIAL (SBC 2020)</span><strong>${raw.pas > 0 && raw.pad > 0 ? raw.pas + '/' + raw.pad + ' mmHg' : '—'}</strong> (${m.bpClass.label})</div>
+                            <div><span style="color:#64748b;font-size:9.5px;display:block;">PAM / FC REPOUSO</span><strong>${m.pam > 0 ? m.pam.toFixed(0) + ' mmHg' : '—'}</strong> • <strong>${raw.fcrep || '—'} bpm</strong></div>
+                            <div><span style="color:#64748b;font-size:9.5px;display:block;">FC MÁXIMA EST. (TANAKA)</span><strong>${tz.maxHr} bpm</strong></div>
+                            <div><span style="color:#64748b;font-size:9.5px;display:block;">FC RESERVA (KARVONEN)</span><strong>${m.fcRes} bpm</strong></div>
                         </div>
-                        <div class="card">
-                            <div style="font-size:11px;font-weight:700;color:#c084fc;text-transform:uppercase;">Testes Neuromusculares & Flexibilidade</div>
-                            <table>
-                                <tr><td>Abdominal 1 min: <strong>${raw.tests.abs || '—'} reps</strong> (${m.absClass})</td><td>Flexão Braço: <strong>${raw.tests.pushup || '—'} reps</strong> (${m.pushupClass})</td></tr>
-                                <tr><td>Prancha Isométrica: <strong>${raw.tests.plank ? raw.tests.plank + ' s' : '—'}</strong></td><td>Banco de Wells: <strong>${raw.tests.flex ? raw.tests.flex + ' cm' : '—'}</strong></td></tr>
-                                ${raw.tests.vo2 > 0 ? `<tr><td colspan="2">VO2 máx: <strong>${raw.tests.vo2} ml/kg/min</strong> (${m.vo2Class})</td></tr>` : ''}
-                            </table>
+                        <div class="hr-grid">
+                            ${tz.zones.map(z => `<div class="hr-box" style="border-top:3px solid ${z.hex};">
+                                <div style="font-size:10px;font-weight:800;color:#0f172a;">${z.key} (${z.pct})</div>
+                                <div style="font-size:11px;font-weight:800;color:#047857;margin:2px 0;">${z.min}–${z.max} bpm</div>
+                                <div style="font-size:9px;color:#64748b;">${z.name}</div>
+                            </div>`).join('')}
                         </div>
                     </div>
 
-                    ${raw.postureNotes ? `<div class="card" style="margin-top:12px;"><div style="font-size:11px;font-weight:700;color:#38bdf8;text-transform:uppercase;">Observações Posturais / Anamnese</div><p style="font-size:11px;margin:4px 0 0;">${escapeHtml(raw.postureNotes)}</p></div>` : ''}
-                    ${raw.conclusions ? `<div class="card" style="margin-top:12px;"><div style="font-size:11px;font-weight:700;color:#34d399;text-transform:uppercase;">Conclusões & Recomendações</div><p style="font-size:11px;margin:4px 0 0;line-height:1.5;">${escapeHtml(raw.conclusions)}</p></div>` : ''}
-
-                    <div style="margin-top:14px;font-size:9.5px;color:#64748b;line-height:1.4;">
-                        <strong>Referências Científicas:</strong> Jackson &amp; Pollock (1978/1980) • Guedes (1985) • Siri (1961) • Rocha (1975) • Würch (1974) • Pompeu et al. (2004) • Diretrizes Brasileiras de Hipertensão Arterial SBC (2020) • Tanaka et al. (2001) • ACSM Guidelines (11ª ed.) • Brzycki (1993) • Plisky et al. (2006).
+                    <!-- Testes Neuromusculares, Flexibilidade & Capacidade Aeróbia -->
+                    <div class="card">
+                        <div class="sec-title"><span>5. Testes Neuromusculares, Flexibilidade & Aeróbio</span></div>
+                        <table>
+                            <thead><tr><th>Teste</th><th>Resultado</th><th>Classificação / Referência</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong>Abdominal 1 minuto</strong></td><td>${fmtVal(raw.tests.abs, ' reps')}</td><td>${m.absClass} (Pollock & Wilmore)</td></tr>
+                                <tr><td><strong>Flexão de Braço 1 minuto</strong></td><td>${fmtVal(raw.tests.pushup, ' reps')}</td><td>${m.pushupClass} (Pollock & Wilmore)</td></tr>
+                                <tr><td><strong>Agachamento 1 minuto</strong></td><td>${fmtVal(raw.tests.squat, ' reps')}</td><td>Resistência de MMII</td></tr>
+                                <tr><td><strong>Prancha Isométrica (Core)</strong></td><td>${fmtVal(raw.tests.plank, ' seg')}</td><td>Estabilidade lombo-pélvica</td></tr>
+                                ${raw.tests.wallsit > 0 ? `<tr><td><strong>Cadeira Isométrica (Wall-Sit)</strong></td><td>${raw.tests.wallsit} seg</td><td>Resistência isométrica quadríceps</td></tr>` : ''}
+                                ${raw.tests.pullup > 0 ? `<tr><td><strong>Barra Fixa</strong></td><td>${raw.tests.pullup} reps</td><td>Força relativa de tração</td></tr>` : ''}
+                                <tr><td><strong>Flexibilidade (Banco de Wells)</strong></td><td>${fmtVal(raw.tests.flex, ' cm')}</td><td>Melhor de 3 tentativas (Wells & Dillon)</td></tr>
+                                ${raw.tests.vo2 > 0 ? `<tr><td><strong>VO2 Máximo Estimado</strong></td><td><strong>${raw.tests.vo2} ml/kg/min</strong></td><td>${m.vo2Class} (ACSM)</td></tr>` : ''}
+                            </tbody>
+                        </table>
                     </div>
 
-                    <div style="margin-top:16px;padding-top:12px;border-top:1px solid #334155;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;flex-wrap:wrap;gap:8px;">
-                        <div><strong>Avaliador Responsável:</strong> ${CREF_SIGNATURE}</div>
-                        <div>BioTrack Pro • Emitido em ${formatDateBR(getDateOffsetStr(0))}</div>
+                    ${rmRows ? `
+                    <div class="card">
+                        <div class="sec-title"><span>6. Força Máxima — 1RM Estimado (Brzycki, 1993)</span></div>
+                        <table>
+                            <thead><tr><th>Exercício</th><th>Teste (Carga × Reps)</th><th>1RM (100%)</th><th>70% (Hipertrofia)</th><th>80% (Força/Hip.)</th><th>90% (Força Máx.)</th></tr></thead>
+                            <tbody>${rmRows}</tbody>
+                        </table>
+                    </div>` : ''}
+
+                    ${hasFunc ? `
+                    <div class="card">
+                        <div class="sec-title"><span>7. Testes Funcionais — Y-Balance & Hop Tests (LSI ≥ 90%)</span></div>
+                        <table>
+                            <thead><tr><th>Teste Funcional</th><th>Direito / Anterior</th><th>Esquerdo / Póst-Lat</th><th>LSI / Póst-Med</th></tr></thead>
+                            <tbody>
+                                ${raw.func?.yAnt > 0 ? `<tr><td><strong>Y-Balance Test (cm)</strong></td><td>Ant: <strong>${raw.func.yAnt} cm</strong></td><td>Póst-Lat: <strong>${raw.func.yPl} cm</strong></td><td>Póst-Med: <strong>${raw.func.yPm} cm</strong></td></tr>` : ''}
+                                ${lsiS !== null ? `<tr><td><strong>Single Hop Test</strong></td><td>${raw.func.hopSD} cm</td><td>${raw.func.hopSE} cm</td><td>${lsiBadge(lsiS)}</td></tr>` : ''}
+                                ${lsiT !== null ? `<tr><td><strong>Triple Hop Test</strong></td><td>${raw.func.hopTD} cm</td><td>${raw.func.hopTE} cm</td><td>${lsiBadge(lsiT)}</td></tr>` : ''}
+                                ${lsiC !== null ? `<tr><td><strong>Crossover Hop Test</strong></td><td>${raw.func.hopCD} cm</td><td>${raw.func.hopCE} cm</td><td>${lsiBadge(lsiC)}</td></tr>` : ''}
+                            </tbody>
+                        </table>
+                    </div>` : ''}
+
+                    ${raw.postureNotes ? `
+                    <div class="card">
+                        <div class="sec-title"><span>Observações Posturais & Anamnese</span></div>
+                        <p style="font-size:11px;line-height:1.55;margin:0;color:#1e293b;white-space:pre-line;">${escapeHtml(raw.postureNotes)}</p>
+                    </div>` : ''}
+
+                    ${raw.conclusions ? `
+                    <div class="notes-box">
+                        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#047857;margin-bottom:4px;">Parecer Técnico, Conclusões & Recomendações</div>
+                        <p style="font-size:11px;line-height:1.6;margin:0;color:#0f172a;white-space:pre-line;">${escapeHtml(raw.conclusions)}</p>
+                    </div>` : ''}
+
+                    <div class="refs">
+                        <strong>Referências Científicas:</strong> Jackson &amp; Pollock (1978/1980) • Guedes (1985) • Weltman et al. (1987/1988) • Siri (1961) • Rocha (1975) • Würch (1974) • Pompeu et al. (2004) • Pollock &amp; Wilmore (1993) • Diretrizes Brasileiras de Hipertensão Arterial SBC (2020) • Tanaka et al. (2001) • ACSM Guidelines (11ª ed.) • Brzycki (1993) • Plisky et al. (2006) • Wells &amp; Dillon (1952).
+                    </div>
+
+                    <div class="sig-block">
+                        <div class="sig-line">
+                            <div style="font-weight:800;font-size:11.5px;">Wagner Oliveira</div>
+                            <div style="font-size:10px;color:#334155;">Bacharel em Educação Física • <strong>CREF 5728-G/AL</strong></div>
+                            <div style="font-size:9px;color:#64748b;margin-top:2px;">${CREF_SPECIALIZATIONS}</div>
+                        </div>
+                        <div style="text-align:right;font-size:10px;color:#64748b;">
+                            <div style="font-weight:700;color:#0f172a;">BioTrack Pro</div>
+                            <div>Laudo emitido em ${formatDateBR(getDateOffsetStr(0))}</div>
+                        </div>
                     </div>
                 </div></body></html>`;
         }
@@ -9157,18 +9698,20 @@ service cloud.firestore {
         async function exportAssessmentPNG() {
             const raw = readAssessmentFormRaw();
             const fullHtml = buildPrintableAssessmentHTML();
+            const styleMatch = fullHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
             const bodyMatch = fullHtml.match(/<body[^>]*>([\s\S]*)<\/body>/i);
             const off = document.createElement('div');
             off.style.position = 'fixed';
             off.style.left = '-99999px';
             off.style.top = '0';
-            off.style.width = '980px';
-            off.style.background = '#090d16';
+            off.style.width = '960px';
+            off.style.background = '#ffffff';
+            off.style.color = '#0f172a';
             off.style.padding = '20px';
-            off.innerHTML = bodyMatch ? bodyMatch[1] : '';
+            off.innerHTML = `${styleMatch ? `<style>${styleMatch[1].replace(/body\s*\{/g, '.av-png-scope {')}</style>` : ''}<div class="av-png-scope">${bodyMatch ? bodyMatch[1] : ''}</div>`;
             document.body.appendChild(off);
             const slug = normalizeSearchText(raw.name).replace(/[^a-z0-9]+/g, '_').slice(0, 30) || 'avaliado';
-            await exportElementAsPNG(off, `avaliacao_fisica_${slug}_${raw.date}.png`);
+            await exportElementAsPNG(off, `avaliacao_fisica_${slug}_${raw.date}.png`, '#ffffff');
             off.remove();
         }
 
