@@ -2166,50 +2166,24 @@ service cloud.firestore {
                 </div>
             </div>
 
-            <!-- Live Summary KPIs (6 cards) -->
-            <div id="av-summary-kpis" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                <div class="glass-card rounded-2xl p-3.5 border-emerald-500/30">
-                    <span class="text-[10px] font-bold uppercase text-emerald-400">% Gordura (%GC)</span>
-                    <div id="av-kpi-bf" class="text-2xl font-extrabold text-white mt-1">—</div>
-                    <span id="av-kpi-bf-class" class="text-[10px] text-slate-400">Informe as dobras</span>
-                </div>
-                <div class="glass-card rounded-2xl p-3.5 border-cyan-500/30">
-                    <span class="text-[10px] font-bold uppercase text-cyan-400">Massa Magra</span>
-                    <div id="av-kpi-lean" class="text-2xl font-extrabold text-white mt-1">—</div>
-                    <span id="av-kpi-fatkg" class="text-[10px] text-slate-400">Gorda: — kg</span>
-                </div>
-                <div class="glass-card rounded-2xl p-3.5 border-indigo-500/30">
-                    <span class="text-[10px] font-bold uppercase text-indigo-400">Massa Muscular</span>
-                    <div id="av-kpi-muscle" class="text-2xl font-extrabold text-white mt-1">—</div>
-                    <span id="av-kpi-bone-res" class="text-[10px] text-slate-400">Óssea: — • Res: —</span>
-                </div>
-                <div class="glass-card rounded-2xl p-3.5 border-amber-500/30">
-                    <span class="text-[10px] font-bold uppercase text-amber-400">IMC & Cintura</span>
-                    <div id="av-kpi-bmi" class="text-2xl font-extrabold text-white mt-1">—</div>
-                    <span id="av-kpi-bmi-class" class="text-[10px] text-slate-400">RCQ: —</span>
-                </div>
-                <div class="glass-card rounded-2xl p-3.5 border-rose-500/30">
-                    <span class="text-[10px] font-bold uppercase text-rose-400">Pressão & FC</span>
-                    <div id="av-kpi-bp" class="text-xl font-extrabold text-white mt-1">—</div>
-                    <span id="av-kpi-bp-class" class="text-[10px] text-slate-400">PAM: — • FCRes: —</span>
-                </div>
-                <div class="glass-card rounded-2xl p-3.5 border-purple-500/30">
-                    <span class="text-[10px] font-bold uppercase text-purple-400">Peso Proposto</span>
-                    <div id="av-kpi-target-wt" class="text-2xl font-extrabold text-white mt-1">—</div>
-                    <span id="av-kpi-target-sub" class="text-[10px] text-slate-400">Meta %GC: —</span>
-                </div>
+            <!-- Sub-tab Navigation inside Avaliação Física -->
+            <div class="flex flex-wrap items-center gap-2 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800 w-fit">
+                <button type="button" id="av-sub-btn-antro" onclick="switchAssessmentSubTab('antro')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-emerald-500 text-slate-950 shadow">
+                    <i class="fa-solid fa-ruler-combined"></i> Antropometria & Dobras
+                </button>
+                <button type="button" id="av-sub-btn-tests" onclick="switchAssessmentSubTab('tests')" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800/70">
+                    <i class="fa-solid fa-dumbbell text-purple-400"></i> Testes Físicos & Funcionais
+                </button>
+                <button type="button" id="av-sub-btn-results" onclick="switchAssessmentSubTab('results')" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800/70">
+                    <i class="fa-solid fa-chart-pie text-cyan-400"></i> Análises, Resultados & Laudo
+                </button>
+                <button type="button" id="av-sub-btn-refs" onclick="switchAssessmentSubTab('refs')" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800/70">
+                    <i class="fa-solid fa-book-open text-amber-400"></i> Referências & Tabelas
+                </button>
             </div>
 
-            <!-- Evolution Comparison Banner (shown when student has 2+ assessments) -->
-            <div id="av-evolution-box" class="hidden glass-card rounded-2xl p-4 border-cyan-500/30">
-                <h3 class="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2"><i class="fa-solid fa-chart-line mr-1"></i> Comparativo com Avaliação Anterior do Mesmo Aluno</h3>
-                <div id="av-evolution-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
-            </div>
-
-            <!-- Main 2-Column Assessment Form + Live Report Preview -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Left (7 cols): Assessment Inputs -->
-                <div class="lg:col-span-7 space-y-5">
+            <!-- SUB-ABA 1: ANTROPOMETRIA, SINAIS VITAIS, DOBRAS & PERIMETRIA -->
+            <div id="av-sub-antro" class="space-y-5">
                     <!-- 1. Dados do Avaliado & Sinais Vitais -->
                     <div class="glass-card rounded-2xl p-5 space-y-3.5">
                         <h3 class="text-sm font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
@@ -2296,7 +2270,7 @@ service cloud.firestore {
                     <div class="glass-card rounded-2xl p-5 space-y-3.5">
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
                             <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-ruler text-cyan-400"></i> 2. Dobras Cutâneas (mm) & Protocolo
+                                <i class="fa-solid fa-ruler text-cyan-400"></i> 2. Dobras Cutâneas (mm) & Protocolo Validado
                             </h3>
                             <span id="av-sum-dc-badge" class="text-[11px] font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 px-2.5 py-0.5 rounded-full">Σ Dobras: 0 mm</span>
                         </div>
@@ -2344,44 +2318,215 @@ service cloud.firestore {
                             <div><label class="block text-[10px] text-slate-400 mb-0.5">Coxa Medial D / E</label><div class="grid grid-cols-2 gap-1"><input type="number" step="0.5" id="pm-coxa-m-d" placeholder="D" oninput="computeAndRenderAssessment()" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-white text-center"><input type="number" step="0.5" id="pm-coxa-m-e" placeholder="E" oninput="computeAndRenderAssessment()" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-white text-center"></div></div>
                             <div><label class="block text-[10px] text-slate-400 mb-0.5">Coxa Distal D / E</label><div class="grid grid-cols-2 gap-1"><input type="number" step="0.5" id="pm-coxa-d-d" placeholder="D" oninput="computeAndRenderAssessment()" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-white text-center"><input type="number" step="0.5" id="pm-coxa-d-e" placeholder="E" oninput="computeAndRenderAssessment()" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-white text-center"></div></div>
                         </div>
+                        <div class="flex justify-end pt-2">
+                            <button type="button" onclick="switchAssessmentSubTab('tests')" class="px-4 py-2 bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 rounded-xl text-xs font-bold transition">
+                                Avançar para Testes Físicos & Funcionais →
+                            </button>
+                        </div>
+                    </div>
+            </div>
+
+            <!-- SUB-ABA 2: TESTES DE FORÇA (1RM), RESISTÊNCIA, FLEXIBILIDADE & FUNCIONAIS -->
+            <div id="av-sub-tests" class="hidden space-y-5">
+                <!-- A. Resistência Muscular Localizada (RML) & Flexibilidade -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="glass-card rounded-2xl p-5 space-y-3">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+                            <i class="fa-solid fa-stopwatch text-purple-400"></i> Resistência Muscular Localizada (ACSM / Pollock & Wilmore)
+                        </h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            <div><label class="block text-[10px] text-slate-300 mb-1">Abdominal 1min (reps)</label><input type="number" min="0" id="av-test-abs" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center"></div>
+                            <div><label class="block text-[10px] text-slate-300 mb-1">Flexão Braço 1min (reps)</label><input type="number" min="0" id="av-test-pushup" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center"></div>
+                            <div><label class="block text-[10px] text-slate-300 mb-1">Agachamento 1min (reps)</label><input type="number" min="0" id="av-test-squat" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center"></div>
+                            <div><label class="block text-[10px] text-slate-300 mb-1">Prancha Isométrica (seg)</label><input type="number" min="0" id="av-test-plank" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center"></div>
+                            <div><label class="block text-[10px] text-slate-300 mb-1">Cadeira Isométrica (seg)</label><input type="number" min="0" id="av-test-wallsit" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center"></div>
+                            <div><label class="block text-[10px] text-slate-300 mb-1">Barra Fixa (reps)</label><input type="number" min="0" id="av-test-pullup" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center"></div>
+                        </div>
+                        <p class="text-[10px] text-slate-400">Ref.: <a href="https://www.acsm.org/education-resources/books/guidelines-exercise-testing-prescription" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">ACSM Guidelines (11ª ed.)</a> & Pollock & Wilmore (1993).</p>
                     </div>
 
-                    <!-- 4. Testes Neuromusculares, Flexibilidade & Parecer -->
-                    <div class="glass-card rounded-2xl p-5 space-y-3.5">
+                    <div class="glass-card rounded-2xl p-5 space-y-3">
                         <h3 class="text-sm font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
-                            <i class="fa-solid fa-stopwatch text-purple-400"></i> 4. Testes Neuromusculares, Flexibilidade & Parecer Técnico
+                            <i class="fa-solid fa-child-reaching text-emerald-400"></i> Flexibilidade (Banco de Wells) & VO2 máx
                         </h3>
-                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                            <div><label class="block text-[10px] text-slate-300 mb-1">Abdominal 1min (reps)</label><input type="number" min="0" id="av-test-abs" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center"></div>
-                            <div><label class="block text-[10px] text-slate-300 mb-1">Flexão Braço (reps)</label><input type="number" min="0" id="av-test-pushup" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center"></div>
-                            <div><label class="block text-[10px] text-slate-300 mb-1">Prancha (seg)</label><input type="number" min="0" id="av-test-plank" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center"></div>
-                            <div><label class="block text-[10px] text-slate-300 mb-1">Wells / Flexib. (cm)</label><input type="number" step="0.5" id="av-test-flex" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center"></div>
-                            <div><label class="block text-[10px] text-slate-300 mb-1">VO2 máx (ml/kg/min)</label><input type="number" step="0.1" id="av-test-vo2" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-cyan-300 font-bold text-center"></div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <div><label class="block text-[10px] text-slate-300 mb-1">Wells Tent. 1 (cm)</label><input type="number" step="0.5" id="av-flex-1" value="0" oninput="onWellsTrialInput()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center"></div>
+                            <div><label class="block text-[10px] text-slate-300 mb-1">Wells Tent. 2 (cm)</label><input type="number" step="0.5" id="av-flex-2" value="0" oninput="onWellsTrialInput()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center"></div>
+                            <div><label class="block text-[10px] text-slate-300 mb-1">Wells Tent. 3 (cm)</label><input type="number" step="0.5" id="av-flex-3" value="0" oninput="onWellsTrialInput()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center"></div>
+                            <div><label class="block text-[10px] text-emerald-300 mb-1 font-bold">Melhor Wells (cm)</label><input type="number" step="0.5" id="av-test-flex" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-950 border border-emerald-500/40 rounded-lg px-2 py-1.5 text-xs text-emerald-300 font-extrabold text-center"></div>
                         </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Observações Posturais / Anamnese <span class="text-slate-500 font-normal">(opc.)</span></label>
-                            <input type="text" id="av-posture-notes" oninput="computeAndRenderAssessment()" placeholder="Ex: Hiperlordose lombar leve, encurtamento de isquiotibiais, sem lesões articulares" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                        <div class="grid grid-cols-2 gap-2.5 pt-1">
+                            <div><label class="block text-[10px] text-cyan-300 mb-1 font-semibold">VO2 máx Avaliado (ml/kg/min)</label><input type="number" step="0.1" id="av-test-vo2" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-cyan-500/40 rounded-lg px-2 py-1.5 text-xs text-cyan-300 font-bold text-center"></div>
+                            <div><label class="block text-[10px] text-slate-300 mb-1">Observações Posturais / Anamnese</label><input type="text" id="av-posture-notes" oninput="computeAndRenderAssessment()" placeholder="Ex: Hiperlordose leve, sem lesões" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"></div>
                         </div>
-                        <div>
-                            <div class="flex items-center justify-between mb-1">
-                                <label class="text-[11px] font-semibold text-slate-300">Conclusões & Recomendações do Avaliador</label>
-                                <button type="button" onclick="generateSmartAssessmentConclusion()" class="text-[10px] font-bold text-emerald-400 hover:underline"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Gerar Parecer Automático</button>
-                            </div>
-                            <textarea id="av-conclusions" rows="3" oninput="computeAndRenderAssessment()" placeholder="Digite o parecer técnico e metas para a próxima reavaliação..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"></textarea>
-                        </div>
+                        <p class="text-[10px] text-slate-400">Ref.: Wells & Dillon (1952) / <a href="https://www.acsm.org/education-resources/books/guidelines-exercise-testing-prescription" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">ACSM Sentar e Alcançar</a>.</p>
                     </div>
                 </div>
 
-                <!-- Right (5 cols): Live Assessment Report Card (also used for PNG export) -->
-                <div id="av-report-preview-card" class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4 h-fit border-emerald-500/30">
-                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                        <div>
-                            <h3 class="text-sm font-bold text-emerald-400">Resumo do Laudo de Avaliação</h3>
-                            <p id="av-prev-subtitle" class="text-[11px] text-slate-400">Atualizado em tempo real</p>
+                <!-- B. Testes de Força Máxima (1RM - Brzycki 1993) & Testes Funcionais (Y-Balance / Hop Tests LSI) -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="glass-card rounded-2xl p-5 space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-weight-hanging text-amber-400"></i> Força Máxima — 1RM (Brzycki, 1993)
+                            </h3>
+                            <span class="text-[10px] text-amber-300">70% / 80% / 90% automáticos</span>
                         </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">CREF 5728-G/AL</span>
+                        <p class="text-[11px] text-slate-400">Informe a carga (kg) e repetições submáximas (1–10) ou direto o 1RM (reps=1):</p>
+                        <div class="grid grid-cols-1 gap-2 text-xs">
+                            <div class="grid grid-cols-12 gap-1.5 items-center"><span class="col-span-4 font-semibold text-slate-200">Agachamento</span><input type="number" id="rm-squat-kg" placeholder="kg" oninput="computeAndRenderAssessment()" class="col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center text-white"><input type="number" id="rm-squat-reps" placeholder="reps" value="1" min="1" max="15" oninput="computeAndRenderAssessment()" class="col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center text-white"><span id="rm-squat-out" class="col-span-3 text-right font-bold text-amber-300">—</span></div>
+                            <div class="grid grid-cols-12 gap-1.5 items-center"><span class="col-span-4 font-semibold text-slate-200">Lev. Terra</span><input type="number" id="rm-dead-kg" placeholder="kg" oninput="computeAndRenderAssessment()" class="col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center text-white"><input type="number" id="rm-dead-reps" placeholder="reps" value="1" min="1" max="15" oninput="computeAndRenderAssessment()" class="col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center text-white"><span id="rm-dead-out" class="col-span-3 text-right font-bold text-amber-300">—</span></div>
+                            <div class="grid grid-cols-12 gap-1.5 items-center"><span class="col-span-4 font-semibold text-slate-200">Supino Reto</span><input type="number" id="rm-bench-kg" placeholder="kg" oninput="computeAndRenderAssessment()" class="col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center text-white"><input type="number" id="rm-bench-reps" placeholder="reps" value="1" min="1" max="15" oninput="computeAndRenderAssessment()" class="col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center text-white"><span id="rm-bench-out" class="col-span-3 text-right font-bold text-amber-300">—</span></div>
+                            <div class="grid grid-cols-12 gap-1.5 items-center"><span class="col-span-4 font-semibold text-slate-200">Desenvolvimento</span><input type="number" id="rm-ohp-kg" placeholder="kg" oninput="computeAndRenderAssessment()" class="col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center text-white"><input type="number" id="rm-ohp-reps" placeholder="reps" value="1" min="1" max="15" oninput="computeAndRenderAssessment()" class="col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center text-white"><span id="rm-ohp-out" class="col-span-3 text-right font-bold text-amber-300">—</span></div>
+                            <div class="grid grid-cols-12 gap-1.5 items-center"><span class="col-span-4 font-semibold text-slate-200">Remada / Puxada</span><input type="number" id="rm-row-kg" placeholder="kg" oninput="computeAndRenderAssessment()" class="col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center text-white"><input type="number" id="rm-row-reps" placeholder="reps" value="1" min="1" max="15" oninput="computeAndRenderAssessment()" class="col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center text-white"><span id="rm-row-out" class="col-span-3 text-right font-bold text-amber-300">—</span></div>
+                        </div>
+                        <p class="text-[10px] text-slate-400">Fórmula: 1RM = Carga / (1,0278 − 0,0278 × Reps) • Ref.: <a href="https://pubmed.ncbi.nlm.nih.gov/?term=Brzycki+1RM+strength+prediction" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">Brzycki (1993)</a>.</p>
                     </div>
-                    <div id="av-report-preview-body" class="space-y-3 text-xs"></div>
+
+                    <div class="glass-card rounded-2xl p-5 space-y-3">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+                            <i class="fa-solid fa-person-running text-cyan-400"></i> Testes Funcionais — Y-Balance & Hop Tests (LSI ≥ 90%)
+                        </h3>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Y-Bal. Anterior (cm)</label><input type="number" step="0.5" id="fn-y-ant" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white text-center"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Y-Bal. Póst-Lat (cm)</label><input type="number" step="0.5" id="fn-y-pl" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white text-center"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-0.5">Y-Bal. Póst-Med (cm)</label><input type="number" step="0.5" id="fn-y-pm" value="0" oninput="computeAndRenderAssessment()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white text-center"></div>
+                        </div>
+                        <div class="space-y-2 pt-1 text-xs">
+                            <div class="grid grid-cols-12 gap-1.5 items-center"><span class="col-span-4 text-slate-300 font-semibold">Single Hop (cm)</span><input type="number" id="fn-hop-s-d" placeholder="D" oninput="computeAndRenderAssessment()" class="col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center text-white"><input type="number" id="fn-hop-s-e" placeholder="E" oninput="computeAndRenderAssessment()" class="col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center text-white"><span id="fn-hop-s-lsi" class="col-span-2 text-right font-bold text-cyan-300">—</span></div>
+                            <div class="grid grid-cols-12 gap-1.5 items-center"><span class="col-span-4 text-slate-300 font-semibold">Triple Hop (cm)</span><input type="number" id="fn-hop-t-d" placeholder="D" oninput="computeAndRenderAssessment()" class="col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center text-white"><input type="number" id="fn-hop-t-e" placeholder="E" oninput="computeAndRenderAssessment()" class="col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center text-white"><span id="fn-hop-t-lsi" class="col-span-2 text-right font-bold text-cyan-300">—</span></div>
+                            <div class="grid grid-cols-12 gap-1.5 items-center"><span class="col-span-4 text-slate-300 font-semibold">Cross Hop (cm)</span><input type="number" id="fn-hop-c-d" placeholder="D" oninput="computeAndRenderAssessment()" class="col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center text-white"><input type="number" id="fn-hop-c-e" placeholder="E" oninput="computeAndRenderAssessment()" class="col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center text-white"><span id="fn-hop-c-lsi" class="col-span-2 text-right font-bold text-cyan-300">—</span></div>
+                        </div>
+                        <p class="text-[10px] text-slate-400">LSI = (Menor / Maior) × 100 (meta ≥ 90%) • Ref.: <a href="https://pubmed.ncbi.nlm.nih.gov/17193868/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">Plisky et al. (2006)</a> & Noyes et al. (1991).</p>
+                        <div class="flex justify-end pt-1">
+                            <button type="button" onclick="switchAssessmentSubTab('results')" class="px-4 py-2 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 rounded-xl text-xs font-bold transition">
+                                Ver Análises, Resultados & Laudo →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-ABA 3: ANÁLISES, RESULTADOS, EVOLUÇÃO & LAUDO -->
+            <div id="av-sub-results" class="hidden space-y-5">
+                <!-- Live Summary KPIs (6 cards) -->
+                <div id="av-summary-kpis" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <div class="glass-card rounded-2xl p-3.5 border-emerald-500/30">
+                        <span class="text-[10px] font-bold uppercase text-emerald-400">% Gordura (%GC)</span>
+                        <div id="av-kpi-bf" class="text-2xl font-extrabold text-white mt-1">—</div>
+                        <span id="av-kpi-bf-class" class="text-[10px] text-slate-400">Informe as dobras</span>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3.5 border-cyan-500/30">
+                        <span class="text-[10px] font-bold uppercase text-cyan-400">Massa Magra</span>
+                        <div id="av-kpi-lean" class="text-2xl font-extrabold text-white mt-1">—</div>
+                        <span id="av-kpi-fatkg" class="text-[10px] text-slate-400">Gorda: — kg</span>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3.5 border-indigo-500/30">
+                        <span class="text-[10px] font-bold uppercase text-indigo-400">Massa Muscular</span>
+                        <div id="av-kpi-muscle" class="text-2xl font-extrabold text-white mt-1">—</div>
+                        <span id="av-kpi-bone-res" class="text-[10px] text-slate-400">Óssea: — • Res: —</span>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3.5 border-amber-500/30">
+                        <span class="text-[10px] font-bold uppercase text-amber-400">IMC & Cintura</span>
+                        <div id="av-kpi-bmi" class="text-2xl font-extrabold text-white mt-1">—</div>
+                        <span id="av-kpi-bmi-class" class="text-[10px] text-slate-400">RCQ: —</span>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3.5 border-rose-500/30">
+                        <span class="text-[10px] font-bold uppercase text-rose-400">Pressão & FC</span>
+                        <div id="av-kpi-bp" class="text-xl font-extrabold text-white mt-1">—</div>
+                        <span id="av-kpi-bp-class" class="text-[10px] text-slate-400">PAM: — • FCRes: —</span>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3.5 border-purple-500/30">
+                        <span class="text-[10px] font-bold uppercase text-purple-400">Peso Proposto</span>
+                        <div id="av-kpi-target-wt" class="text-2xl font-extrabold text-white mt-1">—</div>
+                        <span id="av-kpi-target-sub" class="text-[10px] text-slate-400">Meta %GC: —</span>
+                    </div>
+                </div>
+
+                <!-- Evolution Comparison Banner -->
+                <div id="av-evolution-box" class="hidden glass-card rounded-2xl p-4 border-cyan-500/30">
+                    <h3 class="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2"><i class="fa-solid fa-chart-line mr-1"></i> Comparativo com Avaliação Anterior do Mesmo Aluno</h3>
+                    <div id="av-evolution-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
+                </div>
+
+                <!-- Parecer Técnico + Resumo Completo do Laudo -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-3 h-fit">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-pen-nib text-emerald-400"></i> Parecer Técnico & Conclusões</h3>
+                            <button type="button" onclick="generateSmartAssessmentConclusion()" class="text-[11px] font-bold text-emerald-400 hover:underline"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Gerar Automático</button>
+                        </div>
+                        <textarea id="av-conclusions" rows="7" oninput="computeAndRenderAssessment()" placeholder="Digite o parecer técnico, prioridades de treino e metas para a próxima reavaliação..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"></textarea>
+                        <div class="flex gap-2 pt-1">
+                            <button type="button" onclick="exportAssessmentPDF()" class="flex-1 py-2.5 px-3 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-bold rounded-xl text-xs transition"><i class="fa-solid fa-file-pdf mr-1"></i> Exportar PDF</button>
+                            <button type="button" onclick="exportAssessmentPNG()" class="flex-1 py-2.5 px-3 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 font-bold rounded-xl text-xs transition"><i class="fa-solid fa-image mr-1"></i> Exportar PNG</button>
+                        </div>
+                    </div>
+
+                    <div id="av-report-preview-card" class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-4 border-emerald-500/30">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <div>
+                                <h3 class="text-sm font-bold text-emerald-400">Laudo Consolidado de Avaliação Física</h3>
+                                <p id="av-prev-subtitle" class="text-[11px] text-slate-400">Atualizado em tempo real</p>
+                            </div>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">Wagner Oliveira • CREF 5728-G/AL</span>
+                        </div>
+                        <div id="av-report-preview-body" class="space-y-3 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-ABA 4: REFERÊNCIAS CIENTÍFICAS & TABELAS VALIDADAS -->
+            <div id="av-sub-refs" class="hidden space-y-4">
+                <div class="glass-card rounded-2xl p-5 border-amber-500/30 space-y-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-book-open text-amber-400"></i> Referências Científicas & Tabelas Normativas Validadas
+                        </h3>
+                        <p class="text-xs text-slate-400">Todos os protocolos, equações e classificações do BioTrack Pro estão fundamentados em artigos revisados por pares e diretrizes oficiais. Clique nos links para consultar diretamente a fonte original.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+                            <div class="font-bold text-emerald-400">1. Composição Corporal — Dobras Cutâneas & Fracionamento</div>
+                            <ul class="space-y-1 text-[11px] text-slate-300 list-disc pl-4">
+                                <li><strong>Jackson & Pollock (1978) — 7 DC e 3 DC Homens</strong>: <em>British Journal of Nutrition</em>, 40(3):497–504. <a href="https://pubmed.ncbi.nlm.nih.gov/718832/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">PubMed 718832</a></li>
+                                <li><strong>Jackson, Pollock & Ward (1980) — 7 DC e 3 DC Mulheres</strong>: <em>Med Sci Sports Exerc</em>, 12(3):175–181. <a href="https://pubmed.ncbi.nlm.nih.gov/7402053/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">PubMed 7402053</a></li>
+                                <li><strong>Guedes (1985/1994) — 3 DC População Brasileira</strong>: <em>Estudo da gordura corporal através da mensuração dos valores de densidade corporal e da espessura de dobras cutâneas</em>. <a href="https://pubmed.ncbi.nlm.nih.gov/?term=Guedes+body+density+skinfold+Brazilian" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">Consultar PubMed</a></li>
+                                <li><strong>Weltman et al. (1987/1988) — Obesos (Antropometria)</strong>: <a href="https://pubmed.ncbi.nlm.nih.gov/3618075/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">Homens (PubMed 3618075)</a> • <a href="https://pubmed.ncbi.nlm.nih.gov/3400143/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">Mulheres (PubMed 3400143)</a></li>
+                                <li><strong>Siri (1961)</strong> (%GC a partir da Densidade Corporal) • <strong>Rocha (1975)</strong> (Massa Óssea) • <strong>Würch (1974)</strong> (Massa Residual) • <strong>Pompeu et al. (2004)</strong> (Área Muscular Braço/Coxa).</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+                            <div class="font-bold text-rose-400">2. Pressão Arterial, IMC, Risco & Frequência Cardíaca</div>
+                            <ul class="space-y-1 text-[11px] text-slate-300 list-disc pl-4">
+                                <li><strong>Diretrizes Brasileiras de Hipertensão Arterial – 2020 (SBC)</strong>: Barroso WKS et al., <em>Arq Bras Cardiol</em>, 2021; 116(3):516–658. <a href="https://pubmed.ncbi.nlm.nih.gov/33787756/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">PubMed 33787756</a></li>
+                                <li><strong>OMS (WHO) — IMC, Circunferência da Cintura e RCQ</strong>: <em>Waist Circumference and Waist-Hip Ratio: Report of a WHO Expert Consultation</em>. <a href="https://www.who.int/publications/i/item/9789241501491" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">Relatório Oficial OMS</a></li>
+                                <li><strong>Tanaka, Monahan & Seals (2001) — FCmáx (208 − 0,7 × idade)</strong>: <em>J Am Coll Cardiol</em>, 37(1):153–156. <a href="https://pubmed.ncbi.nlm.nih.gov/11153730/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">PubMed 11153730</a></li>
+                                <li><strong>Keytel et al. (2005) — Gasto Calórico por FC</strong>: <em>J Sports Sci</em>, 23(3):289–297. <a href="https://pubmed.ncbi.nlm.nih.gov/15966347/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">PubMed 15966347</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+                            <div class="font-bold text-purple-400">3. Testes Neuromusculares, 1RM, Flexibilidade & Funcionais</div>
+                            <ul class="space-y-1 text-[11px] text-slate-300 list-disc pl-4">
+                                <li><strong>ACSM's Guidelines for Exercise Testing and Prescription (11ª ed.)</strong>: Tabelas normativas de VO2 máx, Abdominal 1 min, Flexão de Braço e Banco de Wells. <a href="https://www.acsm.org/education-resources/books/guidelines-exercise-testing-prescription" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">Site Oficial ACSM</a></li>
+                                <li><strong>Brzycki (1993) — Predição de 1RM Submáximo</strong>: <em>JOPERD</em>, 64(1):88–90. <a href="https://pubmed.ncbi.nlm.nih.gov/?term=Brzycki+1RM+strength+prediction" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">Consultar PubMed</a></li>
+                                <li><strong>Plisky et al. (2006) — Y-Balance / Star Excursion Balance Test</strong>: <em>J Orthop Sports Phys Ther</em>, 36(12):911–919. <a href="https://pubmed.ncbi.nlm.nih.gov/17193868/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">PubMed 17193868</a></li>
+                                <li><strong>Schoenfeld et al. (2016) — Intervalos de Descanso na Hipertrofia (90–180s)</strong>: <em>J Strength Cond Res</em>, 30(7):1805–1812. <a href="https://pubmed.ncbi.nlm.nih.gov/26605807/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">PubMed 26605807</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+                            <div class="font-bold text-cyan-400">4. Gasto Energético, TMB & Nutrição (TACO)</div>
+                            <ul class="space-y-1 text-[11px] text-slate-300 list-disc pl-4">
+                                <li><strong>2024 Adult Compendium of Physical Activities (Herrmann et al., 2024)</strong>: <em>J Sport Health Sci</em>, 13(1):6–12. <a href="https://pubmed.ncbi.nlm.nih.gov/38242593/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">PubMed 38242593</a> • <a href="https://pacompendium.com/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">pacompendium.com</a></li>
+                                <li><strong>Mifflin-St Jeor (1990) — Taxa Metabólica Basal (TMB)</strong>: <em>Am J Clin Nutr</em>, 51(2):241–247. <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">PubMed 2305711</a></li>
+                                <li><strong>Tabela Brasileira de Composição de Alimentos — TACO (4ª ed., 2011)</strong>: NEPA / UNICAMP (597 alimentos). <a href="https://www.nepa.unicamp.br/taco/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">NEPA / UNICAMP</a></li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -8306,6 +8451,47 @@ service cloud.firestore {
         // =========================================================================
         let assessmentInitialized = false;
 
+        function switchAssessmentSubTab(sub) {
+            const subs = ['antro', 'tests', 'results', 'refs'];
+            const activeStyles = {
+                antro: 'px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-emerald-500 text-slate-950 shadow',
+                tests: 'px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-purple-500 text-slate-950 shadow',
+                results: 'px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-cyan-500 text-slate-950 shadow',
+                refs: 'px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-amber-500 text-slate-950 shadow'
+            };
+            const inactiveStyle = 'px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800/70';
+            subs.forEach(s => {
+                document.getElementById('av-sub-' + s)?.classList.toggle('hidden', s !== sub);
+                const btn = document.getElementById('av-sub-btn-' + s);
+                if (btn) btn.className = (s === sub) ? activeStyles[s] : inactiveStyle;
+            });
+            if (sub === 'results') computeAndRenderAssessment();
+        }
+
+        function onWellsTrialInput() {
+            const vals = ['av-flex-1', 'av-flex-2', 'av-flex-3'].map(id => parseFloat(document.getElementById(id)?.value) || 0).filter(v => v > 0);
+            if (vals.length > 0) {
+                const best = Math.max(...vals);
+                const el = document.getElementById('av-test-flex');
+                if (el) el.value = best;
+            }
+            computeAndRenderAssessment();
+        }
+
+        function calcBrzycki1RM(kg, reps) {
+            const w = Number(kg) || 0;
+            const r = Math.max(1, Math.min(15, Number(reps) || 1));
+            if (w <= 0) return 0;
+            if (r === 1) return Math.round(w * 10) / 10;
+            return Math.round((w / (1.0278 - 0.0278 * r)) * 10) / 10;
+        }
+
+        function calcHopLSI(d, e) {
+            const vd = Number(d) || 0, ve = Number(e) || 0;
+            if (vd <= 0 || ve <= 0) return null;
+            return Math.round((Math.min(vd, ve) / Math.max(vd, ve)) * 1000) / 10;
+        }
+
         function initAssessmentTabIfNeeded() {
             const dateEl = document.getElementById('av-date');
             if (!dateEl) return;
@@ -8474,9 +8660,25 @@ service cloud.firestore {
                 tests: {
                     abs: num('av-test-abs'),
                     pushup: num('av-test-pushup'),
+                    squat: num('av-test-squat'),
                     plank: num('av-test-plank'),
+                    wallsit: num('av-test-wallsit'),
+                    pullup: num('av-test-pullup'),
                     flex: num('av-test-flex'),
                     vo2: num('av-test-vo2')
+                },
+                rm: {
+                    squat: { kg: num('rm-squat-kg'), reps: num('rm-squat-reps') || 1 },
+                    dead:  { kg: num('rm-dead-kg'),  reps: num('rm-dead-reps') || 1 },
+                    bench: { kg: num('rm-bench-kg'), reps: num('rm-bench-reps') || 1 },
+                    ohp:   { kg: num('rm-ohp-kg'),   reps: num('rm-ohp-reps') || 1 },
+                    row:   { kg: num('rm-row-kg'),   reps: num('rm-row-reps') || 1 }
+                },
+                func: {
+                    yAnt: num('fn-y-ant'), yPl: num('fn-y-pl'), yPm: num('fn-y-pm'),
+                    hopSD: num('fn-hop-s-d'), hopSE: num('fn-hop-s-e'),
+                    hopTD: num('fn-hop-t-d'), hopTE: num('fn-hop-t-e'),
+                    hopCD: num('fn-hop-c-d'), hopCE: num('fn-hop-c-e')
                 },
                 postureNotes: str('av-posture-notes'),
                 conclusions: str('av-conclusions')
@@ -8603,6 +8805,29 @@ service cloud.firestore {
             document.getElementById('av-kpi-target-wt').textContent = m.targetWeightKg !== null ? `${m.targetWeightKg.toFixed(1)} kg` : '—';
             document.getElementById('av-kpi-target-sub').textContent = raw.targetBf > 0 ? `Meta %GC: ${raw.targetBf}%` : 'Defina meta %GC';
 
+            // Live 1RM outputs & Hop Tests LSI outputs
+            const rmKeys = ['squat', 'dead', 'bench', 'ohp', 'row'];
+            const rmComputed = {};
+            rmKeys.forEach(k => {
+                const v = raw.rm?.[k] || { kg: 0, reps: 1 };
+                const est = calcBrzycki1RM(v.kg, v.reps);
+                rmComputed[k] = est;
+                const el = document.getElementById(`rm-${k}-out`);
+                if (el) el.textContent = est > 0 ? `1RM: ${est} kg` : '—';
+            });
+            const lsiS = calcHopLSI(raw.func?.hopSD, raw.func?.hopSE);
+            const lsiT = calcHopLSI(raw.func?.hopTD, raw.func?.hopTE);
+            const lsiC = calcHopLSI(raw.func?.hopCD, raw.func?.hopCE);
+            const setLsiEl = (id, val) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = val !== null ? `${val}%` : '—';
+                el.className = `col-span-2 text-right font-bold ${val === null ? 'text-slate-500' : (val >= 90 ? 'text-emerald-400' : 'text-rose-400')}`;
+            };
+            setLsiEl('fn-hop-s-lsi', lsiS);
+            setLsiEl('fn-hop-t-lsi', lsiT);
+            setLsiEl('fn-hop-c-lsi', lsiC);
+
             // Evolution comparison with previous assessment of the same student
             const evBox = document.getElementById('av-evolution-box');
             const evGrid = document.getElementById('av-evolution-grid');
@@ -8671,11 +8896,31 @@ service cloud.firestore {
                     <div class="grid grid-cols-2 gap-1 text-[11px]">
                         <div>Abdominal 1min: <strong>${raw.tests.abs || '—'}</strong> (${m.absClass})</div>
                         <div>Flexão Braço: <strong>${raw.tests.pushup || '—'}</strong> (${m.pushupClass})</div>
+                        ${raw.tests.squat > 0 ? `<div>Agachamento 1min: <strong>${raw.tests.squat} reps</strong></div>` : ''}
+                        ${raw.tests.pullup > 0 ? `<div>Barra Fixa: <strong>${raw.tests.pullup} reps</strong></div>` : ''}
                         <div>Prancha: <strong>${raw.tests.plank ? raw.tests.plank + 's' : '—'}</strong></div>
-                        <div>Flexibilidade: <strong>${raw.tests.flex ? raw.tests.flex + ' cm' : '—'}</strong></div>
+                        ${raw.tests.wallsit > 0 ? `<div>Cadeira Isom.: <strong>${raw.tests.wallsit}s</strong></div>` : ''}
+                        <div>Flexibilidade (Wells): <strong>${raw.tests.flex ? raw.tests.flex + ' cm' : '—'}</strong></div>
                         ${raw.tests.vo2 > 0 ? `<div class="col-span-2">VO2 máx: <strong class="text-cyan-300">${raw.tests.vo2} ml/kg/min</strong> (${m.vo2Class})</div>` : ''}
                     </div>
                 </div>
+                ${(rmComputed.squat || rmComputed.dead || rmComputed.bench || rmComputed.ohp || rmComputed.row) ? `
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1 text-[11px]">
+                    <div class="font-bold text-amber-300 uppercase">Força Máxima — 1RM Estimado (Brzycki, 1993)</div>
+                    ${rmComputed.squat ? `<div>Agachamento: <strong>${rmComputed.squat} kg</strong> (70%: ${Math.round(rmComputed.squat*0.7)}kg • 80%: ${Math.round(rmComputed.squat*0.8)}kg • 90%: ${Math.round(rmComputed.squat*0.9)}kg)</div>` : ''}
+                    ${rmComputed.dead ? `<div>Lev. Terra: <strong>${rmComputed.dead} kg</strong> (70%: ${Math.round(rmComputed.dead*0.7)}kg • 80%: ${Math.round(rmComputed.dead*0.8)}kg • 90%: ${Math.round(rmComputed.dead*0.9)}kg)</div>` : ''}
+                    ${rmComputed.bench ? `<div>Supino Reto: <strong>${rmComputed.bench} kg</strong> (70%: ${Math.round(rmComputed.bench*0.7)}kg • 80%: ${Math.round(rmComputed.bench*0.8)}kg • 90%: ${Math.round(rmComputed.bench*0.9)}kg)</div>` : ''}
+                    ${rmComputed.ohp ? `<div>Desenvolvimento: <strong>${rmComputed.ohp} kg</strong> (70%: ${Math.round(rmComputed.ohp*0.7)}kg • 80%: ${Math.round(rmComputed.ohp*0.8)}kg)</div>` : ''}
+                    ${rmComputed.row ? `<div>Remada / Puxada: <strong>${rmComputed.row} kg</strong> (70%: ${Math.round(rmComputed.row*0.7)}kg • 80%: ${Math.round(rmComputed.row*0.8)}kg)</div>` : ''}
+                </div>` : ''}
+                ${(lsiS !== null || lsiT !== null || lsiC !== null || raw.func?.yAnt > 0) ? `
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1 text-[11px]">
+                    <div class="font-bold text-cyan-300 uppercase">Testes Funcionais (Y-Balance & Hop LSI ≥ 90%)</div>
+                    ${raw.func?.yAnt > 0 ? `<div>Y-Balance (cm): Ant <strong>${raw.func.yAnt}</strong> • Póst-Lat <strong>${raw.func.yPl}</strong> • Póst-Med <strong>${raw.func.yPm}</strong></div>` : ''}
+                    ${lsiS !== null ? `<div>Single Hop: ${raw.func.hopSD}/${raw.func.hopSE} cm • LSI: <strong class="${lsiS>=90?'text-emerald-400':'text-rose-400'}">${lsiS}%</strong></div>` : ''}
+                    ${lsiT !== null ? `<div>Triple Hop: ${raw.func.hopTD}/${raw.func.hopTE} cm • LSI: <strong class="${lsiT>=90?'text-emerald-400':'text-rose-400'}">${lsiT}%</strong></div>` : ''}
+                    ${lsiC !== null ? `<div>Cross Hop: ${raw.func.hopCD}/${raw.func.hopCE} cm • LSI: <strong class="${lsiC>=90?'text-emerald-400':'text-rose-400'}">${lsiC}%</strong></div>` : ''}
+                </div>` : ''}
                 ${(raw.pm.brRelD || raw.pm.coxaMD || raw.pm.pantD) ? `
                 <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1 text-[11px]">
                     <div class="font-bold text-amber-300 uppercase">Simetria de Membros (D / E)</div>
@@ -8764,8 +9009,20 @@ service cloud.firestore {
                 setV('pm-pant-d', a.pm.pantD); setV('pm-pant-e', a.pm.pantE);
             }
             if (a.tests) {
-                setV('av-test-abs', a.tests.abs); setV('av-test-pushup', a.tests.pushup);
-                setV('av-test-plank', a.tests.plank); setV('av-test-flex', a.tests.flex); setV('av-test-vo2', a.tests.vo2);
+                setV('av-test-abs', a.tests.abs); setV('av-test-pushup', a.tests.pushup); setV('av-test-squat', a.tests.squat);
+                setV('av-test-plank', a.tests.plank); setV('av-test-wallsit', a.tests.wallsit); setV('av-test-pullup', a.tests.pullup);
+                setV('av-test-flex', a.tests.flex); setV('av-test-vo2', a.tests.vo2);
+            }
+            if (a.rm) {
+                ['squat','dead','bench','ohp','row'].forEach(k => {
+                    if (a.rm[k]) { setV(`rm-${k}-kg`, a.rm[k].kg); setV(`rm-${k}-reps`, a.rm[k].reps || 1); }
+                });
+            }
+            if (a.func) {
+                setV('fn-y-ant', a.func.yAnt); setV('fn-y-pl', a.func.yPl); setV('fn-y-pm', a.func.yPm);
+                setV('fn-hop-s-d', a.func.hopSD); setV('fn-hop-s-e', a.func.hopSE);
+                setV('fn-hop-t-d', a.func.hopTD); setV('fn-hop-t-e', a.func.hopTE);
+                setV('fn-hop-c-d', a.func.hopCD); setV('fn-hop-c-e', a.func.hopCE);
             }
             setV('av-posture-notes', a.postureNotes); setV('av-conclusions', a.conclusions);
             onAssessmentProtocolOrSexChange();
@@ -8881,7 +9138,11 @@ service cloud.firestore {
                     ${raw.postureNotes ? `<div class="card" style="margin-top:12px;"><div style="font-size:11px;font-weight:700;color:#38bdf8;text-transform:uppercase;">Observações Posturais / Anamnese</div><p style="font-size:11px;margin:4px 0 0;">${escapeHtml(raw.postureNotes)}</p></div>` : ''}
                     ${raw.conclusions ? `<div class="card" style="margin-top:12px;"><div style="font-size:11px;font-weight:700;color:#34d399;text-transform:uppercase;">Conclusões & Recomendações</div><p style="font-size:11px;margin:4px 0 0;line-height:1.5;">${escapeHtml(raw.conclusions)}</p></div>` : ''}
 
-                    <div style="margin-top:24px;padding-top:12px;border-top:1px solid #334155;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;flex-wrap:wrap;gap:8px;">
+                    <div style="margin-top:14px;font-size:9.5px;color:#64748b;line-height:1.4;">
+                        <strong>Referências Científicas:</strong> Jackson &amp; Pollock (1978/1980) • Guedes (1985) • Siri (1961) • Rocha (1975) • Würch (1974) • Pompeu et al. (2004) • Diretrizes Brasileiras de Hipertensão Arterial SBC (2020) • Tanaka et al. (2001) • ACSM Guidelines (11ª ed.) • Brzycki (1993) • Plisky et al. (2006).
+                    </div>
+
+                    <div style="margin-top:16px;padding-top:12px;border-top:1px solid #334155;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;flex-wrap:wrap;gap:8px;">
                         <div><strong>Avaliador Responsável:</strong> ${CREF_SIGNATURE}</div>
                         <div>BioTrack Pro • Emitido em ${formatDateBR(getDateOffsetStr(0))}</div>
                     </div>
